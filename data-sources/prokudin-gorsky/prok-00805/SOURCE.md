@@ -25,7 +25,7 @@ and two colour versions of the same plate compared.
 | LC-DIG-prok-00805 | digital file from glass neg. | **The plate itself: three frames, blue, green, red filters.** Source of the three layers in 1.4 (a) | not yet |
 | LC-DIG-prok-10805 | detail of digital file showing single frame from glass neg. | One frame, for the caption of the figure | optional |
 | LC-DIG-prokc-20805 | digital color composite from digital file from glass neg. | Colour version 1 | not yet |
-| LC-DIG-ppem-02346 | digital color rendering from digital files from glass neg. | Colour version 2, made differently | not yet |
+| LC-DIG-ppem-02346 | digital color rendering from digital files from glass neg. | Colour version 2, made differently | **yes**, 2026-12-07 |
 | LC-USZ62-124092 | b&w film copy neg. of photographic print | A 20th-century analogue copy of a print | not needed |
 
 Two colour versions of the same plate are the strongest picture of the lecture's idea: the colour
@@ -37,4 +37,19 @@ because the site does not let Claude in.
 
 ## Files
 
-None yet. After download: `python tools/manifest.py write data-sources/prokudin-gorsky/prok-00805`.
+| File | What it is | Checked properties |
+|---|---|---|
+| `master-pnp-ppem-02300-02346u.tif` | Master of the "digital color rendering" (LC-DIG-ppem-02346) | TIFF, uncompressed, RGB, 8 bits per channel, 3337 × 2879 px, 300 ppi in the header; header tags: document name and description `https://hdl.loc.gov/loc.pnp/ppem.02346`, software "Adobe Bridge 2020 (Windows)", date 2022:01:13 08:50:09, artist "Library of Congress; P&P"; 29 205 707 bytes |
+
+What the rendering shows (seen on a 1000 px preview made in the scratchpad, 2026-12-07): from
+high above, a pink and white tent-roofed tower on the left, monastery buildings with green roofs
+and arcades in front, barns and houses with red, grey and ochre roofs, a road, and a wide green
+flood plain with the winding Iset River and its old channels up to the horizon; a pale, even
+sky. The picture is cleaned: no plate edges, no visible colour fringes, no scratches. That is
+the point of comparison with the composite (prokc-20805) and with the student's own alignment
+of the negative (prok-00805).
+
+SHA-256 and sizes: `MANIFEST.tsv`. The master is not committed (D2).
+
+Still to download: prok-00805 (the negative, the main file of figure 1.4 a) and prokc-20805
+(the composite).
