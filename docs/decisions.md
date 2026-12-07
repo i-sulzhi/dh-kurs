@@ -86,3 +86,16 @@ Every statement about what AI can do comes from `docs/ai-landscape.md` (F1-F9), 
 finding has its sources and a quality grade (A paper or institution, B several outlets, C one
 outlet or a vendor). Numbers are stated in class only from A or B findings. Vendor accuracy
 figures and one unverified news item were left out on purpose.
+
+## D10. Design of lecture 1: light table, stages, live films (2026-12-07)
+
+Identity of a "light table": cool grey ground, three filter colours (blue, green, red) as the
+only accents, Bahnschrift for the interface, Constantia for text. Every section is a scrolly
+block: short text steps beside a sticky stage whose state follows the step (on phones the
+stage sticks to the top and scrolls inside). The opening picture plays once: the three frames
+of prok.00805 take their colours and snap into register by the measured offsets. Two films
+(the path of the plate, light to numbers) are drawn live on canvas from the same scans and
+numbers, not video files: ffmpeg is not installed, and live drawing cannot drift from the
+data; an MP4 export is possible later. Verified: all suites (989 lecture checks, guards
+mutation-checked), headless screenshots of every stage state, browser walk of 28 steps, both
+films, the chain task and the report, 375 px without horizontal scroll, dark theme.

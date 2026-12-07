@@ -16,12 +16,12 @@ Read this first in a new session or on the other machine.
   `MANIFEST.tsv`. Master TIFFs are not in git (D2).
 - **Repository:** `i-sulzhi/dh-kurs` (private). Local commits are not pushed until the author
   says so.
-- **Built: lecture 1, `dist/lecture-1.html`** (D7-D9): names screen, sections 1.1-1.7 with
-  figures (AI field map, three scales, chain of six steps with an order task, alignment of the
+- **Built: lecture 1, `dist/lecture-1.html`** (D7-D10, design in D10: opening animation, scrolly stages, two live films; `node tools/shot.mjs` takes screenshots of any state): names screen, sections 1.1-1.7 with
+  figures (AI field map, three scales, chain of six steps with a match task, alignment of the
   three frames, resolution of one detail, the album print and its cut caption, the five forms
   of one title with a simple search, project card), 10 checked questions and 2 open ones,
   report with check code, teacher's check panel. Also the stand-alone `dist/fig-1-4a.html`.
-  `node test/run-all.mjs`: manifests ok, 226 + 780 checks, oracle ok; browser walk at desktop
+  `node test/run-all.mjs`: manifests ok, 226 + 989 checks, oracle ok; browser walk at desktop
   and 375 px, light and dark.
 
 ## Open items

@@ -42,6 +42,9 @@ ZOOM = {
 # the rendering, shown as it would be in copies of the whole picture this many pixels wide.
 DETAIL = (0, 1440, 667, 1900)
 DETAIL_WIDTHS = (3337, 1024, 400, 150)
+# Section 1.4 clip "from light to numbers": a patch of the cornice with grass, in pixels of the
+# rendering, inside DETAIL; its raw RGB values are shown as numbers.
+PATCH = (280, 1740, 304, 1756)
 ALBUM_MARGIN = 0.07   # right part of the album scan where the handwritten caption begins
 
 
@@ -100,6 +103,10 @@ def main():
         images[key], sizes[key], _ = jpeg(detail, width=dw, quality=90)
         facts["detail"]["levels"].append({"whole_width": w, "detail_width": dw,
                                           "detail_height": sizes[key][1]})
+
+    px = np.asarray(rend.crop(PATCH), dtype=np.uint8)
+    facts["patch"] = {"box_px": PATCH, "width": px.shape[1], "height": px.shape[0],
+                      "rgb": px.reshape(-1, 3).tolist()}
 
     album = Image.open(FILES["album"]).convert("RGB")
     images["album"], sizes["album"], _ = jpeg(album, width=720)

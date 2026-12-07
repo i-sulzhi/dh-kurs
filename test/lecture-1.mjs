@@ -14,7 +14,8 @@ import { FORMS, CHIPS, matches, findsCatalogue } from '../src/lecture/search.js'
 import { questions, openQuestions } from '../src/lecture1/questions.js';
 import { lecture, sectionsA } from '../src/lecture1/content-a.js';
 import { sectionsB } from '../src/lecture1/content-b.js';
-import { FIELD, SCALES, chainSteps, chainOrderSpec, lossSpec, CARD, cardText } from '../src/lecture1/figures.js';
+import { FIELD, SCALES, chainSteps, chainLossSpec, LOSSES, lossSpec, CARD, cardText } from '../src/lecture1/figures.js';
+import * as plate from '../src/figures/data/plate-00805.js';
 import { plural } from '../src/i18n/ru.js';
 
 const facts = JSON.parse(readFileSync('src/lecture1/data.facts.json', 'utf8'));
@@ -33,7 +34,7 @@ ok(attempt(t, true, 'a') === t, 'a finished task never changes');
 ok(explored(emptyTask(), 'q').points === 1, 'exploring task: 1 point');
 
 // --- every checked task: right first, right second, wrong twice
-const checked = [...questions, chainOrderSpec(facts), lossSpec];
+const checked = [...questions, chainLossSpec(facts), lossSpec];
 ok(questions.length === 10, 'ten checked questions');
 ok(openQuestions.length === 2, 'two open questions');
 ok(new Set(checked.map((q) => q.id)).size === checked.length, 'task ids unique');
@@ -79,9 +80,16 @@ const width = facts.rendering.width / facts.rendering.ppi * 2.54;
 ok(Math.abs(q5.answer - Math.round(width * 10) / 10) < 1e-9, `q5 answer is the rendering's width in cm (${width.toFixed(3)})`);
 ok(q5.prompt.includes(String(facts.rendering.width)) && q5.prompt.includes(String(facts.rendering.ppi)), 'q5 states the file facts');
 ok(judge(q5, '28,2').right && judge(q5, '28,4').right && !judge(q5, '28,5').right, 'q5 tolerance 0.1');
-const ord = chainOrderSpec(facts);
-ok(shuffled(ord.items.map((i) => i.id), ord.id).join() !== ord.items.map((i) => i.id).join(), 'chain starts shuffled');
-ok(judge(ord, ['plate', 'scan', 'composite', 'screen', 'rendering', 'record']).msg === 'На своих местах 4 шага из 6.', 'order message counts places');
+const cl = chainLossSpec(facts);
+const steps = chainSteps(facts);
+ok(cl.kind === 'match' && cl.pairs.length === steps.length && cl.to.length === steps.length, 'chain task: one loss for each of the six steps');
+ok(cl.pairs.every((p) => steps[p.to] && LOSSES[steps[p.to].id] === p.text), 'chain task: every loss belongs to its own step');
+ok(cl.pairs.some((p, i) => p.to !== i), 'chain task: losses are not listed in the order of the steps');
+// the order kind stays in the engine for later lectures: a synthetic task
+const ord = { id: 'ord-test', kind: 'order', prompt: 'p', explain: 'e',
+  items: ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => ({ id, text: id })) };
+ok(shuffled(ord.items.map((i) => i.id), ord.id).join() !== ord.items.map((i) => i.id).join(), 'order task starts shuffled');
+ok(judge(ord, ['a', 'b', 'd', 'c', 'e', 'f']).msg.startsWith('На своих местах 4'), 'order message counts places');
 
 // --- report
 const items = [
@@ -145,7 +153,7 @@ ok(CHIPS.some(findsCatalogue) && CHIPS.some((c) => !findsCatalogue(c)), 'chips i
 
 // --- facts in the texts
 const all = [...sectionsA, ...sectionsB];
-const text = all.flatMap((s) => [...s.text, ...(s.after || [])]).join('\n');
+const text = all.flatMap((s) => s.text).join('\n');
 const n = facts.negative;
 for (const [num, why] of [[n.width, 'negative width'], [n.height, 'negative height'], [n.ppi, 'negative ppi'],
   [facts.rendering.ppi, 'rendering ppi'], [facts.rendering.width, 'rendering width']]) {
@@ -156,7 +164,7 @@ ok(text.includes(`Файл весит ${Math.round(n.bytes / 1e6)} мегаба�
 for (const l of facts.detail.levels) ok(text.includes(String(l.detail_width)), `detail width ${l.detail_width} stated`);
 ok(text.includes(`до ${facts.detail.levels[1].whole_width} пикселей`) && text.includes(`шириной ${facts.detail.levels[3].whole_width} пикселей`), 'whole widths stated');
 ok(all.reduce((s, x) => s + x.min, 0) + 10 + 25 === lecture.minutes, 'sections + break + questions = 180 minutes');
-ok(all.every((s) => !s.figure || ['field', 'zoom', 'chain', 'align', 'loss', 'search', 'card'].includes(s.figure)), 'every figure exists');
+ok(all.every((s) => !s.figure || ['chain', 'align', 'loss', 'search', 'card'].includes(s.figure)), 'every figure exists');
 ok(chainSteps(facts).length === 6 && text.includes('в шесть шагов'), 'six steps in the chain');
 
 // --- the field map names modules that exist in the course plan (docs/analysis.md, R8)
@@ -185,6 +193,22 @@ for (const s of strings) {
 }
 ok(plural(21, 'балл', 'балла', 'баллов') === 'балл' && plural(0.5, 'балл', 'балла', 'баллов') === 'балла', 'Russian plural');
 ok(cardText({ name: ' Фонд  1 ', ai: '' }) === 'Коллекция. Фонд 1', 'project card text');
+
+// --- stages, films and the opening picture: writing rules on their source strings, data in captions
+for (const f of ['src/lecture1/stages.js', 'src/lecture1/clips.js', 'src/lecture1/hero.js', 'src/lecture/scrolly.js', 'src/lecture/clip.js']) {
+  const src = readFileSync(f, 'utf8');
+  const lits = [...src.matchAll(/'([^'\n]*[а-яё][^'\n]*)'|`([^`]*[а-яё][^`]*)`/gi)].map((m) => m[1] || m[2]);
+  if (!f.endsWith('scrolly.js')) ok(lits.length > 0, `${f}: Russian strings found`);
+  for (const l of lits) {
+    ok(!l.includes('—'), `${f}: no em dash: ${l.slice(0, 50)}`);
+    ok(!/[ąćęłńśźżĄĆĘŁŃŚŹŻ]/.test(l), `${f}: no Polish letters: ${l.slice(0, 50)}`);
+  }
+}
+ok(facts.patch.width === 24 && facts.patch.height === 16 && facts.patch.rgb.length === 24 * 16, 'film 1.4: patch is 24 by 16 pixels with a value for each');
+ok(facts.patch.rgb.every((p) => p.length === 3 && p.every((x) => Number.isInteger(x) && x >= 0 && x <= 255)), 'film 1.4: every pixel holds three numbers 0-255');
+const clipsSrc = readFileSync('src/lecture1/clips.js', 'utf8');
+ok(clipsSrc.includes('${P.width} на ${P.height}') && clipsSrc.includes('${R.width} на ${R.height}'), 'film 1.4 captions take sizes from the data');
+ok(plate.facts.shift_display.length === 3 && readFileSync('src/lecture1/hero.js', 'utf8').includes('shift_display'), 'opening picture aligns by the measured offsets');
 
 // --- the built page
 const html = readFileSync('dist/lecture-1.html', 'utf8');

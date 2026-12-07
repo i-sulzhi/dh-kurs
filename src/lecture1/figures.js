@@ -7,9 +7,8 @@
 import { el, jpeg, fill } from '../lecture/ui.js';
 import { FORMS, CHIPS, matches, findsCatalogue } from '../lecture/search.js';
 import { emptyTask, explored } from '../lecture/scoring.js';
-import { plural } from '../i18n/ru.js';
+import { platePath } from './clips.js';
 
-const kb = (bytes) => `${Math.round(bytes / 1024)} КБ`;
 
 // ---------------------------------------------------------------- 1.1 the field and AI
 
@@ -34,26 +33,6 @@ export const FIELD = [
     check: 'Раскрашенный цвет угадан, а не измерен. Исходный скан надо сохранить, а зрителю сказать, что изменил ИИ.', topic: 'Восстановление, раскраска, генерация' },
 ];
 
-const topics = (f) => f.topic.split('; ');
-
-export function field() {
-  const detail = el('div', { class: 'field-detail', 'aria-live': 'polite' });
-  const show = (f, btn) => {
-    for (const b of buttons) b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
-    fill(detail, 
-      el('h4', { text: f.title }),
-      el('p', {}, el('strong', { text: 'Что ИИ умеет уже сейчас. ' }), f.can),
-      el('p', {}, el('strong', { text: 'Что нужно проверять. ' }), f.check),
-      el('p', { class: 'note', text: `${topics(f).length > 1 ? 'Темы курса' : 'Тема курса'}: ${topics(f).map((s) => `«${s}»`).join(' и ')}.` }));
-  };
-  const buttons = FIELD.map((f) => el('button', { type: 'button', class: 'field-card', 'aria-pressed': 'false',
-    'data-id': f.id, text: f.title, onclick: (e) => show(f, e.currentTarget) }));
-  detail.append(el('p', { class: 'note', text: 'Нажмите на направление.' }));
-  return el('figure', { class: 'lfig field' },
-    el('figcaption', { text: 'Рисунок 1.1. Что ИИ уже умеет в цифровых гуманитарных науках' }),
-    el('div', { class: 'field-grid' }, buttons), detail);
-}
-
 // ---------------------------------------------------------------- 1.2 three scales
 
 export const SCALES = [
@@ -61,24 +40,6 @@ export const SCALES = [
   { key: 'zoom_monastery', label: 'Монастырь', q: 'Как устроен монастырь? Каменные корпуса с зелёными крышами, деревянные сараи во дворе, дорога за стеной. Это вопрос о группе построек.' },
   { key: 'zoom_tower', label: 'Башня', q: 'В каком состоянии башня? На её карнизе растёт трава. Такую деталь видно только вблизи.' },
 ];
-
-export function zoom({ images }) {
-  const img = el('img', { class: 'zoom-img', alt: '' });
-  const cap = el('p', { class: 'zoom-q', 'aria-live': 'polite' });
-  const pick = (s, btn) => {
-    for (const b of buttons) b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
-    img.src = jpeg(images[s.key]);
-    img.alt = s.label;
-    img.classList.toggle('tall', s.key === 'zoom_tower');
-    cap.textContent = s.q;
-  };
-  const buttons = SCALES.map((s) => el('button', { type: 'button', 'data-key': s.key, text: s.label, onclick: (e) => pick(s, e.currentTarget) }));
-  const fig = el('figure', { class: 'lfig zoom' },
-    el('figcaption', { text: 'Рисунок 1.2. Один снимок в трёх масштабах' }),
-    el('div', { class: 'tabs', role: 'group', 'aria-label': 'Масштаб' }, buttons), cap, img);
-  pick(SCALES[0], buttons[0]);
-  return fig;
-}
 
 // ---------------------------------------------------------------- 1.3 the chain of models
 
@@ -106,65 +67,36 @@ export function chainSteps(facts) {
   ];
 }
 
-export function chainOrderSpec(facts) {
+export const LOSSES = {
+  plate: 'Цвета нет, есть только три чёрно-белых кадра.',
+  scan: 'Вес, толщина и обратная сторона стекла.',
+  composite: 'Аккуратность: по краям цветные полосы.',
+  rendering: 'Края кадра и следы царапин.',
+  screen: 'Мелкие детали и тонкие переходы.',
+  record: 'Русское написание названия.',
+};
+
+export function chainLossSpec(facts) {
+  const steps = chainSteps(facts);
+  const order = ['record', 'composite', 'scan', 'screen', 'plate', 'rendering'];
   return {
-    id: 'chain', kind: 'order', prompt: 'Расставьте шаги от пластины до экрана по порядку. Кнопки ↑ и ↓ двигают шаг.',
-    items: chainSteps(facts).map((s) => ({ id: s.id, text: s.title })),
+    id: 'chain', kind: 'match',
+    prompt: 'Что потерялось или появилось на каждом шаге? Выберите шаг для каждой потери.',
+    to: steps.map((s) => s.title),
+    pairs: order.map((id) => ({ text: LOSSES[id], to: steps.findIndex((s) => s.id === id) })),
     explain: 'Каждый шаг опирается на предыдущий. Цветные версии сделаны из скана, а не из самой пластины. Значит, всё, что потерял скан, потеряли и они.',
   };
 }
 
-const RECORD = [
-  ['Название', 'g. Dalmatov. Vid na r. Isetʹ s kolokolʹni monastyri︠a︡'],
-  ['Перевод библиотеки', 'City of Dalmatov. View of the Iset River from the monastery’s bell tower'],
-  ['Дата', '1912'],
-  ['Носитель', '1 negative (3 frames): glass, b&w, three-color separation; 24 x 9 cm'],
-  ['Номер хранения', 'LC-P87- 4556'],
-];
-
-export function chain({ images, facts, taskView }) {
-  const steps = chainSteps(facts);
-  const detail = el('div', { class: 'chain-detail', 'aria-live': 'polite' });
-  const visual = (s) => {
-    if (s.glass) return el('div', { class: 'glass', text: 'стекло, 24 × 9 см' });
-    if (s.record) return el('dl', { class: 'record' }, RECORD.flatMap(([k, v]) => [el('dt', { text: k }), el('dd', { text: v })]));
-    return el('img', { src: jpeg(images[s.image]), alt: s.title, class: s.small ? 'small' : s.image === 'strip' ? 'strip' : '' });
-  };
-  const show = (s, btn) => {
-    for (const b of buttons) b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
-    fill(detail, el('h4', { text: s.title }), visual(s),
-      el('p', {}, el('strong', { text: 'Сохранилось. ' }), s.keep),
-      el('p', {}, el('strong', { text: 'Потерялось. ' }), s.lose),
-      s.small ? el('p', { class: 'note', text: `Эта копия на странице весит ${kb(facts.display_bytes.rendering)}. Файл, из которого она сделана, весит ${Math.round(facts.rendering.bytes / 1e6)} МБ.` }) : null);
-  };
-  // The cards come in the order of the task's starting list, so the figure does not give the answer.
-  const spec = chainOrderSpec(facts);
-  const view = taskView(spec);
-  const start = view.saved.answer;
-  const byId = Object.fromEntries(steps.map((s) => [s.id, s]));
-  const buttons = start.map((id) => el('button', { type: 'button', class: 'chain-card', 'data-id': id, text: byId[id].title,
-    onclick: (e) => show(byId[id], e.currentTarget) }));
-  detail.append(el('p', { class: 'note', text: 'Нажмите на шаг.' }));
+export function chain({ images, facts, plate, taskView }) {
+  const view = taskView(chainLossSpec(facts));
+  const film = platePath({ images, plate, facts });
   const side = el('details', { class: 'side' },
     el('summary', { text: 'Боковая ветка: плёночная копия' }),
     el('img', { src: jpeg(images.filmcopy), alt: 'Чёрно-белая копия на плёнке', class: 'side-img' }),
-    el('p', { text: `Когда-то с пластины напечатали фотографию, а с фотографии сделали чёрно-белый негатив на плёнке. Его отсканировали в 1999 году. Это ещё одна модель того же снимка, сделанная другим путём. Цвета в ней нет совсем.` }));
-  return el('figure', { class: 'lfig chain' },
-    el('figcaption', { text: 'Рисунок 1.3. Путь одной пластины до экрана' }),
-    el('div', { class: 'chain-cards' }, buttons), detail, side, view.root);
-}
-
-// ---------------------------------------------------------------- 1.4 (b) resolution
-
-export function resolution({ images, facts }) {
-  const levels = facts.detail.levels;
-  return el('figure', { class: 'lfig resolution' },
-    el('figcaption', { text: 'Рисунок 1.4 (б). Одна деталь при разной ширине всего снимка' }),
-    el('div', { class: 'res-grid' }, levels.map((l) => el('figure', {},
-      el('img', { src: jpeg(images[`detail_${l.whole_width}`]), alt: `Деталь, ${l.detail_width} пикселей в ширину`, class: 'pixelated' }),
-      el('figcaption', {}, el('strong', { text: `Весь снимок ${l.whole_width} ${plural(l.whole_width, 'пиксель', 'пикселя', 'пикселей')}` }),
-        el('br'), `на деталь ${l.detail_width} ${plural(l.detail_width, 'пиксель', 'пикселя', 'пикселей')} в ширину`)))),
-    el('p', { class: 'note', text: 'Все четыре копии показаны одного размера. Крупные квадраты в маленьких копиях это и есть пиксели: каждый хранит одно число на цвет.' }));
+    el('p', { text: 'Когда-то с пластины напечатали фотографию, а с фотографии сделали чёрно-белый негатив на плёнке. Его отсканировали в 1999 году. Это ещё одна модель того же снимка, сделанная другим путём. Цвета в ней нет совсем.' }));
+  return el('div', { class: 'after-stage' }, film,
+    el('figure', { class: 'lfig chain' }, el('figcaption', { text: 'Рисунок 1.3. Что потерялось на каждом шаге' }), view.root, side));
 }
 
 // ---------------------------------------------------------------- 1.5 what the scan lost

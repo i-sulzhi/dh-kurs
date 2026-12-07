@@ -3,7 +3,7 @@
  * report, and the teacher's check of reports (decisions R2-R7, R8; D7 store per person).
  */
 
-import { el, paras } from '../lecture/ui.js';
+import { el } from '../lecture/ui.js';
 import { Store, cleanName } from '../lecture/store.js';
 import { TaskView } from '../lecture/tasks.js';
 import { buildReport, verifyReports } from '../lecture/report.js';
@@ -16,6 +16,10 @@ import { lecture, sectionsA } from '../lecture1/content-a.js';
 import { sectionsB } from '../lecture1/content-b.js';
 import { questions, openQuestions } from '../lecture1/questions.js';
 import * as F from '../lecture1/figures.js';
+import * as S from '../lecture1/stages.js';
+import { lightToNumbers } from '../lecture1/clips.js';
+import { hero } from '../lecture1/hero.js';
+import { scrolly, regHeading } from '../lecture/scrolly.js';
 
 const SECTIONS = [...sectionsA, ...sectionsB];
 const CURRENT = 'dh-kurs.current';
@@ -68,7 +72,7 @@ export class App {
     this.tasks = {};
     const onChange = () => this.updateStatus();
     const ctx = {
-      images, facts,
+      images, facts, plate,
       io: (k) => this.io(k),
       onChange,
       taskView: (spec) => (this.tasks[spec.id] = new TaskView(spec, this.io(spec.id), onChange)),
@@ -78,7 +82,7 @@ export class App {
       if (key === 'align') {
         const box = el('div', { class: 'lfig align' });
         this.align = new AlignFigure(box, plate, { io: this.io('align'), embedded: true, onChange });
-        return box;
+        return el('div', { class: 'after-stage' }, lightToNumbers({ images, facts }), box);
       }
       if (key === 'search') {
         const node = F.search({ io: this.io('search'), onChange });
@@ -100,8 +104,8 @@ export class App {
 
     const sections = SECTIONS.flatMap((s) => [
       el('section', { class: 'lsection', id: s.id },
-        el('h2', {}, el('span', { class: 'snum', text: s.num }), ' ', s.title),
-        paras(s.text), figure(s.figure, s), paras(s.after), figure(s.figure2, s)),
+        el('h2', {}, el('span', { class: 'snum', text: s.num }), regHeading('span', s.title)),
+        scrolly(s.text, S[`stage${s.num.replace('.', '')}`](ctx)), figure(s.figure, s)),
       s.id === 's3' ? el('div', { class: 'pause-band', text: 'Перерыв 10 минут' }) : null]);
 
     const qs = el('section', { class: 'lsection questions', id: 'questions' },
@@ -127,11 +131,14 @@ export class App {
     const who = this.store.person;
     this.root.replaceChildren(
       el('header', { class: 'lhead' },
-        el('p', { class: 'kicker', text: lecture.course }),
-        el('h1', { text: `Лекция ${lecture.number}. ${lecture.title}` }),
-        el('p', { class: 'person' }, 'Работает ', el('strong', { text: who.name }), '. ',
-          el('button', { type: 'button', class: 'link', text: 'Сменить', onclick: () => this.switchPerson() }), ' ',
-          el('button', { type: 'button', class: 'link', text: 'Удалить мои данные', onclick: () => this.forget() }))),
+        el('div', { class: 'lhead-text' },
+          el('div', { class: 'mark', 'aria-hidden': 'true' }, el('span'), el('span'), el('span')),
+          el('p', { class: 'kicker', text: lecture.course }),
+          regHeading('h1', `Лекция ${lecture.number}. ${lecture.title}`),
+          el('p', { class: 'person' }, 'Работает ', el('strong', { text: who.name }), '. ',
+            el('button', { type: 'button', class: 'link', text: 'Сменить', onclick: () => this.switchPerson() }), ' ',
+            el('button', { type: 'button', class: 'link', text: 'Удалить мои данные', onclick: () => this.forget() }))),
+        hero({ plate })),
       el('aside', { class: 'idea' }, el('strong', { text: 'Главная мысль лекции. ' }), lecture.idea),
       el('nav', { class: 'plan', 'aria-label': 'План лекции' }, el('h2', { text: `План, ${lecture.minutes} минут` }), toc),
       ...sections.filter(Boolean), qs, report);
@@ -143,7 +150,7 @@ export class App {
   items() {
     const t = (id) => (this.tasks[id] ? this.tasks[id].result() : null);
     return [
-      { label: 'Рисунок 1.3. Порядок шагов', task: t('chain') },
+      { label: 'Рисунок 1.3. Что изменил каждый шаг', task: t('chain') },
       { label: 'Рисунок 1.4. Совмещение трёх кадров', task: this.align ? this.align.result() : null },
       { label: 'Рисунок 1.5. Что сохранил скан', task: t('loss') },
       { label: 'Рисунок 1.6. Поиск записи каталога', kind: 'explore', task: this.searchFig ? this.searchFig.result() : null },
