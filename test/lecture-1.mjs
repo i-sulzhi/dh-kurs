@@ -159,6 +159,16 @@ ok(all.reduce((s, x) => s + x.min, 0) + 10 + 25 === lecture.minutes, 'sections +
 ok(all.every((s) => !s.figure || ['field', 'zoom', 'chain', 'align', 'loss', 'search', 'card'].includes(s.figure)), 'every figure exists');
 ok(chainSteps(facts).length === 6 && text.includes('в шесть шагов'), 'six steps in the chain');
 
+// --- the field map names modules that exist in the course plan (docs/analysis.md, R8)
+const plan = readFileSync('docs/analysis.md', 'utf8');
+const modules = [...plan.matchAll(/^\| \d+ \| ([^|]+?) (?:\(lecture 1, built\) )?\|/gm)].map((m) => m[1].trim().toLowerCase());
+ok(modules.length === 15, `15 modules in the plan (found ${modules.length})`);
+for (const f of FIELD) {
+  for (const part of f.topic.split('; ')) {
+    ok(modules.some((m) => m === part.toLowerCase()), `field card ${f.id}: topic "${part}" is a module title`);
+  }
+}
+
 // --- writing rules on everything the student reads
 const strings = [
   lecture.title, lecture.idea, text,

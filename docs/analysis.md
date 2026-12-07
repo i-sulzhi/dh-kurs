@@ -10,11 +10,11 @@ This document is in English (repository rule); every text a student reads will b
 | R1 | Students are humanities students: **no code at all** | No Pyodide, R, RStudio or terminal labs, no formula language typed by students. Every mechanism is shown by an illustration the student clicks, drags or moves with a slider. Python or R stay only behind the scenes: they prepare the data and serve as the test oracle |
 | R2 | **More text and more illustrations** than in the existing trainers | The ~270-character text budget of the trainers does not apply. The model is the interactive textbook (`kurs/src/book/`): a lecture is read like a chapter, with a figure after every idea. Text is still written in short plain sentences (Russian style guide, section 6) |
 | R3 | **Questions on the lecture's topic at the end, with an automatically generated report** | Every lecture ends with a block of questions; answers are checked in the page, wrong answers get an explanation; the page generates a plain-text report with a check code that the student sends to the teacher (section 7, "Lecture shape") |
-| R4 | **The first lecture lasts three hours** | Lecture 1 joins modules 1 and 2 (what DH is; digitisation as measurement) and has its own minute plan (section 7, "Lecture 1 in detail"). Assumed: 180 minutes with a break; if "three hours" means three academic hours (135 minutes), the digitisation part shortens |
+| R4 | **The first lecture lasts three hours** | Lecture 1 covers what DH is and digitisation as measurement (module 1 of the table) and has its own minute plan (section 7, "Lecture 1 in detail"). Assumed: 180 minutes with a break; if "three hours" means three academic hours (135 minutes), the digitisation part shortens |
 | R5 | **A second try earns half a point** | Each checked question: right at the first try 1 point, at the second try 0.5, later 0. After the second wrong try the page shows the explanation and the right answer, so the question can no longer score. The same rule for the checked actions inside the text |
 | R6 | **Open answers are graded** | The page cannot grade them. The report carries each open answer in full and marks it "оценивает преподаватель"; the automatic points and the open answers are listed apart. The teacher's check panel shows the open answers of each verified report, so the teacher grades them there or in Moodle. Points for an open answer and the criteria are given per question in the lecture's teacher notes |
 | R7 | **The Prokudin-Gorsky collection is the material of lecture 1** | It is the case of every section of lecture 1 (section 7, "Prokudin-Gorsky in lecture 1") and the proposed common thread of later lectures |
-| R8 | **The whole course focuses on the growing abilities of AI in work with cultural heritage** (2026-12-07) | Lecture 1 keeps the focus and serves as the springboard: its field map shows what AI already does in each area and names the course topic that returns to it; each section asks what AI gains and loses from the copy. The state of the field, with sources and their quality, is `docs/ai-landscape.md`; re-check it before each run of the course. The module table below still needs re-ordering around this focus (open item) |
+| R8 | **The whole course focuses on the growing abilities of AI in work with cultural heritage** (2026-12-07) | Lecture 1 keeps the focus and serves as the springboard: its field map shows what AI already does in each area and names the course topic that returns to it; each section asks what AI gains and loses from the copy. The state of the field, with sources and their quality, is `docs/ai-landscape.md`; re-check it before each run of the course. The module table (section 7) is ordered around this focus: AI reads, describes and finds, counts and compares, changes heritage |
 
 ## 1. What was analysed
 
@@ -155,16 +155,19 @@ The engines are deliberately Polish-only, and this is enforced in code:
 ## 7. Course proposal
 
 Working title (Russian): **«Введение в цифровые гуманитарные науки: новые методы исследования
-культурного наследия»**. Assumed format until the author decides: 15 meetings of 90 minutes,
+культурного наследия»**, with the focus on AI (R8). Assumed format until the author decides: 15 meetings of 90 minutes,
 humanities students without programming, grade from class tasks and a small project on one
 heritage collection. Hours and audience are open questions of section 9; the code question is settled by R1.
 
 ### The one idea
 
-**Between a heritage object and a research result stands a chain of models: scan, record,
-recognition, markup, a list of words, an algorithm. Each link decides what we can see, and the
-course makes each link visible.** (Russian draft: «Между объектом наследия и выводом
-исследователя стоит цепочка моделей. Каждое звено решает, что мы увидим».)
+**AI can now read, describe, search and even restore heritage, and it gets better every
+year. But between a heritage object and a research result stands a chain of models: scan,
+record, recognition, markup, a list of words, an algorithm, and now AI in several links. Each
+link decides what we can see. The course shows what AI can do with heritage, makes each link
+visible, and teaches how to check the AI's work.** (Russian draft: «ИИ всё лучше читает,
+описывает и ищет наследие. Но между объектом и выводом исследователя стоит цепочка моделей, и
+ИИ уже в нескольких её звеньях. Курс показывает, что ИИ умеет, и учит проверять его работу».)
 
 This is the same move as "the denominator and the selection rule" in Liczby z internetu, and
 it ties the course to the vault's frame: distant and close reading are two ends of one scale
@@ -227,8 +230,8 @@ wrong twice scores 0 and cannot be answered again after a reload.
 
 ### Lecture 1 in detail (180 minutes, R4)
 
-Title draft: «Цифровые гуманитарные науки: от объекта к данным». Lecture 1 joins modules 1 and
-2 of the table below, so the course has 14 meetings after it. One idea: **a digital copy is a
+Title draft: «Цифровые гуманитарные науки: от объекта к данным». Lecture 1 is module 1 of
+the table below and takes a double meeting, so the course has 14 meetings after it. One idea: **a digital copy is a
 model of the object, made by people and machines with choices; DH studies the objects through
 these models and must know what each model keeps and loses.**
 
@@ -326,7 +329,7 @@ U+FE20 and U+FE21 (5 pairs), that join two Latin letters into one Russian letter
 They are invisible in some fonts and break naive search and some software (a Python print to the
 Windows console failed on U+FE20 during this analysis).
 
-Teaching points for 1.6 and for module 3 (metadata):
+Teaching points for 1.6 and for modules 5-6 (descriptions and search):
 - A Russian reader searching for «Олонецкая губерния» or «костюм» finds nothing: the record has
   no Cyrillic.
 - Three romanisations of one name live side by side: "Olonet︠s︡koĭ" (ALA-LC), "Olonetskoi"
@@ -354,8 +357,9 @@ negative, not from splitting a colour JPEG into channels: that would be a model 
 original, the very error the lecture is about.
 
 **Proposed thread through later lectures.** The same collection can carry several modules:
-metadata and transliteration (3), linked data on Wikidata (4), places of the journeys on a map
-(10), colour palettes and model labels against human labels (11), and the ethics of depicting
+handwritten captions (3), model descriptions against the records (5), search across
+transliterations (6), places of the journeys on a map (10), colour palettes and model labels
+against human labels (11), measured against guessed colour (13), and the ethics of depicting
 the peoples of the Empire (14). The author decides whether to keep one collection for the whole
 course or to change material per module.
 
@@ -373,37 +377,61 @@ Question draft (to be written in Russian with explanations for every wrong optio
 - O1. Choose one object of your collection and name two things its digital copy does not show.
 - O2. Which link of the chain of models is the weakest for your collection, and why?
 
-### Modules and meetings
+### Modules and meetings (re-ordered around AI, R8, 2026-12-07)
 
-The column "Interactive part" below means illustrations and figure actions only (R1).
+The arc of the course follows what AI does with heritage, from the easiest to check to the
+hardest: it **reads** (part I), it **describes and finds** (II), it **counts and compares**
+(III), it **changes the heritage itself and acts in the archive** (IV). Every module has the
+same three beats, so students learn one habit:
 
-| # | Module (Russian title draft) | Hidden mechanism made visible | Interactive part | Source of material |
-|---|---|---|---|---|
-| 1 | Что такое DH: от объекта к данным (lecture 1, with module 2) | The chain object → scan → record → text → number; where each loses something | Data-path figure (adapt `datapath.js`), project card started | Vault notes; new figure |
-| 2 | Оцифровка как измерение (inside lecture 1, §1.4–1.5) | Resolution, colour depth, compression: a copy is a model | Slider figure: one object at several DPI and bit depths, size against detail | Public-domain photographs (candidate: Prokudin-Gorsky collection, Library of Congress) |
-| 3 | Метаданные и каталоги | Search finds only what the record says; controlled vocabulary vs free text | Record editor + catalogue search (query engine reused) | A small set of real catalogue records (candidate: Europeana API or a museum open-data set) |
-| 4 | Связанные открытые данные | A fact as a triple; one URI joins two collections | Triple graph; a recorded Wikidata answer drawn as a graph, the student clicks a node to follow a link | Wikidata (CC0) |
-| 5 | OCR и HTR: машина читает | Errors per character and word; old orthography (ять, ер) breaks search | Alignment picture, CER/WER computed live; search for a word before and after normalisation | Pre-1918 printed pages with a hand transcription (candidate: Wikisource scans + text) |
-| 6 | Разметка: XML и TEI | A scholarly edition is a tree; a query selects branches | Clickable XML tree, a selection lights the elements | A short TEI-encoded letter or poem |
-| 7 | Текст как данные: дальнее чтение | Tokens, stop list, lemmas: each step changes the top words | The steps of R lectures 7–8 as toggles over a Russian text (lower case, punctuation, stop list, lemmas); the top words and counts change with each toggle | Russian public-domain literature or letters |
-| 8 | Стилометрия: кто автор? | Most frequent words → z-scores → Delta distance | Figure: disputed text placed among candidates as the word list grows | Public-domain prose of several authors |
-| 9 | Сети: люди, письма, персонажи | A network is a choice of nodes and of what counts as a tie | Bipartite → one-mode projection; degree and communities change with the threshold | Correspondence metadata or character co-occurrence; method from `ambassadors-of-war` |
-| 10 | Пространство: карты и газетиры | A place name is not a place: ambiguity, historical borders | Map figure: names → coordinates, wrong matches marked | Gazetteer (candidate: GeoNames, Wikidata coordinates) |
-| 11 | Изображения: дальнее смотрение | Mean colours, barcodes of a film, detector labels vs human labels | MovieBarcode builder, palette figure, κ of model vs person (lessons 8b/8c pattern) | Public-domain film or photographs; DH 2025 study as worked case |
-| 12 | Звук и ноты | OMR turns a page into MusicXML; a measure must add up | Score page beside its recognised measures, broken measures lit | `sheet-music-agent` pipeline on a public-domain score |
-| 13 | ИИ в исследованиях наследия | An LLM annotation is a measurement: instruction, agreement, provenance | Replay of recorded agent runs (no terminal): the instruction line and the trace steps it caused; SHA-256 picture; agreement between runs | `analiza-trendow-w-internecie` topic 4, `kurs/agents-lab` |
-| 14 | Этика, лицензии, сохранность | Public domain, CC, FAIR and CARE; formats and fixity over time | Licence decision tree (adapt `ethics.js`), decay figure (`decay.js`) | – |
-| 15 | Проекты | Each project: a collection, one question, one method, its chain of models drawn | Presentation with the project card | Student projects |
+1. **What AI can do now**: one real, recent case (sources in `docs/ai-landscape.md`, F1-F9).
+2. **The hidden mechanism**: what the model actually works on and decides, made visible by a
+   figure (R1: no code).
+3. **How to check it**: one verification habit the student applies to the model's output, and
+   one checked task in the page where the student catches a model's error.
 
-Modules 7, 9 and 13 have the most reusable material; modules 2, 3, 5, 6, 10 and 12 need new
-figures or engines (section 5).
+Lecture 1 takes the first double meeting (180 minutes, R4); 14 meetings follow. The column
+"Interactive part" means illustrations and figure actions only (R1).
+
+| # | Module (Russian title draft) | What AI can do now | Hidden mechanism made visible | How to check the AI (the habit) | Interactive part | Source of material |
+|---|---|---|---|---|---|---|
+| 1 | Цифровые гуманитарные науки и ИИ: от объекта к данным (lecture 1, built) | The map of the field: AI reads, restores, describes, searches (F1-F9) | A digital copy is a model; AI sees only what the copy measured (pixels, resolution, crop, catalogue language) | Ask what the copy kept and lost before trusting any model that reads it | Built: field map, scales, chain of models, alignment of three frames, resolution, cut caption, five forms of one title, project card | Prokudin-Gorsky collection (R7) |
+| **I** | **ИИ читает** | | | | | |
+| 2 | Машина читает печатный текст: OCR | Recognition of printed pages, also in pre-1918 orthography; language models correct OCR output | Errors per character and per word; old letters (ять, ер) break search; a "corrected" text can contain words the page never had | Compare a sample with the page: CER and WER on a hand transcription; mark every word the correction added | Alignment picture of page, OCR and correction; CER/WER computed live; search before and after normalisation | Pre-1918 printed pages with a hand transcription (candidate: Wikisource scans + text) |
+| 3 | Машина читает рукописи: HTR | Specialised HTR (Transkribus) and general multimodal models read historical hands; Russian projects for 19th-century diaries and regional archives (F3, F4); the Herculaneum scroll read without unrolling (F1) | A model reads the most likely word, not the written one; the training hands decide what it reads well | Check a stratified sample, by hand and by page quality; keep the image beside the transcription | Line image beside two machine readings; the student finds and classifies the errors; error rate by hand and by year | A public-domain handwritten collection with transcriptions (candidate: a Prokudin-Gorsky caption, a Wikisource manuscript) |
+| 4 | Древние тексты: восстановить, датировать, найти параллели | Aeneas and Ithaca restore gaps, date and place inscriptions; historians with the model did best (F2) | A restoration is a ranked list of guesses with probabilities, built from similar texts; a date is a range | Read the model's alternatives and parallels, not only its first answer; check against the physical object | A damaged inscription with the model's top-5 restorations and parallels; the student chooses and justifies | Published examples of Aeneas/Ithaca (predictingthepast.com, open code and data); an inscription with a known restoration |
+| **II** | **ИИ описывает и ищет** | | | | | |
+| 5 | Метаданные: ИИ пишет описания | Multimodal models write catalogue descriptions of photographs; libraries test language models over catalogues (F5, F6) | A record is a set of fields and words chosen by someone; a model fills empty fields with "visual speculation" | Separate what is visible from what is inferred; a model's place, name and date are hypotheses with a source to find | Record editor: the student marks each sentence of a model's description as seen or guessed, then compares with the real record | Prokudin-Gorsky records; a recorded model description (made once, saved, shown as data) |
+| 6 | Поиск по смыслу и связанные данные | Semantic (embedding) search finds records across languages and spellings; Wikidata joins collections | Exact match vs similarity; a fact as a triple; one URI joins two records; a similar record is not the same record | Test a search with known items: what it finds, what it misses, what it finds wrongly | Two searches side by side over the same records (exact, by similarity); a triple graph from a recorded Wikidata answer | A small set of real catalogue records; Wikidata (CC0) |
+| 7 | Имена, места, даты: извлечение и разметка | Language models and agents extract people, places and dates from documents and archives (F8); TEI makes it explicit | Extraction is markup: each name is a decision (who, which place); a scholarly edition is a tree | Precision and recall against a hand-marked sample; check every ambiguous name | Text with the model's marks; the student accepts, corrects or rejects each; XML tree lights the elements | A short letter or document with a hand TEI encoding |
+| **III** | **ИИ считает и сравнивает** | | | | | |
+| 8 | Текст как данные: дальнее чтение с языковыми моделями | Models label thousands of texts by theme, genre, emotion | Tokens, stop list, lemmas: each step changes the top words; a model's label is a measurement with an instruction | Agreement with a person (Cohen's κ) on a sample before counting anything | The steps of R lectures 7–8 as toggles over a Russian text; model labels against hand labels, κ live | Russian public-domain literature or letters |
+| 9 | Стилометрия: кто автор? | Attribution by most frequent words; claims of AI attribution in the news | Most frequent words → z-scores → Delta distance; the result depends on the word list and the candidates | Run with other word lists and candidate sets: does the answer hold? | Disputed text placed among candidates as the word list grows | Public-domain prose of several authors |
+| 10 | Сети и карты: люди, письма, места | Agents build tables of letters and places from archives (F8) | A network is a choice of nodes and of what counts as a tie; a place name is not a place | Check the ties and the coordinates the model added; one name may be many people | Bipartite → one-mode projection with a threshold; map with wrong matches marked | Correspondence metadata; gazetteer (GeoNames, Wikidata) |
+| 11 | Изображения: дальнее смотрение | Detectors and vision-language models label and describe thousands of photographs (F6) | Mean colours, labels and their vocabulary; what the model was trained to see; bias in labels | κ of model against person; look at what each label hides | Palette and barcode figures; model labels against human labels (lessons 8b/8c pattern) | Prokudin-Gorsky photographs; DH 2025 study as a worked case |
+| 12 | Звук и ноты | Speech-to-text for old recordings (Library of Congress experiments, F5); optical music recognition | OMR turns a page into MusicXML; a measure must add up; speech recognition drops what it does not expect | Check with the source's own rules: durations per measure, a listened sample | Score page beside its recognised measures, broken measures lit | `sheet-music-agent` pipeline on a public-domain score |
+| **IV** | **ИИ меняет наследие** | | | | | |
+| 13 | Восстановление, раскраска, генерация | AI restores damaged photographs, colourises black-and-white ones, generates "historical" images (F7) | Measured colour (Prokudin-Gorsky's filters) against guessed colour; a generated image has no source | Keep the master; record what the model changed and how (provenance, C2PA); say it to the viewer | Measured vs guessed colour on one view; the student writes the provenance note | Prokudin-Gorsky (measured colour); a public-domain b&w photograph |
+| 14 | ИИ-агенты в архиве, этика и права | Agents search and extract from archives; heritage data offered for AI training (F8, F9) | An agent's run is a trace of steps under an instruction; whose heritage enters the models; licences, FAIR and CARE | Record the instruction and the trace, say when AI was used ("instant history"); check the licence before use | Replay of recorded agent runs (no terminal): instruction and trace; licence decision tree (adapt `ethics.js`) | `kurs/agents-lab`, `analiza-trendow-w-internecie` topic 4; Europeana papers |
+| 15 | Проекты | Each project: a collection, one AI method, its check | The chain of models of the project, AI links marked | The project's own validation: sample, agreement or error rate | Presentation with the project card | Student projects |
+
+Modules 8, 9 and 14 have the most reusable material (R trainer lessons, Delta, agents lab);
+modules 2–7, 10, 12 and 13 need new figures. Modules 3–5 and 13 can reuse the Prokudin-Gorsky
+collection (R7), which keeps one thread through the course.
+
+What changed against the first proposal (to check by the author): "OCR and HTR" split into
+printed (2) and handwritten (3); new modules 4 (ancient texts) and 13 (restoration and
+generation); "metadata" and "linked data" became "AI writes descriptions" (5) and "semantic
+search" (6); markup became extraction (7); "AI in heritage research" is no longer one module
+at the end but the thread of every module, and its agent part joins ethics (14).
 
 ### Project thread
 
 From meeting 1 each student (or pair) picks one open heritage collection and fills a card that
-grows each week, as in the existing courses: the collection and its licence (1, 14), how it was
-digitised (2), its records (3–4), its text or images (5–12), the method and its validation
-(7–13), the drawing of the chain of models (15).
+grows each week, as in the existing courses: the collection, its licence and what AI could do
+with it (1, 14), how AI reads it (2–4), how it is described and found (5–6), one AI method
+applied to it (7–13) and its check, the drawing of the chain of models with the AI links marked
+(15).
 
 ## 8. Build plan
 
@@ -420,9 +448,10 @@ digitised (2), its records (3–4), its text or images (5–12), the method and 
    one right answer, an explanation for every wrong option, and that the report of a fully
    answered lecture verifies.
 5. **Build lecture by lecture** in the lecture shape of section 7 (text, figures, actions,
-   questions, report), starting with the lectures that reuse the most: 1 (data path), 7 (text),
-   3 (catalogue search, query engine), 13 (AI), 14 (ethics), then the new figures (scan
-   resolution, OCR alignment, XML tree, Delta, map, barcode, score).
+   questions, report), in course order, because each module leans on the one before (R8 arc);
+   lecture 1 is built. Reused material speeds up 8 (text), 9 (Delta) and 14 (agents, ethics);
+   new figures are needed for OCR/HTR alignment, ranked restorations, the description editor,
+   two searches, the markup tree, map, barcode, score and measured-vs-guessed colour.
 6. **Verification per lecture**: oracle (Python or R computes every number a figure shows:
    CER/WER, word counts, Delta, network measures), figures drawn headlessly without NaN or
    overflow, question and report tests, i18n and style tests, then a walk at 375 px in both

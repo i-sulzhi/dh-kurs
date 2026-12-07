@@ -28,7 +28,8 @@ Read this first in a new session or on the other machine.
 
 1. **The author reads lecture 1 as a student** and gives the first review (texts, the AI
    focus, the questions, the figure tasks).
-2. Re-order the module table of `analysis.md` around the AI focus (R8).
+2. The author checks the re-ordered module table (`analysis.md`, section 7, R8): four parts,
+   AI reads, describes and finds, counts and compares, changes heritage.
 3. For prok.01958 copy the record fields Date, Notes and Rights Advisory (see `SOURCE.md`).
 4. The author answers the open questions of `analysis.md`, section 9 (audience and hours,
    points for open answers, course grade, em dashes in Russian, delivery).
