@@ -12,14 +12,14 @@ Read this first in a new session or on the other machine.
   illustrations; questions at the end with an automatic report; lecture 1 lasts three hours; a
   second try earns half a point; open answers are graded by the teacher; lecture 1 is built on
   the Prokudin-Gorsky collection.
-- **Data:** `data-sources/prokudin-gorsky/prok-01958/` holds the colour composite of item
+- **Data:** `data-sources/prokudin-gorsky/prok-01958/` holds the scan of an album print (monochrome) of item
   prok.01958 (master TIFF and service JPEG), with `SOURCE.md` and a verified `MANIFEST.tsv`.
 - **Repository:** `i-sulzhi/dh-kurs` (private), created 2026-12-07; master TIFFs are not in it (D2).
 
 ## Open items
 
-1. The author downloads the **scan of the glass negative** of prok.01958 (three exposures) and
-   copies the record fields Date, Notes and Rights Advisory (see `SOURCE.md`).
+1. Choose a second item with a **three-exposure glass negative and a colour composite** for 1.4 (a); for prok.01958
+   copy the record fields Date, Notes and Rights Advisory (see `SOURCE.md`).
 2. The author answers the open questions of `analysis.md`, section 9 (audience and hours,
    points for open answers, course grade, em dashes in Russian, delivery).
 3. A Russian style guide from a sample of the author's own Russian text.

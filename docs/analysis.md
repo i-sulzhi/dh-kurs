@@ -276,6 +276,29 @@ the author:
 
 `Starinnyĭ kosti︠u︡m krestʹi︠a︡nki Olonet︠s︡koĭ gub. [Rossiĭskai︠a︡ imperii︠a︡]`
 
+**What item prok.01958 is (corrected 2026-12-07).** The record says "digital file from print in
+album", with a second reproduction number LC-USZ62-69855 for a "b&w film copy neg.". The
+downloaded files are a colour scan of a **monochrome (sepia) print pasted in the photographer's
+album**, with a handwritten caption on the right margin that the scan cuts off. They are not a
+colour composite and not the glass negative; an earlier version of this document said
+"composite" without looking at the image. Details: `data-sources/prokudin-gorsky/prok-01958/SOURCE.md`.
+
+This makes the item a better case for sections 1.3 and 1.5, because its own chain has more links
+and one visible loss:
+
+glass plate (three exposures) → the photographer's monochrome contact print → the album page with
+his handwritten caption → a 20th-century b&w film copy negative (LC-USZ62-69855) → a colour
+scan of the print, 900 ppi, 2000 (LC-DIG-prok-01958) → the service JPEG, 1024 px → the copy on
+Wikimedia Commons with an English title.
+
+- *Lost in the scan:* the handwritten caption is cropped by the edge; only the first strokes of
+  its letters are visible. The record's title is the cataloguer's reading of that caption.
+- *Kept by the scan:* the sepia tone, the album paper and stains. A colour scan of a monochrome
+  print records the object, not only the image.
+
+Section 1.4 (a), the alignment of three exposures, needs **another item** of the collection
+that has a glass negative and a colour composite, unless a negative of this photograph exists.
+
 **Case for section 1.6: one caption, five forms.** The record keeps the Russian caption only in
 ALA-LC romanisation. Decoded by a script (scratchpad `title_probe.py`, reversed ALA-LC table):
 
@@ -309,10 +332,10 @@ search for «Олонецкая» not find this photograph in the Library of Con
 
 | Need | For | Source | State |
 |---|---|---|---|
-| Scan of one three-exposure negative | 1.4 (a) | Library of Congress item of the chosen photograph | To download by the author |
-| The same photograph as a colour composite, high resolution | 1.4 (b), 1.5 | Library of Congress item prok.01958 | Received 2026-12-07: master TIFF 3023 × 2773 and service JPEG, in `data-sources/prokudin-gorsky/prok-01958/` |
+| Scan of one three-exposure glass negative and the colour composite of the same photograph | 1.4 (a) | A second Library of Congress item that has both (records say "digital file from glass neg.") | To choose and download |
+| Album print, high resolution | 1.3, 1.4 (b), 1.5 | Library of Congress item prok.01958 | Received 2026-12-07: master TIFF 3023 × 2773 and service JPEG, in `data-sources/prokudin-gorsky/prok-01958/` |
 | The catalogue record (title, date, place, notes, rights) | 1.3, 1.6, questions | Library of Congress record `prok.01958` | Title received from the author; date, notes and rights still to copy |
-| The photographer's original caption (Russian) | 1.6 | Record notes or the album/box caption, if present | To find |
+| The photographer's original caption (Russian) | 1.6 | Handwritten on the album page, cropped in this scan; the full caption may be in the record notes | To find |
 | Description of the plate (size, material) | 1.5 | Library of Congress collection description | To read by the author |
 
 All figures are computed from these saved files; a script records each file with its source URL,
