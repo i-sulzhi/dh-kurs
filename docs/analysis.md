@@ -296,8 +296,17 @@ Wikimedia Commons with an English title.
 - *Kept by the scan:* the sepia tone, the album paper and stains. A colour scan of a monochrome
   print records the object, not only the image.
 
-Section 1.4 (a), the alignment of three exposures, needs **another item** of the collection
-that has a glass negative and a colour composite, unless a negative of this photograph exists.
+Section 1.4 (a), the alignment of three exposures, uses **another item**: prok.00805, Dalmatov,
+1912. Its record lists five reproductions of one plate: the glass negative (prok-00805), one
+frame (prok-10805), a "digital color composite" (prokc-20805), a "digital color rendering"
+(ppem-02346) and a film copy negative of a print (LC-USZ62-124092). Figure 1.4 (a) therefore has
+two parts: the student aligns the three frames of the negative, then compares the result with the
+Library's two colour versions of the same plate. The colour differs between them, which shows
+that colour is made, not found. The river and the sky may show colour fringes where something
+moved between exposures; to check on the downloaded files.
+
+The record also has a "Title Translation" field, so the English title is the Library's own, not
+only Wikimedia's.
 
 **Case for section 1.6: one caption, five forms.** The record keeps the Russian caption only in
 ALA-LC romanisation. Decoded by a script (scratchpad `title_probe.py`, reversed ALA-LC table):
@@ -332,7 +341,7 @@ search for «Олонецкая» not find this photograph in the Library of Con
 
 | Need | For | Source | State |
 |---|---|---|---|
-| Scan of one three-exposure glass negative and the colour composite of the same photograph | 1.4 (a) | A second Library of Congress item that has both (records say "digital file from glass neg.") | To choose and download |
+| Scan of one three-exposure glass negative and the colour versions of the same photograph | 1.4 (a) | **prok.00805**, Dalmatov, view of the Iset River from the monastery bell tower, 1912; glass plate 24 × 9 cm; record copied by the author (`data-sources/prokudin-gorsky/prok-00805/SOURCE.md`) | Chosen 2026-12-07; files to download: prok-00805 (negative), prokc-20805 (composite), ppem-02346 (rendering) |
 | Album print, high resolution | 1.3, 1.4 (b), 1.5 | Library of Congress item prok.01958 | Received 2026-12-07: master TIFF 3023 × 2773 and service JPEG, in `data-sources/prokudin-gorsky/prok-01958/` |
 | The catalogue record (title, date, place, notes, rights) | 1.3, 1.6, questions | Library of Congress record `prok.01958` | Title received from the author; date, notes and rights still to copy |
 | The photographer's original caption (Russian) | 1.6 | Handwritten on the album page, cropped in this scan; the full caption may be in the record notes | To find |
