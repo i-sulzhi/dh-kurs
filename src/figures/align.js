@@ -30,21 +30,28 @@ function loadImage(b64) {
   });
 }
 
-function readStore() {
-  try { return JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch { return null; }
-}
-
-function writeStore(state) {
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch { /* private mode */ }
-}
+/** Saved state of the stand-alone page; the lecture page passes its own (per person). */
+const pageIO = {
+  get() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch { return null; } },
+  set(state) { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch { /* private mode */ } },
+};
 
 export class AlignFigure {
-  constructor(root, { facts, images }) {
+  /**
+   * @param {Object} [opts]
+   * @param {{get: Function, set: Function}} [opts.io]  saved state
+   * @param {boolean} [opts.embedded]  inside the lecture: no title and lead, the section has them
+   * @param {Function} [opts.onChange] called after a check
+   */
+  constructor(root, { facts, images }, { io = pageIO, embedded = false, onChange = () => {} } = {}) {
     this.root = root;
+    this.io = io;
+    this.embedded = embedded;
+    this.onChange = onChange;
     this.facts = facts;
     this.images = images;
     this.layers = layersFrom(facts);
-    const saved = readStore();
+    const saved = this.io.get();
     this.state = saved && saved.offsets ? { ...initialState(this.layers), ...saved } : initialState(this.layers);
     this.width = facts.display.width;
     this.height = facts.display.height;
@@ -87,8 +94,8 @@ export class AlignFigure {
       el('p', { class: 'compare-end', text: t('compareEnd') }));
 
     this.root.replaceChildren(el('article', { class: 'fig' },
-      el('h2', { text: t('title') }),
-      el('p', { text: t('lead1') }),
+      this.embedded ? el('h3', { class: 'fig-title', text: t('title') }) : el('h2', { text: t('title') }),
+      this.embedded ? null : el('p', { text: t('lead1') }),
       el('p', { text: t('lead2') }),
       el('div', { class: 'fig-grid' },
         el('div', { class: 'plate' },
@@ -164,6 +171,7 @@ export class AlignFigure {
     this.state = state;
     if (verdict) this.lastVerdict = verdict;
     this.update();
+    this.onChange();
   }
 
   onReset() {
@@ -222,7 +230,7 @@ export class AlignFigure {
       }
     }
     this.compare.hidden = !s.done;
-    writeStore({ offsets: s.offsets, tries: s.tries, done: s.done, shown: s.shown, points: s.points });
+    this.io.set({ offsets: s.offsets, tries: s.tries, done: s.done, shown: s.shown, points: s.points });
   }
 
   /** What the lecture's report will need (R3, R5). */

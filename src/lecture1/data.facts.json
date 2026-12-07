@@ -1,0 +1,153 @@
+{
+  "negative": {
+    "file": "master-pnp-prok-00800-00805u.tif",
+    "width": 3800,
+    "height": 9763,
+    "mode": "L",
+    "ppi": 1000,
+    "created": "2000:09:11 18:12:20",
+    "bytes": 37138906
+  },
+  "filmcopy": {
+    "file": "master-pnp-cph-3c20000-3c24000-3c24000-3c24092u.tif",
+    "width": 3790,
+    "height": 3040,
+    "mode": "L",
+    "ppi": 370,
+    "created": "1999:09:14 16:31:05",
+    "bytes": 11523324
+  },
+  "composite": {
+    "file": "master-pnp-prokc-20800-20805u.tif",
+    "width": 3800,
+    "height": 3744,
+    "mode": "RGB",
+    "ppi": 1000,
+    "created": null,
+    "bytes": 42815222
+  },
+  "rendering": {
+    "file": "master-pnp-ppem-02300-02346u.tif",
+    "width": 3337,
+    "height": 2879,
+    "mode": "RGB",
+    "ppi": 300,
+    "created": "2022:01:13 08:50:09",
+    "bytes": 29205707
+  },
+  "album": {
+    "file": "master-pnp-prok-01900-01958u.tif",
+    "width": 3023,
+    "height": 2773,
+    "mode": "RGB",
+    "ppi": 900,
+    "created": "2000:11:02 13:16:50",
+    "bytes": 25151848
+  },
+  "display_bytes": {
+    "rendering": 93864
+  },
+  "zoom_monastery": {
+    "box_px": [
+      0,
+      1094,
+      1835,
+      2879
+    ],
+    "share_of_width": 0.55
+  },
+  "zoom_tower": {
+    "box_px": [
+      0,
+      1094,
+      667,
+      2418
+    ],
+    "share_of_width": 0.2
+  },
+  "detail": {
+    "box_px": [
+      0,
+      1440,
+      667,
+      1900
+    ],
+    "levels": [
+      {
+        "whole_width": 3337,
+        "detail_width": 667,
+        "detail_height": 460
+      },
+      {
+        "whole_width": 1024,
+        "detail_width": 205,
+        "detail_height": 141
+      },
+      {
+        "whole_width": 400,
+        "detail_width": 80,
+        "detail_height": 55
+      },
+      {
+        "whole_width": 150,
+        "detail_width": 30,
+        "detail_height": 21
+      }
+    ]
+  },
+  "album_edge": {
+    "from_x": 2811,
+    "width_px": 212,
+    "mean_last_100_columns": 168.4
+  },
+  "display_sizes": {
+    "strip": [
+      260,
+      668
+    ],
+    "filmcopy": [
+      720,
+      578
+    ],
+    "composite": [
+      720,
+      709
+    ],
+    "rendering": [
+      720,
+      621
+    ],
+    "zoom_monastery": [
+      720,
+      700
+    ],
+    "zoom_tower": [
+      720,
+      1429
+    ],
+    "detail_3337": [
+      667,
+      460
+    ],
+    "detail_1024": [
+      205,
+      141
+    ],
+    "detail_400": [
+      80,
+      55
+    ],
+    "detail_150": [
+      30,
+      21
+    ],
+    "album": [
+      720,
+      660
+    ],
+    "album_edge": [
+      55,
+      720
+    ]
+  }
+}

@@ -54,3 +54,35 @@ it comes from are not (D2).
 `.venv` made by uv with Python 3.12 (3.13 from uv failed on this PC), packages pinned in
 `requirements.txt` (numpy 2.5.5, Pillow 13.0.0). Only the tools and the oracle need it; the page
 does not.
+
+## D7. Lecture 1 as one page; answers kept per person in the browser (2026-12-07)
+
+`dist/lecture-1.html` holds the whole lecture: a "who is working" screen, sections 1.1-1.7 with
+their figures, the break, ten checked questions and two open ones, the report and the teacher's
+check of reports. Answers are stored in `localStorage` under a key per person
+(`src/lecture/store.js`, the same design as the R trainer on a shared lab computer); the chosen
+person lasts for the browser tab (`sessionStorage`), "Удалить мои данные" removes the person
+and all their keys. Nothing leaves the browser except the report the student sends (R3).
+The report format and check code are ported from the shared engine (`src/lecture/report.js`).
+Figure 1.4 (a) is the same module as the stand-alone page, given the lecture's store.
+
+Verified: `node test/run-all.mjs` (figure 226 checks, lecture 780 checks, oracle), mutation
+checks (second try scored 1; search made case-sensitive) caught; browser walk of the built
+page at desktop and 375 px, light and dark: every task solved through the page (first try,
+second try, shown), report generated and checked in the teacher panel (one valid, one edited),
+answers restored after reload, no console errors, no horizontal scroll; test person deleted.
+
+## D8. Exploring tasks score 1 point when done (2026-12-07)
+
+Figure 1.6 asks the student to find a query that finds the catalogue record. It cannot be
+answered wrongly, only explored, so R5 does not fit: it scores 1 point once a query of at least
+4 characters finds the record (`explored()` in `src/lecture/scoring.js`), and the report says
+"выполнено". The resolution figure (1.4 b) and the scale figure (1.2) are not scored: whether a
+detail is still "readable" at a size is a judgement, not a checkable answer.
+
+## D9. Claims about AI are sourced and graded (2026-12-07)
+
+Every statement about what AI can do comes from `docs/ai-landscape.md` (F1-F9), where each
+finding has its sources and a quality grade (A paper or institution, B several outlets, C one
+outlet or a vendor). Numbers are stated in class only from A or B findings. Vendor accuracy
+figures and one unverified news item were left out on purpose.

@@ -1,0 +1,186 @@
+/**
+ * Lecture 1 without a browser: scoring (R5), every question through the task model, the
+ * report round trip and its check code, the per-person store, the search of figure 1.6, the
+ * numbers stated in the texts against the facts of the files, and the writing rules.
+ *
+ *   node test/lecture-1.mjs
+ */
+import { readFileSync } from 'node:fs';
+import { emptyTask, attempt, explored } from '../src/lecture/scoring.js';
+import { judge, tryTask, freshSaved, rightAnswer, shuffled, parseNumber } from '../src/lecture/tasks.js';
+import { buildReport, verifyReports, normalise } from '../src/lecture/report.js';
+import { Store } from '../src/lecture/store.js';
+import { FORMS, CHIPS, matches, findsCatalogue } from '../src/lecture/search.js';
+import { questions, openQuestions } from '../src/lecture1/questions.js';
+import { lecture, sectionsA } from '../src/lecture1/content-a.js';
+import { sectionsB } from '../src/lecture1/content-b.js';
+import { FIELD, SCALES, chainSteps, chainOrderSpec, lossSpec, CARD, cardText } from '../src/lecture1/figures.js';
+import { plural } from '../src/i18n/ru.js';
+
+const facts = JSON.parse(readFileSync('src/lecture1/data.facts.json', 'utf8'));
+let passed = 0;
+const failed = [];
+const ok = (cond, name) => { if (cond) passed++; else failed.push(name); };
+
+// --- scoring R5
+let t = attempt(emptyTask(), true, 'a');
+ok(t.done && t.points === 1, 'right at first try: 1 point');
+t = attempt(attempt(emptyTask(), false, 'x'), true, 'a');
+ok(t.done && t.points === 0.5, 'right at second try: 0.5');
+t = attempt(attempt(emptyTask(), false, 'x'), false, 'y');
+ok(t.done && t.shown && t.points === 0, 'two wrong tries: shown, 0');
+ok(attempt(t, true, 'a') === t, 'a finished task never changes');
+ok(explored(emptyTask(), 'q').points === 1, 'exploring task: 1 point');
+
+// --- every checked task: right first, right second, wrong twice
+const checked = [...questions, chainOrderSpec(facts), lossSpec];
+ok(questions.length === 10, 'ten checked questions');
+ok(openQuestions.length === 2, 'two open questions');
+ok(new Set(checked.map((q) => q.id)).size === checked.length, 'task ids unique');
+function wrongAnswer(q) {
+  switch (q.kind) {
+    case 'single': return q.options.findIndex((o) => !o.right);
+    case 'multi': return [q.options.findIndex((o) => !o.right)];
+    case 'order': return shuffled(q.items.map((i) => i.id), q.id);
+    case 'match': return q.pairs.map((p) => (p.to + 1) % q.to.length);
+    case 'number': return String(q.answer + 5);
+    default: return null;
+  }
+}
+for (const q of checked) {
+  const right = rightAnswer(q);
+  ok(judge(q, right).right === true, `${q.id}: right answer accepted`);
+  ok(judge(q, wrongAnswer(q)).right === false, `${q.id}: wrong answer refused`);
+  const w = judge(q, wrongAnswer(q));
+  ok(typeof w.msg === 'string' && w.msg.length > 10, `${q.id}: wrong answer gets a message`);
+  let s = freshSaved(q);
+  let r = tryTask(q, s, right);
+  ok(r.saved.task.points === 1, `${q.id}: 1 point first try`);
+  s = tryTask(q, freshSaved(q), wrongAnswer(q)).saved;
+  ok(!s.task.done && s.task.tries === 1, `${q.id}: one wrong try leaves the task open`);
+  ok(tryTask(q, s, right).saved.task.points === 0.5, `${q.id}: 0.5 at second try`);
+  r = tryTask(q, s, wrongAnswer(q));
+  ok(r.saved.task.shown && r.saved.task.points === 0, `${q.id}: shown after two wrong`);
+  ok(JSON.stringify(r.saved.answer) === JSON.stringify(right), `${q.id}: the shown answer is the right one`);
+  ok(q.explain && q.explain.length > 20, `${q.id}: has an explanation`);
+  if (q.kind === 'single') ok(q.options.filter((o) => o.right).length === 1, `${q.id}: exactly one right option`);
+  if (q.kind === 'single' || q.kind === 'multi') ok(q.options.every((o) => o.why && o.why.length > 10), `${q.id}: every option explained`);
+  if (q.kind === 'multi') ok(q.options.some((o) => o.right) && q.options.some((o) => !o.right), `${q.id}: right and wrong options`);
+  if (q.kind === 'match') ok(q.to.every((_, j) => q.pairs.some((p) => p.to === j)), `${q.id}: every category used`);
+}
+// an incomplete answer costs no try
+for (const q of checked.filter((x) => ['single', 'multi', 'match', 'number'].includes(x.kind))) {
+  const r = tryTask(q, freshSaved(q), freshSaved(q).answer);
+  ok(!r.counted && r.saved.task.tries === 0, `${q.id}: empty answer costs no try`);
+}
+ok(parseNumber('28,3') === 28.3 && parseNumber(' 28.3 ') === 28.3 && parseNumber('28,3 см') === null, 'numbers with comma or point');
+const q5 = questions.find((q) => q.id === 'q5');
+const width = facts.rendering.width / facts.rendering.ppi * 2.54;
+ok(Math.abs(q5.answer - Math.round(width * 10) / 10) < 1e-9, `q5 answer is the rendering's width in cm (${width.toFixed(3)})`);
+ok(q5.prompt.includes(String(facts.rendering.width)) && q5.prompt.includes(String(facts.rendering.ppi)), 'q5 states the file facts');
+ok(judge(q5, '28,2').right && judge(q5, '28,4').right && !judge(q5, '28,5').right, 'q5 tolerance 0.1');
+const ord = chainOrderSpec(facts);
+ok(shuffled(ord.items.map((i) => i.id), ord.id).join() !== ord.items.map((i) => i.id).join(), 'chain starts shuffled');
+ok(judge(ord, ['plate', 'scan', 'composite', 'screen', 'rendering', 'record']).msg === 'На своих местах 4 шага из 6.', 'order message counts places');
+
+// --- report
+const items = [
+  { label: 'Рисунок 1.3', task: attempt(emptyTask(), true, 1) },
+  { label: 'Рисунок 1.6', kind: 'explore', task: explored(emptyTask(), 'Olonet') },
+  { label: 'Вопрос 1', task: attempt(attempt(emptyTask(), false, 0), true, 1) },
+  { label: 'Вопрос 2', task: attempt(attempt(emptyTask(), false, 0), false, 0) },
+  { label: 'Вопрос 3', task: emptyTask() },
+];
+const rep = buildReport({ course: lecture.course, lecture: '1. Тест', name: '  Анна   Петрова ', items,
+  open: [{ label: 'О первом', text: 'Первая строка ответа.\nвторая строка.' }, { label: 'О втором', text: '' }],
+  extra: [['КАРТОЧКА ПРОЕКТА', 'Коллекция. Фонд']], now: Date.UTC(2026, 11, 7, 10, 0) });
+ok(rep.includes('Студент: Анна Петрова'), 'name cleaned');
+ok(rep.includes('Баллы за проверяемые задания: 2,5 из 5'), 'points 1 + 1 + 0.5 + 0 + 0 of 5');
+ok(rep.includes('Открытые ответы: 1 из 2'), 'open answers counted');
+ok(rep.includes('верно со 2-й попытки, 0,5 балла'), 'second try in report');
+ok(rep.includes('ответ показан после 2 попыток, 0 баллов'), 'shown in report');
+ok(rep.includes('выполнено, 1 балл'), 'explore in report');
+ok(rep.includes('Вопрос 3 → не выполнено'), 'not done in report');
+let v = verifyReports(rep);
+ok(v.length === 1 && v[0].ok, 'report verifies');
+ok(v[0].name === 'Анна Петрова' && v[0].points === '2,5 из 5', 'verify reads name and points');
+ok(v[0].open.length === 2 && v[0].open[0].includes('вторая строка'), 'verify collects open answers with continuation lines');
+ok(!v[0].open.some((o) => o.includes('Коллекция')), 'project card not taken as an open answer');
+ok(verifyReports(rep.replace(/\n/g, '\r\n').replace(/ /g, '  ')).every((r) => r.ok), 'pasting (CRLF, nbsp, extra spaces) keeps the code valid');
+v = verifyReports(rep.replace('2,5 из 5', '5 из 5'));
+ok(v.length === 1 && !v[0].ok && v[0].reason === 'mismatch', 'edited points detected');
+v = verifyReports(rep.replace('Первая строка', 'Другая строка'));
+ok(!v[0].ok, 'edited open answer detected');
+v = verifyReports(`${rep}\n\n${rep.replace('Анна Петрова', 'Иван Сидоров')}\n\n${rep.split('Контрольный код')[0]}`);
+ok(v.length === 3 && v[0].ok && !v[1].ok && v[2].reason === 'noCode', 'several reports: ok, edited, cut');
+ok(normalise('a  b\r\n\r\n c') === 'a b\nc', 'normalise');
+
+// --- store per person
+const mem = new Map();
+const backend = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, x) => mem.set(k, String(x)),
+  removeItem: (k) => mem.delete(k), key: (i) => [...mem.keys()][i] ?? null, get length() { return mem.size; } };
+const st = new Store(backend);
+const anna = st.use('Анна Петрова');
+st.set('l1.q1', { a: 1 });
+const ivan = st.use('Иван');
+ok(st.get('l1.q1') === null, 'a new person starts clean');
+st.set('l1.q1', { a: 2 });
+ok(st.use('анна петрова').id === anna.id && st.get('l1.q1').a === 1, 'returning person finds own answers, name case ignored');
+st.forget();
+ok(st.people().length === 1 && st.people()[0].id === ivan.id, 'forget removes the person');
+ok(![...mem.keys()].some((k) => k.includes(anna.id)), 'forget removes all their keys');
+st.use('Иван');
+ok(st.get('l1.q1').a === 2, 'other person kept');
+
+// --- search of figure 1.6
+const loc = FORMS.find((f) => f.catalogue).text;
+ok(FORMS.length === 5, 'five forms');
+ok([...loc].length === 78, 'catalogue title has 78 code points (docs/analysis.md)');
+ok(!matches('Олонецкой', loc) && matches('Олонецкой', FORMS[0].text), 'Cyrillic finds only the Russian form');
+ok(!matches('Olonetskoi', loc) && matches('olonetskoi', FORMS[3].text), 'ASCII form does not find the catalogue');
+ok(!matches('Olonetskoĭ', loc) && matches('Olonetskoĭ', FORMS[2].text), 'without ties does not find the catalogue');
+ok(matches('OLONET', loc), 'case ignored');
+ok(findsCatalogue('Olonet') && !findsCatalogue('Olo') && !findsCatalogue('Olonetskoi'), 'explore done only by a query that finds the record');
+ok(CHIPS.some(findsCatalogue) && CHIPS.some((c) => !findsCatalogue(c)), 'chips include a hit and a miss');
+
+// --- facts in the texts
+const all = [...sectionsA, ...sectionsB];
+const text = all.flatMap((s) => [...s.text, ...(s.after || [])]).join('\n');
+const n = facts.negative;
+for (const [num, why] of [[n.width, 'negative width'], [n.height, 'negative height'], [n.ppi, 'negative ppi'],
+  [facts.rendering.ppi, 'rendering ppi'], [facts.rendering.width, 'rendering width']]) {
+  ok(text.includes(String(num)), `text states ${why} ${num}`);
+}
+ok(text.includes(`${(n.width / n.ppi * 2.54).toFixed(2).replace('.', ',')} на ${(n.height / n.ppi * 2.54).toFixed(1).replace('.', ',')}`), 'plate size in cm computed');
+ok(text.includes(`Файл весит ${Math.round(n.bytes / 1e6)} мегабайт`), 'negative file size in MB');
+for (const l of facts.detail.levels) ok(text.includes(String(l.detail_width)), `detail width ${l.detail_width} stated`);
+ok(text.includes(`до ${facts.detail.levels[1].whole_width} пикселей`) && text.includes(`шириной ${facts.detail.levels[3].whole_width} пикселей`), 'whole widths stated');
+ok(all.reduce((s, x) => s + x.min, 0) + 10 + 25 === lecture.minutes, 'sections + break + questions = 180 minutes');
+ok(all.every((s) => !s.figure || ['field', 'zoom', 'chain', 'align', 'loss', 'search', 'card'].includes(s.figure)), 'every figure exists');
+ok(chainSteps(facts).length === 6 && text.includes('в шесть шагов'), 'six steps in the chain');
+
+// --- writing rules on everything the student reads
+const strings = [
+  lecture.title, lecture.idea, text,
+  ...checked.flatMap((q) => [q.prompt, q.explain, q.hint, ...(q.options || []).flatMap((o) => [o.text, o.why]), ...(q.pairs || []).map((p) => p.text), ...(q.items || []).map((i) => i.text), ...(q.to || [])]),
+  ...openQuestions.map((q) => q.prompt),
+  ...FIELD.flatMap((f) => [f.title, f.can, f.check, f.topic]), ...SCALES.map((s) => s.q),
+  ...chainSteps(facts).flatMap((s) => [s.title, s.keep, s.lose]), ...FORMS.flatMap((f) => [f.label, f.where]),
+  ...CARD.flatMap((c) => [c.label, c.hint]),
+].filter(Boolean);
+for (const s of strings) {
+  ok(!s.includes('—'), `no em dash: ${s.slice(0, 50)}`);
+  ok(!/undefined|NaN|\[object|\{[a-z]+\}/.test(s), `no placeholder: ${s.slice(0, 50)}`);
+  ok(!/[ąćęłńśźżĄĆĘŁŃŚŹŻ]/.test(s), `no Polish letters: ${s.slice(0, 50)}`);
+}
+ok(plural(21, 'балл', 'балла', 'баллов') === 'балл' && plural(0.5, 'балл', 'балла', 'баллов') === 'балла', 'Russian plural');
+ok(cardText({ name: ' Фонд  1 ', ai: '' }) === 'Коллекция. Фонд 1', 'project card text');
+
+// --- the built page
+const html = readFileSync('dist/lecture-1.html', 'utf8');
+ok(!/<(script|link|img)[^>]+(src|href)=["']https?:/i.test(html), 'built lecture loads nothing from the network');
+ok(!/fetch\(|XMLHttpRequest/.test(html), 'built lecture makes no requests');
+ok(html.includes('lang="ru"'), 'page language ru');
+
+console.log(`lecture-1: ${passed} checks passed${failed.length ? `, ${failed.length} FAILED:\n  ${failed.join('\n  ')}` : ''}`);
+process.exit(failed.length ? 1 : 0);

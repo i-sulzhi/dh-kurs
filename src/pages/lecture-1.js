@@ -1,0 +1,223 @@
+/**
+ * Lecture 1 as one page: who is working, the sections with their figures, the questions, the
+ * report, and the teacher's check of reports (decisions R2-R7, R8; D7 store per person).
+ */
+
+import { el, paras } from '../lecture/ui.js';
+import { Store, cleanName } from '../lecture/store.js';
+import { TaskView } from '../lecture/tasks.js';
+import { buildReport, verifyReports } from '../lecture/report.js';
+import { pointsText } from '../lecture/scoring.js';
+import { plural } from '../i18n/ru.js';
+import { AlignFigure } from '../figures/align.js';
+import * as plate from '../figures/data/plate-00805.js';
+import { facts, images } from '../lecture1/data.js';
+import { lecture, sectionsA } from '../lecture1/content-a.js';
+import { sectionsB } from '../lecture1/content-b.js';
+import { questions, openQuestions } from '../lecture1/questions.js';
+import * as F from '../lecture1/figures.js';
+
+const SECTIONS = [...sectionsA, ...sectionsB];
+const CURRENT = 'dh-kurs.current';
+const PREFIX = 'l1.';
+
+export class App {
+  constructor(root, { store = new Store() } = {}) {
+    this.root = root;
+    this.store = store;
+    let id = null;
+    try { id = sessionStorage.getItem(CURRENT); } catch { /* no session storage */ }
+    const p = id && this.store.people().find((x) => x.id === id);
+    if (p) { this.store.use(p.name); this.showLecture(); } else this.showWho();
+  }
+
+  // ------------------------------------------------------------ who is working
+
+  showWho() {
+    const people = this.store.people();
+    const input = el('input', { type: 'text', id: 'who-name', autocomplete: 'off', maxlength: '60', placeholder: 'Имя и фамилия' });
+    const msg = el('p', { class: 'feedback off', 'aria-live': 'polite' });
+    const start = (name) => {
+      if (!cleanName(name)) { msg.textContent = 'Введите имя.'; return; }
+      const p = this.store.use(name);
+      try { sessionStorage.setItem(CURRENT, p.id); } catch { /* ignore */ }
+      this.showLecture();
+      window.scrollTo(0, 0);
+    };
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') start(input.value); });
+    this.root.replaceChildren(el('main', { class: 'who' },
+      el('p', { class: 'kicker', text: lecture.course }),
+      el('h1', { text: `Лекция ${lecture.number}. ${lecture.title}` }),
+      el('h2', { text: 'Кто работает?' }),
+      people.length ? el('div', {}, el('p', { text: 'Если вы уже начинали на этом компьютере, нажмите на своё имя.' }),
+        el('div', { class: 'people' }, people.map((p) => el('button', { type: 'button', text: p.name, onclick: () => start(p.name) })))) : null,
+      el('p', {}, el('label', { for: 'who-name', text: people.length ? 'Или введите новое имя.' : 'Введите имя и фамилию. Они попадут в отчёт для преподавателя.' })),
+      el('div', { class: 'who-row' }, input, el('button', { type: 'button', class: 'primary', text: 'Начать', onclick: () => start(input.value) })),
+      msg,
+      el('p', { class: 'note', text: 'Ответы хранятся только в этом браузере. Преподаватель увидит их, только когда вы отправите отчёт.' })));
+    input.focus();
+  }
+
+  io(key) {
+    return { get: () => this.store.get(PREFIX + key), set: (v) => this.store.set(PREFIX + key, v) };
+  }
+
+  // ------------------------------------------------------------ the lecture
+
+  showLecture() {
+    this.tasks = {};
+    const onChange = () => this.updateStatus();
+    const ctx = {
+      images, facts,
+      io: (k) => this.io(k),
+      onChange,
+      taskView: (spec) => (this.tasks[spec.id] = new TaskView(spec, this.io(spec.id), onChange)),
+    };
+    const figure = (key, s) => {
+      if (!key) return null;
+      if (key === 'align') {
+        const box = el('div', { class: 'lfig align' });
+        this.align = new AlignFigure(box, plate, { io: this.io('align'), embedded: true, onChange });
+        return box;
+      }
+      if (key === 'search') {
+        const node = F.search({ io: this.io('search'), onChange });
+        this.searchFig = node;
+        return node;
+      }
+      if (key === 'card') return F.card({ io: this.io('card'), onChange });
+      const fn = F[key];
+      if (!fn) throw new Error(`no figure ${key} in section ${s.id}`);
+      return fn(ctx);
+    };
+
+    const toc = el('ol', { class: 'toc' },
+      SECTIONS.flatMap((s, i) => [
+        el('li', { value: String(i + 1) }, el('a', { href: `#${s.id}`, text: `${s.num}. ${s.title}` }), el('span', { class: 'min', text: ` ${s.min} мин` })),
+        s.id === 's3' ? el('li', { class: 'pause', text: 'Перерыв, 10 мин' }) : null]),
+      el('li', { value: String(SECTIONS.length + 1) }, el('a', { href: '#questions', text: 'Вопросы по лекции' }), el('span', { class: 'min', text: ' 25 мин' })),
+      el('li', { value: String(SECTIONS.length + 2) }, el('a', { href: '#report', text: 'Отчёт' })));
+
+    const sections = SECTIONS.flatMap((s) => [
+      el('section', { class: 'lsection', id: s.id },
+        el('h2', {}, el('span', { class: 'snum', text: s.num }), ' ', s.title),
+        paras(s.text), figure(s.figure, s), paras(s.after), figure(s.figure2, s)),
+      s.id === 's3' ? el('div', { class: 'pause-band', text: 'Перерыв 10 минут' }) : null]);
+
+    const qs = el('section', { class: 'lsection questions', id: 'questions' },
+      el('h2', { text: 'Вопросы по лекции' }),
+      el('p', { text: 'На каждый вопрос две попытки. Верно с первой попытки 1 балл, со второй 0,5 балла. После второй неверной попытки вы увидите верный ответ, за вопрос 0 баллов. После ответа откроется объяснение.' }),
+      questions.map((q) => ctx.taskView(q).root),
+      el('h3', { text: 'Открытые вопросы' }),
+      el('p', { text: 'Их оценивает преподаватель. Пишите своими словами, три-пять предложений.' }),
+      openQuestions.map((q) => el('div', { class: 'open-q' }, el('h4', { text: q.label }), ctx.taskView(q).root)));
+
+    this.statusEl = el('p', { class: 'status' });
+    this.reportBox = el('textarea', { class: 'report-text', rows: 14, readonly: true, 'aria-label': 'Текст отчёта', hidden: true });
+    this.copyBtn = el('button', { type: 'button', text: 'Копировать', hidden: true, onclick: () => this.copy() });
+    this.copyMsg = el('span', { class: 'note', 'aria-live': 'polite' });
+    const report = el('section', { class: 'lsection report', id: 'report' },
+      el('h2', { text: 'Отчёт' }),
+      el('p', { text: 'Когда закончите, соберите отчёт, скопируйте его и отправьте преподавателю так, как он попросил: в Moodle, письмом или в чат. Контрольный код в конце отчёта показывает, что текст не правили вручную.' }),
+      this.statusEl,
+      el('div', { class: 'actions' }, el('button', { type: 'button', class: 'primary', text: 'Собрать отчёт', onclick: () => this.makeReport() }), this.copyBtn, this.copyMsg),
+      this.reportBox,
+      this.teacherPanel());
+
+    const who = this.store.person;
+    this.root.replaceChildren(
+      el('header', { class: 'lhead' },
+        el('p', { class: 'kicker', text: lecture.course }),
+        el('h1', { text: `Лекция ${lecture.number}. ${lecture.title}` }),
+        el('p', { class: 'person' }, 'Работает ', el('strong', { text: who.name }), '. ',
+          el('button', { type: 'button', class: 'link', text: 'Сменить', onclick: () => this.switchPerson() }), ' ',
+          el('button', { type: 'button', class: 'link', text: 'Удалить мои данные', onclick: () => this.forget() }))),
+      el('aside', { class: 'idea' }, el('strong', { text: 'Главная мысль лекции. ' }), lecture.idea),
+      el('nav', { class: 'plan', 'aria-label': 'План лекции' }, el('h2', { text: `План, ${lecture.minutes} минут` }), toc),
+      ...sections.filter(Boolean), qs, report);
+    this.updateStatus();
+  }
+
+  // ------------------------------------------------------------ report
+
+  items() {
+    const t = (id) => (this.tasks[id] ? this.tasks[id].result() : null);
+    return [
+      { label: 'Рисунок 1.3. Порядок шагов', task: t('chain') },
+      { label: 'Рисунок 1.4. Совмещение трёх кадров', task: this.align ? this.align.result() : null },
+      { label: 'Рисунок 1.5. Что сохранил скан', task: t('loss') },
+      { label: 'Рисунок 1.6. Поиск записи каталога', kind: 'explore', task: this.searchFig ? this.searchFig.result() : null },
+      ...questions.map((q) => ({ label: `Вопрос ${q.num}`, task: t(q.id) })),
+    ];
+  }
+
+  updateStatus() {
+    if (!this.statusEl) return;
+    const items = this.items();
+    const done = items.filter((i) => i.task && i.task.done);
+    const pts = done.reduce((s, i) => s + i.task.points, 0);
+    const open = openQuestions.filter((q) => String(this.tasks[q.id]?.saved.answer || '').trim()).length;
+    this.statusEl.textContent = `Выполнено ${done.length} ${plural(done.length, 'задание', 'задания', 'заданий')} из ${items.length}, `
+      + `${pointsText(pts)} ${plural(pts, 'балл', 'балла', 'баллов')}. Открытых ответов ${open} из ${openQuestions.length}.`;
+  }
+
+  reportText(now = Date.now()) {
+    return buildReport({
+      course: lecture.course,
+      lecture: `${lecture.number}. ${lecture.title}`,
+      name: this.store.person.name,
+      items: this.items(),
+      open: openQuestions.map((q) => ({ label: q.prompt, text: this.tasks[q.id]?.saved.answer || '' })),
+      extra: [['КАРТОЧКА ПРОЕКТА', F.cardText(this.store.get(`${PREFIX}card`) || {})]],
+      now,
+    });
+  }
+
+  makeReport() {
+    this.reportBox.value = this.reportText();
+    this.reportBox.hidden = false;
+    this.copyBtn.hidden = false;
+    this.copyMsg.textContent = '';
+  }
+
+  async copy() {
+    try {
+      await navigator.clipboard.writeText(this.reportBox.value);
+      this.copyMsg.textContent = 'Скопировано.';
+    } catch {
+      this.reportBox.select();
+      this.copyMsg.textContent = 'Текст выделен. Нажмите Ctrl+C.';
+    }
+  }
+
+  teacherPanel() {
+    const area = el('textarea', { rows: 6, 'aria-label': 'Отчёты студентов', placeholder: 'Вставьте один или несколько отчётов' });
+    const out = el('div', { class: 'check-out', 'aria-live': 'polite' });
+    const run = () => {
+      const res = verifyReports(area.value);
+      if (!res.length) { out.replaceChildren(el('p', { text: 'Отчётов не найдено.' })); return; }
+      out.replaceChildren(el('ol', {}, res.map((r) => el('li', { class: r.ok ? 'ok' : 'off' },
+        el('strong', { text: r.name || '(без имени)' }), '. ',
+        r.ok ? `Код верный. ${r.lecture}. ${r.date}. Баллы ${r.points}.`
+          : r.reason === 'noCode' ? 'Нет контрольного кода: отчёт обрезан.' : 'Код не совпадает: текст отчёта изменён.',
+        r.ok && r.open.length ? el('div', { class: 'open-answers' }, r.open.map((o) => el('pre', { text: o }))) : null))));
+    };
+    return el('details', { class: 'teacher' },
+      el('summary', { text: 'Для преподавателя: проверить отчёты' }),
+      el('p', { class: 'note', text: 'Вставьте отчёты, хоть все сразу, один под другим. Страница проверит контрольные коды и выпишет открытые ответы для оценки. Код ловит правку вручную, но не защищает от программиста.' }),
+      area, el('div', { class: 'actions' }, el('button', { type: 'button', class: 'primary', text: 'Проверить', onclick: run })), out);
+  }
+
+  switchPerson() {
+    try { sessionStorage.removeItem(CURRENT); } catch { /* ignore */ }
+    this.store.person = null;
+    this.showWho();
+    window.scrollTo(0, 0);
+  }
+
+  forget() {
+    if (!window.confirm(`Удалить все ответы ${this.store.person.name} на этом компьютере? Это нельзя отменить.`)) return;
+    this.store.forget();
+    this.switchPerson();
+  }
+}
