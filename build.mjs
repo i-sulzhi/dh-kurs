@@ -1,0 +1,28 @@
+#!/usr/bin/env node
+/**
+ * Build the course pages into dist/, one self-contained HTML file each.
+ *
+ * The bundle must not contain Polish letters (a leak from the shared Polish engine) or any
+ * request to the network; tools/build_single_file.mjs refuses the first, the check below the
+ * second.
+ *
+ *   node build.mjs
+ */
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+
+const PAGES = [
+  { entry: 'src/pages/fig-1-4a.js', css: 'src/figures/figure.css', out: 'dist/fig-1-4a.html',
+    title: 'Рисунок 1.4. Соберите цвет из трёх кадров' },
+];
+const POLISH = '[\\u0104\\u0105\\u0106\\u0107\\u0118\\u0119\\u0141\\u0142\\u0143\\u0144\\u015A\\u015B\\u0179\\u017A\\u017B\\u017C]';
+
+for (const p of PAGES) {
+  execFileSync(process.execPath, ['tools/build_single_file.mjs', '--root', '.', '--entry', p.entry,
+    '--css', p.css, '--boot', 'App', '--title', p.title, '--lang', 'ru', '--out', p.out,
+    '--forbid', POLISH], { stdio: 'inherit' });
+  const html = readFileSync(p.out, 'utf8');
+  const net = html.match(/\b(?:https?:)?\/\/[a-z0-9.-]+\.[a-z]{2,}[^\s"'<)]*/i);
+  const inCode = net && /(src|href|url\(|fetch|import)\s*[=(]?\s*["']?$/.test(html.slice(Math.max(0, net.index - 12), net.index));
+  if (inCode) throw new Error(`${p.out} loads something from the network: ${net[0]}`);
+}

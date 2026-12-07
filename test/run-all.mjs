@@ -1,0 +1,29 @@
+/**
+ * Build, then every test of the project. Stops at the first failing suite.
+ *
+ *   node test/run-all.mjs
+ */
+import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+
+const py = process.platform === 'win32' ? '.venv/Scripts/python.exe' : '.venv/bin/python';
+if (!existsSync(py)) {
+  console.error('No .venv: create it with uv (see README, Commands).');
+  process.exit(1);
+}
+const steps = [
+  ['manifests', py, ['-I', '-X', 'utf8', 'tools/manifest.py', 'verify']],
+  ['build', process.execPath, ['build.mjs']],
+  ['figure 1.4 (a)', process.execPath, ['test/fig-1-4a.mjs']],
+  ['oracle 1.4 (a)', py, ['-I', '-X', 'utf8', 'test/oracle_plate.py']],
+];
+for (const [name, cmd, args] of steps) {
+  console.log(`--- ${name}`);
+  try {
+    execFileSync(cmd, args, { stdio: 'inherit' });
+  } catch {
+    console.error(`FAILED: ${name}`);
+    process.exit(1);
+  }
+}
+console.log('all suites passed');

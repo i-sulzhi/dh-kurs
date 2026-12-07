@@ -1,0 +1,88 @@
+{
+  "source": "data-sources/prokudin-gorsky/prok-00805",
+  "negative": {
+    "file": "master-pnp-prok-00800-00805u.tif",
+    "width": 3800,
+    "height": 9763,
+    "ppi": 1000,
+    "frames": [
+      [
+        128,
+        3195
+      ],
+      [
+        3228,
+        6445
+      ],
+      [
+        6482,
+        9614
+      ]
+    ],
+    "columns": [
+      140,
+      3668
+    ]
+  },
+  "window": {
+    "width": 3449,
+    "height": 2988,
+    "margin": 40
+  },
+  "reference_frame": 2,
+  "shift_full": [
+    [
+      112,
+      3
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      53,
+      -9
+    ]
+  ],
+  "display": {
+    "width": 720,
+    "height": 624,
+    "scale": 0.2087561612061467
+  },
+  "shift_display": [
+    [
+      23,
+      1
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      11,
+      -2
+    ]
+  ],
+  "channel_of_frame": [
+    "blue",
+    "green",
+    "red"
+  ],
+  "channel_scores": [
+    [
+      0.8076,
+      0.7943,
+      0.8876
+    ],
+    [
+      0.7803,
+      0.7906,
+      0.8153
+    ],
+    [
+      0.8492,
+      0.803,
+      0.8339
+    ]
+  ]
+}

@@ -42,8 +42,14 @@ needs for Russian are listed in `docs/analysis.md`, section 6.
 ## Commands
 
 ```bash
-python tools/manifest.py verify     # every raw file matches its manifest
+uv venv .venv --python 3.12
+uv pip install --python .venv/Scripts/python.exe -r requirements.txt
+.venv/Scripts/python.exe tools/prepare_plate.py   # figure 1.4 (a) data from the masters
+node build.mjs                                     # dist/*.html, one file each
+node test/run-all.mjs                              # manifests, build, tests, oracle
 ```
+
+Built so far: `dist/fig-1-4a.html`, figure 1.4 (a) of lecture 1 (decision D4).
 
 ## Rules
 

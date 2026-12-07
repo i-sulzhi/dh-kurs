@@ -16,6 +16,12 @@ Read this first in a new session or on the other machine.
   prok.01958 (master TIFF and service JPEG), with `SOURCE.md` and a verified `MANIFEST.tsv`.
 - **Repository:** `i-sulzhi/dh-kurs` (private), created 2026-12-07; master TIFFs are not in it (D2).
 
+- **Built:** figure 1.4 (a), `dist/fig-1-4a.html` (D4, D5): three frames of plate prok.00805
+  aligned by the student, then compared with the Library's composite and 2022 rendering.
+  `node test/run-all.mjs`: manifests ok, 226 checks, oracle ok; walked in the browser at
+  desktop and 375 px, light and dark. Not yet in a lecture page; no names screen yet (a shared
+  lab computer keeps one person's state in localStorage key `dh-kurs.fig-1-4a`).
+
 ## Open items
 
 1. Choose a second item with a **three-exposure glass negative and a colour composite** for 1.4 (a); for prok.01958
