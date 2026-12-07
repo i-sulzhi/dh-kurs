@@ -1,0 +1,37 @@
+# Handoff
+
+Read this first in a new session or on the other machine.
+
+## State on 2026-12-07
+
+- **Planning stage.** No page is built yet. `analysis.md` holds the analysis of the existing
+  courses (R trainer, Liczby z internetu, Analiza trendów, sheet-music-agent, the author's
+  public research repositories, the vault's DH notes), the course proposal (15 modules), the
+  lecture shape and the 180-minute plan of lecture 1.
+- **Author's decisions R1–R7** (`analysis.md`, section 0): no code; more text and
+  illustrations; questions at the end with an automatic report; lecture 1 lasts three hours; a
+  second try earns half a point; open answers are graded by the teacher; lecture 1 is built on
+  the Prokudin-Gorsky collection.
+- **Data:** `data-sources/prokudin-gorsky/prok-01958/` holds the colour composite of item
+  prok.01958 (master TIFF and service JPEG), with `SOURCE.md` and a verified `MANIFEST.tsv`.
+- **Not a git repository yet.** No GitHub repository exists for the course.
+
+## Open items
+
+1. The author downloads the **scan of the glass negative** of prok.01958 (three exposures) and
+   copies the record fields Date, Notes and Rights Advisory (see `SOURCE.md`).
+2. The author answers the open questions of `analysis.md`, section 9 (audience and hours,
+   points for open answers, course grade, em dashes in Russian, delivery).
+3. A Russian style guide from a sample of the author's own Russian text.
+4. Engine changes for Russian in the shared engine (Cyrillic guard, plural rule, number
+   format), with the Polish courses kept green (`analysis.md`, section 6).
+5. Then: lecture 1 design file in `docs/lectures/`, figures, question block, report, tests.
+
+## Rules
+
+- Conversation with the author in Russian; files, code and commits in English; student text
+  in Russian.
+- Every number on a page comes from a file listed in a `MANIFEST.tsv`; run
+  `python tools/manifest.py verify` after adding or changing raw files.
+- Sites that answer with a bot check (the Library of Congress does) are not passed by Claude;
+  the author downloads from them.

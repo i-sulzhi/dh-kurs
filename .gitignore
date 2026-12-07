@@ -1,0 +1,9 @@
+dist/
+test/.out/
+__pycache__/
+*.pyc
+.venv/
+.env
+# Large masters: hashes are in MANIFEST.tsv (decision D2)
+data-sources/**/*.tif
+data-sources/**/*.tiff

@@ -1,0 +1,411 @@
+# Introduction to Digital Humanities and new methods of cultural heritage research: analysis of existing materials and course proposal
+
+Draft, 2026-12-07, written by Claude for the author's review. Course language: Russian.
+This document is in English (repository rule); every text a student reads will be Russian.
+
+## 0. Decisions of the author (2026-12-07)
+
+| # | Decision | Consequence for this plan |
+|---|---|---|
+| R1 | Students are humanities students: **no code at all** | No Pyodide, R, RStudio or terminal labs, no formula language typed by students. Every mechanism is shown by an illustration the student clicks, drags or moves with a slider. Python or R stay only behind the scenes: they prepare the data and serve as the test oracle |
+| R2 | **More text and more illustrations** than in the existing trainers | The ~270-character text budget of the trainers does not apply. The model is the interactive textbook (`kurs/src/book/`): a lecture is read like a chapter, with a figure after every idea. Text is still written in short plain sentences (Russian style guide, section 6) |
+| R3 | **Questions on the lecture's topic at the end, with an automatically generated report** | Every lecture ends with a block of questions; answers are checked in the page, wrong answers get an explanation; the page generates a plain-text report with a check code that the student sends to the teacher (section 7, "Lecture shape") |
+| R4 | **The first lecture lasts three hours** | Lecture 1 joins modules 1 and 2 (what DH is; digitisation as measurement) and has its own minute plan (section 7, "Lecture 1 in detail"). Assumed: 180 minutes with a break; if "three hours" means three academic hours (135 minutes), the digitisation part shortens |
+| R5 | **A second try earns half a point** | Each checked question: right at the first try 1 point, at the second try 0.5, later 0. After the second wrong try the page shows the explanation and the right answer, so the question can no longer score. The same rule for the checked actions inside the text |
+| R6 | **Open answers are graded** | The page cannot grade them. The report carries each open answer in full and marks it "оценивает преподаватель"; the automatic points and the open answers are listed apart. The teacher's check panel shows the open answers of each verified report, so the teacher grades them there or in Moodle. Points for an open answer and the criteria are given per question in the lecture's teacher notes |
+| R7 | **The Prokudin-Gorsky collection is the material of lecture 1** | It is the case of every section of lecture 1 (section 7, "Prokudin-Gorsky in lecture 1") and the proposed common thread of later lectures |
+
+## 1. What was analysed
+
+All repositories were pulled on 2026-12-07 before reading.
+
+### Interactive products (trainers, lectures, textbooks)
+
+| Product | Local path / GitHub | Form | Audience | Size and state |
+|---|---|---|---|---|
+| **R krok po kroku** | `C:\code\r_visual_trainer` / `i-sulzhi/r-krok-po-kroku` (public, Pages) | Trainer on a traced R interpreter written in JS, one offline HTML; plus RStudio labs (`lab/`, ESS data, Sejm scraping, R Markdown) | Humanities/sociology BA, no programming | About 64 lesson files in 8 lectures (the README table lists 50; sentiment, session 8, is being built); 14 test suites, R as oracle; lectures 7–8 on text (rvest, stringr, keywords, collocations, sentiment with plWordNet-emo) |
+| **Liczby z internetu** (the shared engine) | `C:\code\Warsztat analityki internetowej\kurs` / `i-sulzhi/liczby-z-internetu-kurs` (private) | (a) trainer of 13 lessons on a tiny Polish "metric language", a Google-operator engine and a UTM parser; (b) interactive textbook, 4 chapters with ~30 figure modules; (c) "agents lab" card | Sociology MA, no Python | Oracle 136/136 vs Python, ~2 700 checks; published |
+| **Analiza trendów w Internecie** | `C:\code\analiza-trendow-w-internecie` / private + public site | Uses the engine as a library; 4 topic pages; Python in the browser (Pyodide) labs with a no-code path; recorded API answers; agent sandbox (Hermes per pair, SHA-256 provenance) | Social informatics MA, mixed tech level | 15 h course, running |
+| **sheet-music-agent** | `C:\code\sheet-music-agent` (private) | Not a course: a pipeline PDF → OMR (Audiveris) → MusicXML → agent check (measure sums) → MuseScore/MIDI | – | Working tool, Mac and PC |
+
+### Research repositories with DH content (public, author's own)
+
+| Repository | Method | DH use |
+|---|---|---|
+| `mllm-protest-video-annotation` (DH 2025) | GPT-4o mini vs LLaVA on 3 000+ frames of a documentary; agreement; topic modelling of annotations | Distant viewing, AI annotation of audiovisual heritage |
+| `youtube-protest-tags` | Bipartite video × tag network, communities (Gephi), polysemy across 5 languages | Networks, multilingual metadata |
+| `youtube-protest-semantic` | Embeddings, retrieval, gated index, κ vs human gold, datasheet | Corpus building, validation, documentation |
+| `ambassadors-of-war` | Socio-semantic networks of Telegram channels (Roth & Cointet) | Networks of actors and concepts |
+
+### Literature notes (read-only vault copy, `C:\code\nexus-backup\tree\brain\wiki`)
+
+About 40 pages on DH method: Digital humanities, Distant viewing (Arnold & Tilton 2019, 2023),
+Scalable reading (Müller), Scalable viewing and MovieBarcodes (Burghardt et al.), Cultural
+analytics (Manovich), Photogrammar, VIAN and FilmColors (Flückiger), stylometry of film dialogue
+(Hołobut & Rybicki), Text as data, and "Reproducible DH pipeline architecture" (the author's own
+synthesis: raw media → units → MLLM annotation → topics → networks, with fixed seeds and logs).
+These give the course its reading list and its theoretical frame.
+
+## 2. What the existing courses do well (the method to keep)
+
+The three courses share one method, and it fits DH unusually well, because DH is exactly the
+field where a hidden mechanism (a scanner, an OCR model, a stop list, a metadata schema, a
+vision model) stands between the object and the number.
+
+1. **One idea per course, one hidden mechanism per lesson.** "Every number is a fraction over
+   traces" (Liczby), "the hard part of R happens between code and result" (R trainer), "an agent
+   is an instrument, its instruction is part of the method" (Hermes lesson). A DH course needs
+   one such sentence too (proposal in section 7).
+2. **Scenes → sandbox → task checked by result, wrong answers diagnosed by shape.** The
+   diagnosis names the cause ("the denominator is the writers, not the residents"). This is what
+   lets a student work alone.
+3. **Pictures drawn from what actually ran**, never re-implemented in the UI. Click a part of
+   the material, see what it did.
+4. **Real data with provenance.** Eurostat, PKW, Sejm transcripts, Allegro reviews, the author's
+   own coded protest scenes. Raw responses saved, a script regenerates the page data, a test
+   checks every number on the page.
+5. **An independent oracle.** Real R or Python computes the same cases; the suite diffs them.
+6. **Two paths, one result.** Code path (Pyodide, RStudio) and no-code path (spreadsheet) end in
+   the same checked numbers.
+7. **One offline HTML file**, progress in the browser, "Kim jesteś?" for shared lab computers,
+   a plain-text report with a check code for the teacher.
+8. **Project from meeting 1**: source card, data-flow sketch, cards that download as text.
+9. **Writing rules**: short sentences, no em dashes, no "Term: explanation", text budgets
+   enforced by tests (about 270 characters before a task).
+10. **Verification in layers** plus a learner's-chair walk at 375 px in both themes. The handoff
+    notes record that tests did not catch unfair answer keys, grammar slips and answer leaks;
+    only a read-through as student did.
+11. **AI as an object of method, not only a tool**: model vs human coding with κ (lessons 8b, 8c),
+    the agent lab, provenance by SHA-256, agreement between runs.
+
+## 3. Engines and what each can carry into a DH course
+
+After decision R1 (no code) the traced R interpreter, the formula language as typed input and
+the Pyodide labs are not used by students. They stay useful behind the scenes: the R and Python
+code that prepared the existing lessons' numbers becomes the oracle of the new figures. Point 6
+of section 2 (two paths) becomes one path, the no-code one.
+
+| Engine | Where | What it does | Reuse for DH |
+|---|---|---|---|
+| Textbook shell | `kurs/src/book/` (`book.js`, `workbench.js`, `store.js`, `rich.js`, `figures/`) | Chapters as data, sections with minutes and kind of work, meeting-plan figure, cards saved in the browser, embedded trainer lessons | **Yes, as the base.** Analiza trendów already uses it as a library; a DH course would do the same |
+| Figure modules | `kurs/src/book/figures/*.js` | ~30 interactive figures: data path, error framework, ethics decision tree, consent, anonymity, decay of web data, routes to data, Salganik's traits, validity, agent trace | Many transfer almost as they are: `datapath`, `decay`, `ethics`, `consent`, `anonymity`, `routes`, `traits`, `validity`, `agent` |
+| Formula language | `kurs/src/core/formula/` | Tiny metric language with Polish function names | Pattern reusable; vocabulary must be Russian; useful for counts, shares, precision/recall, κ |
+| Query engine | `kurs/src/core/query/` | Google-operator search over a document set, document × operator table | **Catalogue search lesson** almost directly: search finds only what the record says |
+| Trainer shell | `kurs/src/ui/`, `r_visual_trainer/src/ui/` | Code box, live material, stage, pictures, people, report | Yes |
+| Traced R interpreter | `r_visual_trainer/src/core`, `src/trace` | Subset of base R, dplyr, stringr, ggplot2, lm, every step traced | Text lessons (regex, tokens, counts, tf-idf) if the course uses R |
+| Pyodide labs | `analiza-trendow-w-internecie/src/pylab.js`, `pyrun.js`, `tasks/*.py` | Real Python in the page, live API with saved fallback | If the course uses Python: Wikidata/Europeana requests, OCR error rates, networks with networkx |
+| Agent sandbox | `analiza-trendow-w-internecie/agents/lab/`, `kurs/agents-lab/` | Hermes per pair or chat-only agent project with `AGENTS.md`, skills, provenance | Lecture on agents and LLMs in heritage work, as a replay of recorded runs (R1) |
+| Report with check code | `kurs/src/ui/report.js`, `reportbox.js`; `r_visual_trainer/src/ui/report.js` | Plain-text report a student sends, teacher's check panel | **Yes, directly** (decision R3) |
+| Test layers | `test/run-all.mjs` in each repo | oracle, behaviour, lessons, pictures, i18n, bundle, style | Yes, with a Russian i18n and style test |
+
+## 4. Content and data already at hand for DH
+
+| Existing piece | Becomes in the DH course |
+|---|---|
+| Lesson L2 "Wzmianki i odmiana" (inflection, precision/recall vs hand coding) | Search in an inflected language (Russian), and OCR quality measured against a hand transcription |
+| Lesson L3 + query engine | Searching a digital catalogue or archive: operators, fields, what the record does not say |
+| Lessons 8b/8c (model vs person, κ) and `mllm-protest-video-annotation` | AI annotation of images and film, validated against human coding |
+| R trainer lectures 7–8 (rvest, stringr, cleaning, keywords, collocations, lemmas, sentiment as a join to a lexicon) | Distant reading block; the traps (encoding, greedy patterns, stop lists, inflection, lexicon coverage 2.6% → 6.7% with lemmas) are DH traps exactly |
+| Textbook figures on web decay, ethics, consent, anonymity | Digital preservation, archives of the web, ethics of heritage data and of living communities |
+| `youtube-protest-tags`, `ambassadors-of-war` | Network block: bipartite networks, communities, concept networks |
+| `sheet-music-agent` (OMR, measure check) | Music heritage: from a printed score to data; the "measure must add up" check is a clean example of validating machine recognition with a rule |
+| Hermes lesson (instruction changes the result, SHA-256, agreement between runs) | Reproducibility and provenance of AI-assisted heritage research |
+| Vault notes (distant viewing, scalable reading/viewing, MovieBarcodes, cultural analytics, Photogrammar, VIAN) | Theory lectures and the reading list |
+
+## 5. What is missing for DH and heritage
+
+None of the existing materials covers these, and a DH course on heritage cannot skip them:
+
+| Gap | Why it matters | New engine or figure needed |
+|---|---|---|
+| **Digitisation as measurement** (resolution, colour, bit depth, what a scan loses) | The first hidden mechanism of every heritage project | Figure: an object sampled at different DPI and colour depth; file size against detail |
+| **Metadata and catalogues** (Dublin Core, controlled vocabularies, authority files, Wikidata) | Search, aggregation and linking all depend on the record | Record editor + query engine over records; a SPARQL-lite or faceted search |
+| **OCR and HTR** (CER/WER, old orthography, confidence) | Most text heritage reaches researchers through OCR | Alignment picture: machine text against transcription, each error coloured; pre-1918 orthography as the Russian case |
+| **Markup (XML/TEI)** | The standard of scholarly editions | Clickable XML tree: element, attribute, what a query selects |
+| **Linked open data** (URI, triples, Wikidata, IIIF) | How collections connect | Triple graph picture; IIIF manifest anatomy |
+| **Stylometry** (most frequent words, Burrows' Delta) | Classic DH method with a visible mechanism | Formula figure: z-scores and distances, authorship of a disputed text |
+| **Space** (gazetteers, georeferencing, historical maps) | Heritage is located | Map figure: place names to coordinates, ambiguity of names |
+| **Images at scale** (colour palettes, MovieBarcodes, object detection, CLIP-like search) | Distant viewing | Picture: frames → mean colours → barcode; detector output vs human |
+| **Licences and openness** (public domain, CC, FAIR, CARE for communities) | Every dataset in the course must pass it | Decision-tree figure (adapt `ethics.js`) |
+| **Digital preservation** (formats, fixity, OAIS in short) | Heritage is about time | Reuse `decay.js` and the SHA-256 picture of the Hermes lesson |
+
+## 6. Moving from Polish to Russian
+
+The engines are deliberately Polish-only, and this is enforced in code:
+
+- `kurs/build.mjs` (line ~178) and `r_visual_trainer/build.mjs` (line ~153) **refuse to write a
+  bundle containing Cyrillic**; `kurs/test/i18n.mjs` fails on Cyrillic in `src/`. A Russian
+  course needs the guard turned around (for example: no Polish diacritics in the Russian bundle)
+  and made a per-project setting, not removed.
+- **Plural rules differ.** `kurs/src/i18n/index.js` implements the Polish rule: 1 / 2–4 except
+  12–14 / else, so 21, 31… take the "many" form. Russian takes the "one" form for 21, 31, 101
+  ("21 документ"). A Russian `plural()` with its own test is needed.
+- Number formatting (`kurs/src/core/format.js`) is Polish; Russian conventions are close (comma
+  decimal, space thousands) but must be checked by a test, not assumed.
+- The formula language and lessons use Polish function names and Polish examples (Kraków,
+  Sejm, PKW). Content must be rebuilt on Russian-language heritage data, not translated.
+- `kurs/docs/style.md` is a Polish style guide derived from the author's Polish. A Russian one
+  should be written the same way, from a sample of the author's own Russian text, with the same
+  bans (no em dashes in student text, short sentences, colons only where needed). Russian
+  typography uses the dash more than Polish, so this rule needs the author's decision.
+- Lemmatisation for Russian: udpipe has Russian models (SynTagRus, GSD), and pymorphy3 exists for
+  Python; the R lecture 8 pattern (lemma join doubles coverage) carries over directly.
+
+## 7. Course proposal
+
+Working title (Russian): **«Введение в цифровые гуманитарные науки: новые методы исследования
+культурного наследия»**. Assumed format until the author decides: 15 meetings of 90 minutes,
+humanities students without programming, grade from class tasks and a small project on one
+heritage collection. Hours and audience are open questions of section 9; the code question is settled by R1.
+
+### The one idea
+
+**Between a heritage object and a research result stands a chain of models: scan, record,
+recognition, markup, a list of words, an algorithm. Each link decides what we can see, and the
+course makes each link visible.** (Russian draft: «Между объектом наследия и выводом
+исследователя стоит цепочка моделей. Каждое звено решает, что мы увидим».)
+
+This is the same move as "the denominator and the selection rule" in Liczby z internetu, and
+it ties the course to the vault's frame: distant and close reading are two ends of one scale
+(scalable reading), and a computer "sees" in a culturally situated way (distant viewing).
+
+### Lecture shape (decisions R1–R3)
+
+Each lecture is one page, one offline HTML file, built on the textbook shell:
+
+1. **Opening question** (one paragraph): what a researcher wants to know about a heritage object.
+2. **Sections of text with an illustration after each idea.** About 3–6 sections, each
+   400–1 200 characters of text and one figure. Figures are of three kinds:
+   - *static* illustrations (scheme, annotated scan, photograph with a caption);
+   - *explorable* figures: a slider, a toggle or a click changes the picture, and the
+     picture is computed from real data (the scan at 72 / 300 / 600 dpi; the OCR text against
+     the transcription with errors coloured; the network as the threshold moves);
+   - *worked cases* from real research, including the author's own (DH 2025 frames, the
+     protest-tag network), told step by step.
+   No figure asks the student to type code. Inputs are clicks, choices, sliders, dragging a
+   card onto a category, or typing a word to search.
+3. **"Попробуйте сами"** inside the text: small checked actions on a figure (put five
+   catalogue records into the right facet; find the word the OCR broke). They count in the report.
+4. **Questions on the lecture** at the end, 8–12 per lecture, of these types:
+   - single and multiple choice, each wrong option with its own explanation (the pattern of
+     `ethicsExercise` in `kurs/src/book/figures/ethics.js`: a wrong choice still shows the
+     reasoning and can be changed);
+   - "put in order" (the steps of a digitisation or OCR chain);
+   - "match" (a method to the question it answers; a licence to what it allows);
+   - a number read from a figure (CER of a page, the size of a network), checked with a
+     tolerance;
+   - one or two open answers (2–4 sentences, for instance "what does this method not see in
+     your collection?"). The teacher grades them (R6).
+   Scoring of checked questions (R5): 1 point at the first try, 0.5 at the second, then the
+   explanation and the right answer are shown and the question is closed.
+5. **Report.** A button "Сформировать отчёт" builds a plain-text report:
+   ```
+   Отчёт по лекции 1 «…»   Имя: …   Дата: …
+   Вопросы с проверкой: 9,5 из 12 баллов
+     1. Что такое метаданные? ответ B, верно с 1-й попытки, 1 балл
+     2. Порядок шагов оцифровки. верно со 2-й попытки, 0,5 балла
+     …
+   Действия в тексте: 3 из 4 (2,5 балла)
+   Открытые ответы (оценивает преподаватель):
+     О1. «…полный текст ответа…»
+   Карточка проекта, шаг 1: …
+   Контрольный код: 3f9a01c2
+   ```
+   The automatic points and the open answers are apart, so the teacher adds the grade for the
+   open answers. The last line is a check code. The student copies the text or downloads a
+   `.txt` and sends it through Moodle, Teams or e-mail. The teacher pastes reports into the
+   check panel on any lecture page and sees each verdict with the open answers below it.
+
+The report needs almost no new code: `kurs/src/ui/report.js` (`buildReport`,
+`verifyReports`, FNV-1a check code, verification tolerant of pasting) and
+`kurs/src/ui/reportbox.js` (name, copy, download, the teacher's folded check panel) already do
+this for the Polish chapters, and the R trainer has the same design (its D17). New is only the
+question block, its entries in the report (tries, half points, open answers in full), and
+the open answers shown in the teacher's panel. The R5 rule needs a test: a question answered
+wrong twice scores 0 and cannot be answered again after a reload.
+
+### Lecture 1 in detail (180 minutes, R4)
+
+Title draft: «Цифровые гуманитарные науки: от объекта к данным». Lecture 1 joins modules 1 and
+2 of the table below, so the course has 14 meetings after it. One idea: **a digital copy is a
+model of the object, made by people and machines with choices; DH studies the objects through
+these models and must know what each model keeps and loses.**
+
+| Min | § | Section (Russian draft) | Text | Illustration (no code) | In-text action |
+|---|---|---|---|---|---|
+| 0–15 | 1.1 | Что такое цифровые гуманитарные науки | What DH is and is not; three short examples (a corpus of letters, a photo archive, a film) | Map of the field: text, image, sound, space, networks, each with one real project | – |
+| 15–35 | 1.2 | Дальнее и близкое чтение | Moretti's distant reading, Müller's scalable reading; why not "either/or" | Zoom figure: a collection as a scatter of points, zoom into a group, then into one object | Choose the zoom level that answers each of three questions |
+| 35–60 | 1.3 | Цепочка моделей | The chain object → scan → record → recognised text → numbers → result; who decides at each link. Case: the path of one Prokudin-Gorsky photograph from the glass plate to the screen | Data-path figure (adapt `kurs/src/book/figures/datapath.js`) on the Prokudin-Gorsky chain: click a link, see what it keeps and what it loses | Put the six links of this chain in order |
+| 60–70 | | Перерыв | | | |
+| 70–100 | 1.4 | Оцифровка как измерение | Resolution, colour depth, compression; a scan is a measurement with a scale. The colour of these photographs never existed as an object: it is put together from three black-and-white exposures | (a) Three-channel figure: the three exposures of one plate as red, green and blue layers; sliders shift each layer, misalignment gives colour fringes, alignment gives the picture. (b) Resolution slider on the same image, file size beside the detail | Align the three layers; find the lowest resolution at which a chosen detail is still readable |
+| 100–120 | 1.5 | Что теряется при оцифровке | Size, material, back side, context; a digital copy loses what the camera does not see. Case: the glass plate, its box and the photographer's own caption against the online copy and its record | Paired figure: the plate as an object and its online copy; the lost properties lit | Mark what a researcher cannot learn from the copy |
+| 120–140 | 1.6 | Кто и что оцифровывает | Selection: who digitised, in which language the catalogue speaks, whose heritage. Case: a Russian collection described by an American library in English, with transliterated place names | Record figure: the online catalogue record beside the original caption; searching in Russian and in English | Search the record for a place in Russian, then in transliteration |
+| 140–155 | 1.7 | Проект курса | One open collection for the whole course; how to choose it; licence first | Project card, step 1 (adapt the source card of `kurs` chapter 1) | Fill step 1 of the card |
+| 155–180 | | Вопросы по лекции | 10 checked questions + 2 open answers (R5, R6) | – | Report generated and sent |
+
+Material: the Prokudin-Gorsky collection (R7) for 1.3–1.6 and the questions; the vault notes
+for 1.1 and 1.2.
+
+### Prokudin-Gorsky in lecture 1 (R7)
+
+**Why this collection fits the one idea.** Prokudin-Gorsky (1863–1944) photographed the Russian
+Empire in the 1900s–1910s on glass plates, each with three black-and-white exposures through
+blue, green and red filters. The colour picture students know is a digital reconstruction made
+by aligning the three exposures. So the chain of models is visible in a single photograph:
+plate → scan of the negative → alignment of the channels → colour correction → a JPEG copy →
+an English catalogue record. Every link was a decision by people and software.
+
+**What was checked on 2026-12-07.**
+- Wikimedia Commons hosts copies with the licence "Public domain" and a credit linking to the
+  Library of Congress record. Example checked through the Commons API:
+  `File:Antique dress of a peasant woman from Olonetskaia Province. -prok-01900-01958v.jpg`,
+  dated 1909, 1024 × 939 px, 366 558 bytes, JPEG. The title shows the English record and the
+  transliteration ("Olonetskaia"), which section 1.6 needs.
+- The Commons category `Category:Sergey Prokudin-Gorsky` has 37 files and two subcategories
+  (photographs, postcards). The bulk of the collection is at the Library of Congress, not on
+  Commons.
+- **Not checked:** the Library of Congress site (`loc.gov`, item ids `prok-…`) answers automated
+  requests and the in-app browser with a bot check (HTTP 403, Cloudflare). Claude does not pass
+  such checks. The rights statement of the collection, the scans of the three-exposure negatives
+  and the high-resolution files must be read and downloaded by the author in a normal browser,
+  or through another route the author chooses.
+
+**The item page opens for the author (2026-12-07).** The item link
+`https://hdl.loc.gov/loc.pnp/prok.01958` opens in the author's browser. Its title, as copied by
+the author:
+
+`Starinnyĭ kosti︠u︡m krestʹi︠a︡nki Olonet︠s︡koĭ gub. [Rossiĭskai︠a︡ imperii︠a︡]`
+
+**Case for section 1.6: one caption, five forms.** The record keeps the Russian caption only in
+ALA-LC romanisation. Decoded by a script (scratchpad `title_probe.py`, reversed ALA-LC table):
+
+| Form | Text | Where it is found |
+|---|---|---|
+| Russian (reconstructed) | Старинный костюм крестьянки Олонецкой губ. [Российская империя] | Nowhere in the record; reconstructed from the romanisation. The original caption is to be checked against the plate box or album |
+| ALA-LC romanisation | Starinnyĭ kosti︠u︡m krestʹi︠a︡nki Olonet︠s︡koĭ gub. [Rossiĭskai︠a︡ imperii︠a︡] | Library of Congress title |
+| Same without tie marks | Starinnyĭ kostium krestʹianki Olonetskoĭ gub. … | What many systems keep after copying |
+| ASCII form | Starinnyi kostium krestianki Olonetskoi gub. … | What a user can type |
+| English translation | Antique dress of a peasant woman from Olonetskaia Province | Wikimedia Commons file title |
+
+What the characters are (78 code points): ĭ is U+012D (3 times, for й); ʹ is U+02B9 MODIFIER
+LETTER PRIME (once, for ь); the arcs over "iu", "ia", "ts" are two combining characters,
+U+FE20 and U+FE21 (5 pairs), that join two Latin letters into one Russian letter (ю, я, ц).
+They are invisible in some fonts and break naive search and some software (a Python print to the
+Windows console failed on U+FE20 during this analysis).
+
+Teaching points for 1.6 and for module 3 (metadata):
+- A Russian reader searching for «Олонецкая губерния» or «костюм» finds nothing: the record has
+  no Cyrillic.
+- Three romanisations of one name live side by side: "Olonet︠s︡koĭ" (ALA-LC), "Olonetskoi"
+  (ASCII), "Olonetskaia" (Commons, adjective in another case and without the breve).
+- The record and its translation are interpretations made by catalogue staff a century later;
+  "[Rossiĭskai︠a︡ imperii︠a︡]" in brackets is the cataloguer's addition, not the photographer's.
+
+Figure for 1.6: the five forms stacked; the student types a search word (in Cyrillic, in ASCII,
+with or without the breve) and sees which forms it matches. Question for the block: "Why does a
+search for «Олонецкая» not find this photograph in the Library of Congress catalogue?"
+
+**Data the lecture needs, and how to get it.**
+
+| Need | For | Source | State |
+|---|---|---|---|
+| Scan of one three-exposure negative | 1.4 (a) | Library of Congress item of the chosen photograph | To download by the author |
+| The same photograph as a colour composite, high resolution | 1.4 (b), 1.5 | Library of Congress item prok.01958 | Received 2026-12-07: master TIFF 3023 × 2773 and service JPEG, in `data-sources/prokudin-gorsky/prok-01958/` |
+| The catalogue record (title, date, place, notes, rights) | 1.3, 1.6, questions | Library of Congress record `prok.01958` | Title received from the author; date, notes and rights still to copy |
+| The photographer's original caption (Russian) | 1.6 | Record notes or the album/box caption, if present | To find |
+| Description of the plate (size, material) | 1.5 | Library of Congress collection description | To read by the author |
+
+All figures are computed from these saved files; a script records each file with its source URL,
+date and SHA-256, as in the existing courses. The three layers in 1.4 (a) must come from the real
+negative, not from splitting a colour JPEG into channels: that would be a model presented as the
+original, the very error the lecture is about.
+
+**Proposed thread through later lectures.** The same collection can carry several modules:
+metadata and transliteration (3), linked data on Wikidata (4), places of the journeys on a map
+(10), colour palettes and model labels against human labels (11), and the ethics of depicting
+the peoples of the Empire (14). The author decides whether to keep one collection for the whole
+course or to change material per module.
+
+Question draft (to be written in Russian with explanations for every wrong option):
+1. Which of these is a DH question, which is a question for a single object (match).
+2. What distant reading cannot tell (choice).
+3. Order of the steps of the chain (order).
+4. Which link of the chain lost this information (choice, three cases).
+5. Read from the 1.4 figure the size of the file at 300 dpi, 24 bits (number).
+6. Where the colour of a Prokudin-Gorsky photograph comes from (choice; wrong options: "colour film", "hand colouring").
+7. What a copy of a book loses (multiple choice).
+8. Which collection is a source for a course project, and why not the others (choice).
+9. What the licence allows (match).
+10. Who decides what is digitised first (choice).
+- O1. Choose one object of your collection and name two things its digital copy does not show.
+- O2. Which link of the chain of models is the weakest for your collection, and why?
+
+### Modules and meetings
+
+The column "Interactive part" below means illustrations and figure actions only (R1).
+
+| # | Module (Russian title draft) | Hidden mechanism made visible | Interactive part | Source of material |
+|---|---|---|---|---|
+| 1 | Что такое DH: от объекта к данным (lecture 1, with module 2) | The chain object → scan → record → text → number; where each loses something | Data-path figure (adapt `datapath.js`), project card started | Vault notes; new figure |
+| 2 | Оцифровка как измерение (inside lecture 1, §1.4–1.5) | Resolution, colour depth, compression: a copy is a model | Slider figure: one object at several DPI and bit depths, size against detail | Public-domain photographs (candidate: Prokudin-Gorsky collection, Library of Congress) |
+| 3 | Метаданные и каталоги | Search finds only what the record says; controlled vocabulary vs free text | Record editor + catalogue search (query engine reused) | A small set of real catalogue records (candidate: Europeana API or a museum open-data set) |
+| 4 | Связанные открытые данные | A fact as a triple; one URI joins two collections | Triple graph; a recorded Wikidata answer drawn as a graph, the student clicks a node to follow a link | Wikidata (CC0) |
+| 5 | OCR и HTR: машина читает | Errors per character and word; old orthography (ять, ер) breaks search | Alignment picture, CER/WER computed live; search for a word before and after normalisation | Pre-1918 printed pages with a hand transcription (candidate: Wikisource scans + text) |
+| 6 | Разметка: XML и TEI | A scholarly edition is a tree; a query selects branches | Clickable XML tree, a selection lights the elements | A short TEI-encoded letter or poem |
+| 7 | Текст как данные: дальнее чтение | Tokens, stop list, lemmas: each step changes the top words | The steps of R lectures 7–8 as toggles over a Russian text (lower case, punctuation, stop list, lemmas); the top words and counts change with each toggle | Russian public-domain literature or letters |
+| 8 | Стилометрия: кто автор? | Most frequent words → z-scores → Delta distance | Figure: disputed text placed among candidates as the word list grows | Public-domain prose of several authors |
+| 9 | Сети: люди, письма, персонажи | A network is a choice of nodes and of what counts as a tie | Bipartite → one-mode projection; degree and communities change with the threshold | Correspondence metadata or character co-occurrence; method from `ambassadors-of-war` |
+| 10 | Пространство: карты и газетиры | A place name is not a place: ambiguity, historical borders | Map figure: names → coordinates, wrong matches marked | Gazetteer (candidate: GeoNames, Wikidata coordinates) |
+| 11 | Изображения: дальнее смотрение | Mean colours, barcodes of a film, detector labels vs human labels | MovieBarcode builder, palette figure, κ of model vs person (lessons 8b/8c pattern) | Public-domain film or photographs; DH 2025 study as worked case |
+| 12 | Звук и ноты | OMR turns a page into MusicXML; a measure must add up | Score page beside its recognised measures, broken measures lit | `sheet-music-agent` pipeline on a public-domain score |
+| 13 | ИИ в исследованиях наследия | An LLM annotation is a measurement: instruction, agreement, provenance | Replay of recorded agent runs (no terminal): the instruction line and the trace steps it caused; SHA-256 picture; agreement between runs | `analiza-trendow-w-internecie` topic 4, `kurs/agents-lab` |
+| 14 | Этика, лицензии, сохранность | Public domain, CC, FAIR and CARE; formats and fixity over time | Licence decision tree (adapt `ethics.js`), decay figure (`decay.js`) | – |
+| 15 | Проекты | Each project: a collection, one question, one method, its chain of models drawn | Presentation with the project card | Student projects |
+
+Modules 7, 9 and 13 have the most reusable material; modules 2, 3, 5, 6, 10 and 12 need new
+figures or engines (section 5).
+
+### Project thread
+
+From meeting 1 each student (or pair) picks one open heritage collection and fills a card that
+grows each week, as in the existing courses: the collection and its licence (1, 14), how it was
+digitised (2), its records (3–4), its text or images (5–12), the method and its validation
+(7–13), the drawing of the chain of models (15).
+
+## 8. Build plan
+
+1. **New repository**, kept apart from the Polish courses (as Analiza trendów is kept apart from
+   the workshop), using `kurs` as the engine library. Before that, a small change in the engine:
+   the Cyrillic guard, `plural()` and number format become per-project settings, with tests.
+   The Polish courses must stay green after the change.
+2. **Russian style guide** from a sample of the author's own Russian text (as `style.md` was made).
+3. **Data first**: for each module, one real open dataset with a recorded raw copy, a fetch
+   script, a licence note and a test that checks every number on the page. Candidate sources in
+   section 7 are proposals; each licence is checked before use.
+4. **Question block** (new, shared by all lectures): question types of section 7, explanations
+   per wrong option, entries in the existing report (`report.js`), tests that every question has
+   one right answer, an explanation for every wrong option, and that the report of a fully
+   answered lecture verifies.
+5. **Build lecture by lecture** in the lecture shape of section 7 (text, figures, actions,
+   questions, report), starting with the lectures that reuse the most: 1 (data path), 7 (text),
+   3 (catalogue search, query engine), 13 (AI), 14 (ethics), then the new figures (scan
+   resolution, OCR alignment, XML tree, Delta, map, barcode, score).
+6. **Verification per lecture**: oracle (Python or R computes every number a figure shows:
+   CER/WER, word counts, Delta, network measures), figures drawn headlessly without NaN or
+   overflow, question and report tests, i18n and style tests, then a walk at 375 px in both
+   themes as a student, reading the whole text and answering every question wrong and right.
+
+## 9. Questions for the author
+
+1. Who are the students (field, level, BA/MA), which university, and how many hours? The
+   15 × 90 min plan above is an assumption.
+2. ~~Code language, scoring~~ Answered by R1, R5, R6. Still open: how many points an open answer
+   is worth, and how the lectures add up to the course grade.
+3. Is there a syllabus card to follow? If yes, the modules map onto its topics first.
+4. Which heritage material should lead: Russian-language (pre-1918 print, letters, film), the
+   author's Belarusian protest-film case, or international open collections (Europeana, Library
+   of Congress)?
+5. Em dashes: keep the Polish ban in Russian student text, or allow the dash where Russian
+   grammar needs it (between subject and predicate)?
+6. Delivery: one offline HTML file per module (as now), and a public site on GitHub Pages hidden
+   from search engines?
