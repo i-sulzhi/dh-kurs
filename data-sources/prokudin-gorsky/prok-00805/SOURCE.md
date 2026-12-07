@@ -60,8 +60,7 @@ call number LC-P87- 4556. Which frame is which filter is to be confirmed (the us
 collection is blue, green, red from top to bottom; not checked).
 
 What the film copy shows (1000 px preview): one black-and-white picture of the same view, a
-print photographed on film, with a white border and a black frame line; it shows more of the
-foreground than the rendering does (a boat at the bottom left).
+print photographed on film, with a white border and a black frame line around the picture.
 
 The chain of this plate, as the files show it:
 
