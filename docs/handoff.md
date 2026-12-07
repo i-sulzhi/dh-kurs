@@ -14,7 +14,7 @@ Read this first in a new session or on the other machine.
   the Prokudin-Gorsky collection.
 - **Data:** `data-sources/prokudin-gorsky/prok-01958/` holds the colour composite of item
   prok.01958 (master TIFF and service JPEG), with `SOURCE.md` and a verified `MANIFEST.tsv`.
-- **Not a git repository yet.** No GitHub repository exists for the course.
+- **Repository:** `i-sulzhi/dh-kurs` (private), created 2026-12-07; master TIFFs are not in it (D2).
 
 ## Open items
 
