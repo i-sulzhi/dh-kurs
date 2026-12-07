@@ -24,7 +24,7 @@ and two colour versions of the same plate compared.
 |---|---|---|---|
 | LC-DIG-prok-00805 | digital file from glass neg. | **The plate itself: three frames, blue, green, red filters.** Source of the three layers in 1.4 (a) | not yet |
 | LC-DIG-prok-10805 | detail of digital file showing single frame from glass neg. | One frame, for the caption of the figure | optional |
-| LC-DIG-prokc-20805 | digital color composite from digital file from glass neg. | Colour version 1 | not yet |
+| LC-DIG-prokc-20805 | digital color composite from digital file from glass neg. | Colour version 1 | **yes**, 2026-12-07 |
 | LC-DIG-ppem-02346 | digital color rendering from digital files from glass neg. | Colour version 2, made differently | **yes**, 2026-12-07 |
 | LC-USZ62-124092 | b&w film copy neg. of photographic print | A 20th-century analogue copy of a print | **yes**, 2026-12-07 (file `cph-3c24092`) |
 
@@ -41,6 +41,7 @@ because the site does not let Claude in.
 |---|---|---|
 | `master-pnp-prok-00800-00805u.tif` | Scan of the glass negative (LC-DIG-prok-00805) | TIFF, uncompressed, greyscale, 8 bits, 3800 × 9763 px, 1000 ppi in the header, so 9.65 × 24.8 cm, which matches the record's plate of 24 × 9 cm; header tags: document name `http://hdl.loc.gov/loc.pnp/prok.00805`, software "ImageMagick 5.5.6", date 2000:09:11 18:12:20; 37 138 906 bytes |
 | `master-pnp-cph-3c20000-3c24000-3c24000-3c24092u.tif` | Scan of the b&w film copy negative of a photographic print (LC-USZ62-124092; `cph` is the Library's digital id) | TIFF, uncompressed, greyscale, 8 bits, 3790 × 3040 px, 370 ppi in the header; header tags: document name `cph/3c24092u.tif`, date 1999:09:14 16:31:05; 11 523 324 bytes |
+| `master-pnp-prokc-20800-20805u.tif` | Master of the "digital color composite" (LC-DIG-prokc-20805) | TIFF, uncompressed, RGB, 8 bits per channel, 3800 × 3744 px, 1000 ppi in the header; header tags: document name and description `https://hdl.loc.gov/loc.pnp/prokc.20805`, software "ImageMagick 5.5.6", artist "Library of Congress; P&P"; 42 815 222 bytes |
 | `master-pnp-ppem-02300-02346u.tif` | Master of the "digital color rendering" (LC-DIG-ppem-02346) | TIFF, uncompressed, RGB, 8 bits per channel, 3337 × 2879 px, 300 ppi in the header; header tags: document name and description `https://hdl.loc.gov/loc.pnp/ppem.02346`, software "Adobe Bridge 2020 (Windows)", date 2022:01:13 08:50:09, artist "Library of Congress; P&P"; 29 205 707 bytes |
 
 What the rendering shows (seen on a 1000 px preview made in the scratchpad, 2026-12-07): from
@@ -70,4 +71,14 @@ rendering made in 2022 (ppem-02346).
 
 SHA-256 and sizes: `MANIFEST.tsv`. Masters are not committed (D2).
 
-Still to download: prokc-20805 (the colour composite), for the comparison of two colour versions.
+What the composite shows (1000 px preview, 2026-12-07): the same view in colour, aligned by
+machine, **with the traces of its making left in**. Around the picture run bands of pure colour
+(magenta, cyan, yellow, green, red) where only one or two of the three frames cover the area; a
+strip of a neighbouring frame (roofs and arches) shows at the top; the black edges of the plate
+are kept. Inside the picture the colours are close to the rendering but not the same.
+
+So the files give three answers to "what colour was Dalmatov in 1912": the student's own
+alignment of the negative, the machine composite with its fringes, and the cleaned rendering of
+2022. None of them is the object.
+
+All five files of section 1.4 (a) are now here except the optional single frame (prok-10805).

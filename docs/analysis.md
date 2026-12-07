@@ -341,7 +341,7 @@ search for «Олонецкая» not find this photograph in the Library of Con
 
 | Need | For | Source | State |
 |---|---|---|---|
-| Scan of one three-exposure glass negative and the colour versions of the same photograph | 1.4 (a) | **prok.00805**, Dalmatov, view of the Iset River from the monastery bell tower, 1912; glass plate 24 × 9 cm; record copied by the author (`data-sources/prokudin-gorsky/prok-00805/SOURCE.md`) | Chosen 2026-12-07; files to download: prok-00805 (negative), prokc-20805 (composite), ppem-02346 (rendering) |
+| Scan of one three-exposure glass negative and the colour versions of the same photograph | 1.4 (a) | **prok.00805**, Dalmatov, view of the Iset River from the monastery bell tower, 1912; glass plate 24 × 9 cm; record copied by the author (`data-sources/prokudin-gorsky/prok-00805/SOURCE.md`) | Chosen 2026-12-07; received 2026-12-07: negative prok-00805, composite prokc-20805, rendering ppem-02346, film copy cph-3c24092 |
 | Album print, high resolution | 1.3, 1.4 (b), 1.5 | Library of Congress item prok.01958 | Received 2026-12-07: master TIFF 3023 × 2773 and service JPEG, in `data-sources/prokudin-gorsky/prok-01958/` |
 | The catalogue record (title, date, place, notes, rights) | 1.3, 1.6, questions | Library of Congress record `prok.01958` | Title received from the author; date, notes and rights still to copy |
 | The photographer's original caption (Russian) | 1.6 | Handwritten on the album page, cropped in this scan; the full caption may be in the record notes | To find |
