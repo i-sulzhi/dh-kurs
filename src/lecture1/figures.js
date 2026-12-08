@@ -99,7 +99,7 @@ export function chain({ images, facts, plate, taskView }) {
 
 // ---------------------------------------------------------------- 1.5 laboratories of the world
 
-/** Seven laboratories and one result each (docs/ai-landscape.md, F1, F2, F3, F5, F10-F12). */
+/** Eight laboratories and one result each (docs/ai-landscape.md, F1-F3, F5, F10-F16). */
 export const LABS = [
   { id: 'vesuvius', name: 'Vesuvius Challenge', who: 'Университет Кентукки, США, и открытый конкурс', what: 'Обугленные свитки из Геркуланума',
     result: 'Прочитали слово внутри неразвёрнутого свитка (2023), затем целый свиток (2026).', group: 1 },
@@ -107,6 +107,8 @@ export const LABS = [
     result: 'Модель восстанавливает стёртые слова, предлагает дату и место надписи (2025).', group: 1 },
   { id: 'transkribus', name: 'Transkribus', who: 'Инсбрукский университет и кооператив READ-COOP, Австрия', what: 'Рукописи',
     result: 'Платформа, на которой архивы обучают модели читать почерки своих документов.', group: 2 },
+  { id: 'yivo', name: 'YIVO Vilna Collections', who: 'Институт YIVO, Нью-Йорк, и три учреждения Литвы', what: 'Еврейский архив и библиотека Вильны',
+    result: 'Воссоединили в сети архив, разделённый войной между Вильнюсом и Нью-Йорком: около 4,1 миллиона страниц (2022).', group: 2 },
   { id: 'lwm', name: 'Living with Machines', who: 'Британская библиотека и Институт Алана Тьюринга, Великобритания', what: 'Газеты и книги XIX века',
     result: 'Открыли более полумиллиона страниц газет и показали, что оцифрованная пресса смещена.', group: 2 },
   { id: 'dv', name: 'Distant Viewing Lab', who: 'Ричмондский университет, США', what: 'Фотографии и кино',
@@ -118,7 +120,7 @@ export const LABS = [
 ];
 
 export function labsSpec() {
-  const order = ['lwm', 'aeneas', 'loc', 'vesuvius', 'venice', 'transkribus', 'dv'];
+  const order = ['lwm', 'aeneas', 'yivo', 'loc', 'vesuvius', 'venice', 'transkribus', 'dv'];
   return {
     id: 'labs', kind: 'match',
     prompt: 'Какой лаборатории принадлежит каждый результат?',

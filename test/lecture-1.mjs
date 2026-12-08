@@ -154,13 +154,22 @@ ok(pageSrc.includes('this.store.persistent ? null : notSaved()') && pageSrc.incl
 
 // --- laboratories of figure 1.5 (docs/ai-landscape.md)
 const ls = labsSpec();
-ok(LABS.length === 7 && ls.pairs.length === LABS.length && ls.to.length === LABS.length, 'labs task: one result for each of seven laboratories');
+ok(LABS.length === 8 && ls.pairs.length === LABS.length && ls.to.length === LABS.length, 'labs task: one result for each of eight laboratories');
 ok(new Set(LABS.map((l) => l.result)).size === LABS.length, 'labs: results differ');
 ok(ls.pairs.every((p) => LABS[p.to].result === p.text), 'labs task: every result belongs to its laboratory');
 ok(ls.pairs.some((p, i) => p.to !== i), 'labs task: results not listed in the order of the laboratories');
 ok([1, 2, 3].every((g) => LABS.some((l) => l.group === g)), 'labs: every stage group has a laboratory');
 const landscape = readFileSync('docs/ai-landscape.md', 'utf8');
 for (const l of LABS) ok(landscape.includes(l.name), `lab ${l.name} is sourced in docs/ai-landscape.md`);
+// Lithuanian examples (author, 2026-12-08): every number stated is in the sourced findings F16, F17
+const sB = sectionsB.flatMap((x) => x.text).join(' ');
+const landLines = landscape.split(/\r?\n/);
+const f16 = landLines.find((x) => x.startsWith('| F16 |'));
+const f17 = landLines.find((x) => x.startsWith('| F17 |'));
+ok(f16 && f16.includes('4.1 million pages') && sB.includes('4,1 миллиона страниц') && LABS.find((l) => l.id === 'yivo').result.includes('4,1 миллиона'), 'YIVO: 4.1 million pages, sourced and stated');
+ok(f16 && f16.includes('January 2022') && sB.includes('завершён в 2022 году'), 'YIVO: finished in 2022');
+ok(f17 && f17.includes('115 books') && f17.includes('about 700') && sB.includes('115 из них') && sB.includes('около 700 книг'), 'Metrica: 115 of about 700 books, sourced and stated');
+ok(sB.includes('восемь таких лабораторий') && sB.includes('Литовская метрика'), 'text names eight laboratories and the Metrica');
 
 // --- facts in the texts
 const all = [...sectionsA, ...sectionsB];

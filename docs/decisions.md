@@ -125,3 +125,16 @@ F10-F15 in docs/ai-landscape.md); 1.6 "Кто решает, что оцифро�
 finding on the bias of digitised newspapers and the Europeana debate; questions 7, 9, 10 rewritten.
 A test forbids Russia-specific words in what the student reads and checks that every
 laboratory is sourced. The report has one figure task less (no exploring task in 1.6).
+
+## D13. Two Lithuanian examples for EHU in Vilnius (2026-12-08)
+
+The course is taught at EHU in Vilnius. From the search in `docs/lithuania-projects.md` the
+author chose two examples for lecture 1. 1.5 gets an eighth laboratory, YIVO Vilna Collections
+(YIVO Institute with the National Library of Lithuania, the Central State Archives and the
+Wroblewski Library): a digitisation project, not AI, said so in the text ("прежде чем ИИ что-то
+прочитает, документы надо оцифровать"). 1.6 gets a paragraph and a stage state on the
+Lithuanian Metrica: books of the chancellery of the Grand Duchy in Ruthenian, Latin and Polish,
+about 700 known, now in archives of several countries, 115 open in EAIS. Numbers come from F16
+and F17 in `docs/ai-landscape.md`; a test checks that each stated number is in those findings.
+Not added (left for later modules): ePaveldas, LIMIS, LIEPA-3, the Lithuanian language corpus,
+the Vilnius University social media archive.

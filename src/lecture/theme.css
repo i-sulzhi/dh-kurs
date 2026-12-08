@@ -338,3 +338,11 @@ button { border-radius: 3px; }
 .press-key i { width: 12px; height: 16px; }
 i.lib { background: var(--f-green); } i.neu { background: var(--muted); } i.con { background: var(--f-blue); }
 @media (max-width: 900px) { .labs-board { grid-template-columns: 1fr 1fr; gap: 6px; } .lab { padding: 6px 8px; font-size: 12px; } .lab p { font-size: 13px; } .press-cells i { width: 12px; height: 18px; } }
+
+/* 1.6 the Lithuanian Metrica in four facts */
+.metrica { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-content: center; height: calc(100% - 80px); }
+.mfact { background: var(--panel); padding: 14px 16px; display: grid; gap: 4px; align-content: start; font: 14px/1.35 var(--font-ui); color: var(--muted); }
+.mfact b { font: 600 clamp(22px, 3.4vw, 34px)/1.1 var(--font-ui); color: var(--ink); font-stretch: 87%; }
+.mfact.open { border-left: 6px solid var(--accent); }
+.mfact.open b { color: var(--accent); }
+@media (max-width: 900px) { .metrica { gap: 6px; } .mfact { padding: 8px 10px; font-size: 12.5px; } }

@@ -315,7 +315,7 @@ export function stage15() {
     el('span', { class: 'what', text: l.what }), el('p', { text: l.result })));
   const board = el('div', { class: 'labs-board' }, cards);
   const node = el('div', { class: 'stage', style: 'padding:22px;display:grid;grid-template-rows:auto minmax(0,1fr)' },
-    title('Семь лабораторий и их результаты'), board);
+    title('Восемь лабораторий и их результаты'), board);
   return { node, show(i) {
     for (const c of cards) c.classList.toggle('lit', i === 0 || c.dataset.group === String(i));
     // on a phone the board scrolls: bring the first lit card into view
@@ -334,26 +334,35 @@ export function stage16() {
       el('div', {}, el('b', { text: '2000' }), 'Пластины и альбомы сканируют. Каталог пишут по-английски.'),
       el('div', {}, el('b', { text: '2022' }), 'Новые цветные версии снимков.'),
       el('div', { class: 'ai' }, el('b', { text: '2026' }), 'Библиотека испытывает языковые модели на своём каталоге.')));
+  // the Lithuanian Metrica: numbers from docs/ai-landscape.md, F17
+  const fact = (big, small) => el('div', { class: 'mfact' }, el('b', { text: big }), el('span', { text: small }));
+  const metrica = layer('1', title('Литовская метрика: книги одного государства'),
+    el('div', { class: 'metrica' },
+      fact('XV–XVIII века', 'канцелярия Великого княжества Литовского'),
+      fact('3 языка', 'русинский, латынь, польский'),
+      fact('около 700', 'известных книг, в архивах разных стран'),
+      el('div', { class: 'mfact open' }, el('b', { text: '115' }), el('span', { text: 'книг открыто в системе EAIS Литовского государственного исторического архива' }))),
+    el('p', { class: 'note', text: 'Что не отсканировано и не открыто, того не прочитает ни исследователь, ни модель.' }));
   // schematic: the press of the time and the digitised part, liberal titles over-represented
   const row = (counts, label) => el('div', { class: 'press-row' }, el('span', { class: 'press-label', text: label }),
     el('div', { class: 'press-cells' }, [['lib', counts[0]], ['neu', counts[1]], ['con', counts[2]]].flatMap(([k, n]) => Array.from({ length: n }, () => el('i', { class: k })))));
-  const press = layer('1', title('Вся пресса и её оцифрованная часть'),
+  const press = layer('2', title('Вся пресса и её оцифрованная часть'),
     el('div', { class: 'press' },
       row([10, 12, 8], 'Все газеты эпохи'),
       row([7, 3, 2], 'Оцифрованные'),
       el('p', { class: 'press-key' }, el('i', { class: 'lib' }), ' либеральные ', el('i', { class: 'neu' }), ' нейтральные ', el('i', { class: 'con' }), ' консервативные'),
       el('p', { class: 'note', text: 'Схема для лекции, а не данные исследования. Она показывает только направление смещения, которое нашёл Living with Machines.' })));
   const steps = ['Вся коллекция', 'Что оцифровали', 'Корпус данных', 'Модель ИИ', 'Ответ модели'];
-  const inherit = layer('2', title('ИИ наследует выбор'),
+  const inherit = layer('3', title('ИИ наследует выбор'),
     el('div', { class: 'dchain' }, steps.flatMap((d, i) => [el('span', { class: i >= 3 ? 'd ai' : 'd', text: d }), i < steps.length - 1 ? el('span', { class: 'arrow', text: '→' }) : null])),
     el('p', { class: 'note', text: 'Чего нет во втором звене, того нет и в ответе модели.' }));
-  const open = layer('3', title('Открывать ли наследие для ИИ'),
+  const open = layer('4', title('Открывать ли наследие для ИИ'),
     el('div', { class: 'lanes' },
       el('div', { class: 'lane' }, el('b', { text: 'Кто решает' }), 'Музеи, библиотеки, архивы и те, чьё наследие хранится в них.'),
       el('div', { class: 'lane' }, el('b', { text: 'На каких условиях' }), 'Лицензии, ссылка на источник, запрет или разрешение коммерческого использования.'),
       el('div', { class: 'lane' }, el('b', { text: 'Чьё наследие попадёт в модели' }), 'То, что оцифровали и открыли. Остальное для моделей невидимо.')),
     el('p', { class: 'note', text: 'Этот спор ведут Europeana и её партнёры. Мы вернёмся к нему в теме об этике и правах.' }));
-  return { node: el('div', { class: 'stage' }, tl, press, inherit, open) };
+  return { node: el('div', { class: 'stage' }, tl, metrica, press, inherit, open) };
 }
 
 // ---------------------------------------------------------------- 1.7
