@@ -65,18 +65,18 @@ export function stage11({ images }) {
         for (const o of nodes) o.setAttribute('aria-pressed', o === b ? 'true' : 'false');
         const topics = f.topic.split('; ');
         fill(detail, el('p', {}, el('strong', { text: `${f.title}. ` }), f.can),
-          el('p', {}, el('strong', { text: 'Проверять: ' }), f.check),
-          el('p', { class: 'note', text: `${topics.length > 1 ? 'Темы курса' : 'Тема курса'}: ${topics.map((s) => `«${s}»`).join(' и ')}.` }));
+          el('p', {}, el('strong', { text: 'Что проверять. ' }), f.check),
+          el('p', { class: 'note', text: `Подробнее об этом ${topics.length > 1 ? 'в темах курса' : 'в теме курса'} ${topics.map((s) => `«${s}»`).join(' и ')}.` }));
       } });
     return b;
   });
   const field = layer('2', title('Что ИИ уже умеет'),
     el('div', { class: 'orbit' }, lineSvg, el('div', { class: 'core', text: 'Наследие' }), nodes), detail);
-  const chainL = layer('3', title('Цепочка решений, и в ней ИИ'),
+  const chainL = layer('3', title('Цепочка решений, в которую входит ИИ'),
     el('div', { class: 'dchain' },
       ['Выбрали, что оцифровать', 'Выбрали, как снимать', 'Описали в каталоге', 'Распознали текст'].flatMap((d) => [el('span', { class: 'd', text: d }), el('span', { class: 'arrow', text: '→' })]),
       ['ИИ раскрасил', 'ИИ описал', 'ИИ нашёл'].flatMap((d, i, a) => [el('span', { class: 'd ai', text: d }), i < a.length - 1 ? el('span', { class: 'arrow', text: '→' }) : null])),
-    el('p', { class: 'note', text: 'Сплошные рамки: решения людей. Пунктир: звенья, которые всё чаще делает ИИ.' }));
+    el('p', { class: 'note', text: 'Сплошной рамкой обведены решения людей, пунктиром звенья, которые всё чаще делает ИИ.' }));
   const coll = layer('4', title('Коллекция лекции'),
     el('img', { src: jpeg(images.composite), alt: 'Цветная сборка снимка Далматова', style: 'max-height:78%;max-width:100%;display:block;margin:0 auto' }),
     el('p', { class: 'note', text: 'Прокудин-Горский, Далматов, 1912. Цвет собран из трёх кадров стеклянной пластины.' }));
@@ -111,20 +111,20 @@ export function stage12({ images }) {
   };
   const lerpBox = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
   const slide = (v) => (v <= 50 ? lerpBox(ZOOMS.whole, ZOOMS.monastery, v / 50) : lerpBox(ZOOMS.monastery, ZOOMS.tower, (v - 50) / 50));
-  const range = el('input', { type: 'range', min: '0', max: '100', value: '0', 'aria-label': 'Масштаб: от всего снимка к башне',
+  const range = el('input', { type: 'range', min: '0', max: '100', value: '0', 'aria-label': 'Масштаб от всего снимка до башни',
     oninput: () => { cam.style.transition = 'none'; look(slide(Number(range.value))); } });
   const q = el('p', { 'aria-live': 'polite' });
   const tabs = SCALES.map((s, i) => el('button', { type: 'button', text: s.label, 'aria-pressed': 'false',
     onclick: () => { cam.style.transition = ''; tabs.forEach((b) => b.setAttribute('aria-pressed', b === tabs[i] ? 'true' : 'false'));
       look([ZOOMS.whole, ZOOMS.monastery, ZOOMS.tower][i]); q.textContent = s.q; } }));
   const ui1 = el('div', { class: 'cam-ui layer-s', 'data-on': '1', style: 'top:auto;padding-top:32px' },
-    range, el('p', { text: 'Двигайте ползунок: от всей местности к одной постройке.' }));
+    range, el('p', { text: 'Двигайте ползунок, чтобы перейти от всей местности к одной постройке.' }));
   const ui2 = el('div', { class: 'cam-ui layer-s', 'data-on': '2', style: 'top:auto' },
-    el('p', { text: 'Так выглядит разметка, которую делает модель: рамки и названия. Здесь рамки нарисованы вручную для лекции.' }));
+    el('p', { text: 'Модель размечает снимок рамками и названиями примерно так, как здесь. Эти рамки нарисованы для лекции вручную.' }));
   const ui3 = el('div', { class: 'cam-ui layer-s', 'data-on': '3', style: 'top:auto' }, el('div', { class: 'tabs' }, tabs), q);
-  const dots = layer('0', title('Дальнее чтение: вся коллекция сразу'),
+  const dots = layer('0', title('Дальнее чтение охватывает всю коллекцию'),
     el('div', { class: 'dots' }, Array.from({ length: 640 }, (_, i) => el('i', { class: i === 287 ? 'me' : '' }))),
-    el('p', { class: 'note', text: 'Каждый квадрат один снимок. Дальнее чтение смотрит на все сразу, близкое на один.' }));
+    el('p', { class: 'note', text: 'Каждый квадрат обозначает один снимок. При дальнем чтении смотрят на все снимки сразу, при близком на один.' }));
   const vpLayer = el('div', { class: 'layer-s', 'data-on': '1,2,3', style: 'padding:0' }, vp);
   fill(stageNode, dots, vpLayer, ui1, ui2, ui3);
   let state = 0;
@@ -165,7 +165,7 @@ export function stage13({ images, facts }) {
     return b;
   });
   const branch = el('div', { class: 'ai-branch layer-s', 'data-on': '2', style: 'position:static;padding:0' },
-    el('span', { text: 'дальше: ИИ раскрашивает' }), el('span', { text: 'ИИ описывает' }), el('span', { text: 'ИИ ищет' }));
+    el('span', { text: 'Дальше ИИ раскрашивает' }), el('span', { text: 'ИИ описывает' }), el('span', { text: 'ИИ ищет' }));
   const node = el('div', { class: 'stage', style: 'padding:22px;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto' },
     title('Путь пластины prok.00805'), el('div', { class: 'copies' }, cards), branch,
     el('div', { class: 'layer-s', 'data-on': '3', style: 'position:static;padding:0' }, detail));
@@ -288,7 +288,7 @@ export function stage14({ images, facts, plate }) {
   frameImgs.forEach((im) => im.addEventListener('load', drawFrames));
   const l3 = layer('3', title('Три чёрно-белых кадра становятся тремя цветами'),
     el('div', { class: 'frames3' }, frameCanvases.map((c, i) => el('figure', {}, c, el('figcaption', { text: `кадр ${i + 1}, ${NAME[chans[i]]} фильтр` })))),
-    el('div', { class: 'mixed' }, mixed, el('p', { class: 'note', text: 'Кадры, сложенные без сдвига: цветные каймы у башни и крыш. Уберите их в рисунке ниже.' })));
+    el('div', { class: 'mixed' }, mixed, el('p', { class: 'note', text: 'Если сложить кадры без сдвига, у башни и крыш появятся цветные каймы. В рисунке ниже вы их уберёте.' })));
   let anim = 0;
   const animateTint = () => {
     cancelAnimationFrame(anim);
@@ -336,13 +336,13 @@ export function stage16() {
       el('div', { class: 'ai' }, el('b', { text: '2026' }), 'Библиотека испытывает языковые модели на своём каталоге.')));
   // the Lithuanian Metrica: numbers from docs/ai-landscape.md, F17
   const fact = (big, small) => el('div', { class: 'mfact' }, el('b', { text: big }), el('span', { text: small }));
-  const metrica = layer('1', title('Литовская метрика: книги одного государства'),
+  const metrica = layer('1', title('Книги Литовской метрики'),
     el('div', { class: 'metrica' },
       fact('XV–XVIII века', 'канцелярия Великого княжества Литовского'),
       fact('3 языка', 'русинский, латынь, польский'),
       fact('около 700', 'известных книг, в архивах разных стран'),
       el('div', { class: 'mfact open' }, el('b', { text: '115' }), el('span', { text: 'книг открыто в системе EAIS Литовского государственного исторического архива' }))),
-    el('p', { class: 'note', text: 'Что не отсканировано и не открыто, того не прочитает ни исследователь, ни модель.' }));
+    el('p', { class: 'note', text: 'Исследователь и модель прочитают только те книги, которые отсканировали и открыли.' }));
   // schematic: the press of the time and the digitised part, liberal titles over-represented
   const row = (counts, label) => el('div', { class: 'press-row' }, el('span', { class: 'press-label', text: label }),
     el('div', { class: 'press-cells' }, [['lib', counts[0]], ['neu', counts[1]], ['con', counts[2]]].flatMap(([k, n]) => Array.from({ length: n }, () => el('i', { class: k })))));
@@ -351,16 +351,16 @@ export function stage16() {
       row([10, 12, 8], 'Все газеты эпохи'),
       row([7, 3, 2], 'Оцифрованные'),
       el('p', { class: 'press-key' }, el('i', { class: 'lib' }), ' либеральные ', el('i', { class: 'neu' }), ' нейтральные ', el('i', { class: 'con' }), ' консервативные'),
-      el('p', { class: 'note', text: 'Схема для лекции, а не данные исследования. Она показывает только направление смещения, которое нашёл Living with Machines.' })));
+      el('p', { class: 'note', text: 'Это схема для лекции, данных исследования в ней нет. Она показывает только, в какую сторону смещена выборка по выводам Living with Machines.' })));
   const steps = ['Вся коллекция', 'Что оцифровали', 'Корпус данных', 'Модель ИИ', 'Ответ модели'];
-  const inherit = layer('3', title('ИИ наследует выбор'),
+  const inherit = layer('3', title('Выбор переходит к модели'),
     el('div', { class: 'dchain' }, steps.flatMap((d, i) => [el('span', { class: i >= 3 ? 'd ai' : 'd', text: d }), i < steps.length - 1 ? el('span', { class: 'arrow', text: '→' }) : null])),
-    el('p', { class: 'note', text: 'Чего нет во втором звене, того нет и в ответе модели.' }));
+    el('p', { class: 'note', text: 'Если чего-то нет во втором звене, этого не будет и в ответе модели.' }));
   const open = layer('4', title('Открывать ли наследие для ИИ'),
     el('div', { class: 'lanes' },
       el('div', { class: 'lane' }, el('b', { text: 'Кто решает' }), 'Музеи, библиотеки, архивы и те, чьё наследие хранится в них.'),
       el('div', { class: 'lane' }, el('b', { text: 'На каких условиях' }), 'Лицензии, ссылка на источник, запрет или разрешение коммерческого использования.'),
-      el('div', { class: 'lane' }, el('b', { text: 'Чьё наследие попадёт в модели' }), 'То, что оцифровали и открыли. Остальное для моделей невидимо.')),
+      el('div', { class: 'lane' }, el('b', { text: 'Чьё наследие попадёт в модели' }), 'В модели попадёт то, что оцифровали и открыли. Остального модели не увидят.')),
     el('p', { class: 'note', text: 'Этот спор ведут Europeana и её партнёры. Мы вернёмся к нему в теме об этике и правах.' }));
   return { node: el('div', { class: 'stage' }, tl, metrica, press, inherit, open) };
 }

@@ -138,3 +138,17 @@ about 700 known, now in archives of several countries, 115 open in EAIS. Numbers
 and F17 in `docs/ai-landscape.md`; a test checks that each stated number is in those findings.
 Not added (left for later modules): ePaveldas, LIMIS, LIEPA-3, the Lithuanian language corpus,
 the Vilnius University social media archive.
+
+## D14. Plain prose without the typical AI style (2026-12-08)
+The author asked to remove the typical traits of AI-written text from the lecture. Rewritten in
+sections 1.1-1.7, the questions, the field map, the chain, the labs, the stages, both films, the
+page messages and figure 1.4 (a): a colon in place of a connective ("X: Y"), "not X but Y"
+contrasts, slogan-like closing lines ("Оцифровать значит измерить", "ИИ наследует выбор"),
+rhetorical questions that open a paragraph, anaphoric triads ("Кто-то... Кто-то... Кто-то..."),
+paragraphs that open with a fragment ("Рукописи и газеты."), scare quotes, "Попробуйте сами".
+Paragraph count per section is kept, so the scrolly stages still match their paragraphs. Facts and
+the numbers tests check are unchanged. A test now rejects a colon in prose (a colon before a
+quoted answer stays), ", а не" and the removed scare quotes; captions in stages and films may not
+use "word: ". Left on purpose: the course and lecture titles and the module titles of the course
+plan, which have a colon but are the author's working titles; labels of the report form
+("Студент:"); the credit line "Источник: ...".

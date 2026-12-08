@@ -211,6 +211,17 @@ for (const s of strings) {
   ok(!/undefined|NaN|\[object|\{[a-z]+\}/.test(s), `no placeholder: ${s.slice(0, 50)}`);
   ok(!/[ąćęłńśźżĄĆĘŁŃŚŹŻ]/.test(s), `no Polish letters: ${s.slice(0, 50)}`);
 }
+// plain prose (author, 2026-12-08, D14): no colon in place of a connective (a colon before a quoted
+// AI answer stays), no ", а не" contrasts, no scare quotes; titles and course-plan module names are exempt
+const prose = strings.filter((s) => s !== lecture.title && !FIELD.some((f) => f.topic === s));
+for (const s of prose) {
+  ok(!/[а-яё»)]: (?!«)/i.test(s), `no colon in prose: ${s.slice(0, 50)}`);
+  ok(!/, а не /.test(s), `no "а не" contrast: ${s.slice(0, 50)}`);
+  ok(!/«(по смыслу|старинные|развернули|найдёт|смотрит)»/.test(s), `no scare quotes: ${s.slice(0, 50)}`);
+}
+for (const f of ['src/lecture1/stages.js', 'src/lecture1/clips.js']) {
+  for (const m of readFileSync(f, 'utf8').matchAll(/'([^'\n]*[а-яё][^'\n]*)'/gi)) ok(!/[а-яё]: /i.test(m[1]), `${f}: no colon in caption: ${m[1].slice(0, 50)}`);
+}
 ok(plural(21, 'балл', 'балла', 'баллов') === 'балл' && plural(0.5, 'балл', 'балла', 'баллов') === 'балла', 'Russian plural');
 ok(cardText({ name: ' Фонд  1 ', ai: '' }) === 'Коллекция. Фонд 1', 'project card text');
 

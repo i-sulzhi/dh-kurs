@@ -125,7 +125,7 @@ export class App {
     this.copyMsg = el('span', { class: 'note', 'aria-live': 'polite' });
     const report = el('section', { class: 'lsection report', id: 'report' },
       el('h2', { text: 'Отчёт' }),
-      el('p', { text: 'Когда закончите, соберите отчёт, скопируйте его и отправьте преподавателю так, как он попросил: в Moodle, письмом или в чат. Контрольный код в конце отчёта показывает, что текст не правили вручную.' }),
+      el('p', { text: 'Когда закончите, соберите отчёт, скопируйте его и отправьте преподавателю в Moodle, письмом или в чат, как он попросил. По контрольному коду в конце отчёта видно, правили ли текст вручную.' }),
       this.statusEl,
       el('div', { class: 'actions' }, el('button', { type: 'button', class: 'primary', text: 'Собрать отчёт', onclick: () => this.makeReport() }), this.copyBtn, this.copyMsg),
       this.reportBox,
@@ -209,11 +209,11 @@ export class App {
       out.replaceChildren(el('ol', {}, res.map((r) => el('li', { class: r.ok ? 'ok' : 'off' },
         el('strong', { text: r.name || '(без имени)' }), '. ',
         r.ok ? `Код верный. ${r.lecture}. ${r.date}. Баллы ${r.points}.`
-          : r.reason === 'noCode' ? 'Нет контрольного кода: отчёт обрезан.' : 'Код не совпадает: текст отчёта изменён.',
+          : r.reason === 'noCode' ? 'Нет контрольного кода, отчёт обрезан.' : 'Код не совпадает, значит текст отчёта изменили.',
         r.ok && r.open.length ? el('div', { class: 'open-answers' }, r.open.map((o) => el('pre', { text: o }))) : null))));
     };
     return el('details', { class: 'teacher' },
-      el('summary', { text: 'Для преподавателя: проверить отчёты' }),
+      el('summary', { text: 'Проверка отчётов (для преподавателя)' }),
       el('p', { class: 'note', text: 'Вставьте отчёты, хоть все сразу, один под другим. Страница проверит контрольные коды и выпишет открытые ответы для оценки. Код ловит правку вручную, но не защищает от программиста.' }),
       area, el('div', { class: 'actions' }, el('button', { type: 'button', class: 'primary', text: 'Проверить', onclick: run })), out);
   }
