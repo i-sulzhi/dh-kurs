@@ -24,11 +24,17 @@ import { scrolly, regHeading } from '../lecture/scrolly.js';
 const SECTIONS = [...sectionsA, ...sectionsB];
 const CURRENT = 'dh-kurs.current';
 const PREFIX = 'l1.';
+const NOT_SAVED = 'Этот браузер не даёт сохранять ответы. Так бывает в режиме инкогнито или при строгих настройках сайта. Ответы пропадут, если закрыть или обновить страницу. Пройдите лекцию за один раз и соберите отчёт до того, как закроете вкладку.';
+const notSaved = () => el('p', { class: 'not-saved', role: 'alert', text: NOT_SAVED });
 
 export class App {
   constructor(root, { store = new Store() } = {}) {
     this.root = root;
     this.store = store;
+    this.store.onLost = () => {
+      const head = this.root.querySelector('.lhead-text');
+      if (head && !head.querySelector('.not-saved')) head.append(notSaved());
+    };
     let id = null;
     try { id = sessionStorage.getItem(CURRENT); } catch { /* no session storage */ }
     const p = id && this.store.people().find((x) => x.id === id);
@@ -58,7 +64,9 @@ export class App {
       el('p', {}, el('label', { for: 'who-name', text: people.length ? 'Или введите новое имя.' : 'Введите имя и фамилию. Они попадут в отчёт для преподавателя.' })),
       el('div', { class: 'who-row' }, input, el('button', { type: 'button', class: 'primary', text: 'Начать', onclick: () => start(input.value) })),
       msg,
-      el('p', { class: 'note', text: 'Ответы хранятся только в этом браузере. Преподаватель увидит их, только когда вы отправите отчёт.' })));
+      this.store.persistent
+        ? el('p', { class: 'note', text: 'Ответы хранятся только в этом браузере. Преподаватель увидит их, только когда вы отправите отчёт.' })
+        : notSaved()));
     input.focus();
   }
 
@@ -137,7 +145,8 @@ export class App {
           regHeading('h1', `Лекция ${lecture.number}. ${lecture.title}`),
           el('p', { class: 'person' }, 'Работает ', el('strong', { text: who.name }), '. ',
             el('button', { type: 'button', class: 'link', text: 'Сменить', onclick: () => this.switchPerson() }), ' ',
-            el('button', { type: 'button', class: 'link', text: 'Удалить мои данные', onclick: () => this.forget() }))),
+            el('button', { type: 'button', class: 'link', text: 'Удалить мои данные', onclick: () => this.forget() })),
+          this.store.persistent ? null : notSaved()),
         hero({ plate })),
       el('aside', { class: 'idea' }, el('strong', { text: 'Главная мысль лекции. ' }), lecture.idea),
       el('nav', { class: 'plan', 'aria-label': 'План лекции' }, el('h2', { text: `План, ${lecture.minutes} минут` }), toc),

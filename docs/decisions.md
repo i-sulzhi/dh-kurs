@@ -99,3 +99,13 @@ numbers, not video files: ffmpeg is not installed, and live drawing cannot drift
 data; an MP4 export is possible later. Verified: all suites (989 lecture checks, guards
 mutation-checked), headless screenshots of every stage state, browser walk of 28 steps, both
 films, the chain task and the report, 375 px without horizontal scroll, dark theme.
+
+## D11. Moodle delivery and closed storage (2026-12-08)
+
+The lecture goes to Moodle as a "File" resource shown with "Open" (not "Page", whose editor
+strips scripts; not "Force download", which moves saved answers to another origin). When the
+browser refuses storage (private window, strict settings, a sandboxed frame) or a save fails
+later, the store keeps answers in memory and the page says so in a red-edged notice on the
+names screen and in the header: answers are lost on reload, collect the report before closing.
+Verified: tests for a memory-only and a failing backend (993 checks), a headless shot with
+localStorage blocked, a normal shot without the notice. Not verified: the author's Moodle.

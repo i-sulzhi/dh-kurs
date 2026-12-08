@@ -316,3 +316,6 @@ button { border-radius: 3px; }
 .who { max-width: 760px; padding-top: 6vh; }
 .questions > p, .report > p { max-width: 40em; }
 .questions, .report { max-width: 860px; }
+
+/* answers cannot be saved in this browser */
+.not-saved { border-left: 6px solid var(--f-red); background: var(--panel); padding: 10px 14px; margin: 14px 0 0; font: 15px/1.45 var(--font-ui); color: var(--ink); max-width: 40em; }

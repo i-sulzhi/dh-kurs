@@ -139,6 +139,19 @@ ok(st.people().length === 1 && st.people()[0].id === ivan.id, 'forget removes th
 ok(![...mem.keys()].some((k) => k.includes(anna.id)), 'forget removes all their keys');
 st.use('Иван');
 ok(st.get('l1.q1').a === 2, 'other person kept');
+ok(st.persistent === true, 'a working storage persists');
+// closed storage (private window, sandboxed frame): the store says so
+const closed = new Store({ ...backend, memoryOnly: true, getItem: backend.getItem, setItem: backend.setItem });
+ok(closed.persistent === false, 'memory-only storage is reported as not persistent');
+// storage that fails later (full): the page is told once, the work goes on
+let lost = 0;
+const full = new Store({ getItem: () => null, setItem: () => { throw new Error('QuotaExceededError'); }, removeItem: () => {}, key: () => null, length: 0 });
+full.onLost = () => { lost++; };
+full.use('Анна');
+full.set('l1.q1', { a: 1 });
+ok(full.persistent === false && lost === 1, 'a failing save turns the warning on once, without an error');
+const pageSrc = readFileSync('src/pages/lecture-1.js', 'utf8');
+ok(pageSrc.includes('this.store.persistent ? null : notSaved()') && pageSrc.includes(': notSaved()));') && pageSrc.split('notSaved()').length >= 4, 'warning shown on the names screen, in the header and on a later failure');
 
 // --- search of figure 1.6
 const loc = FORMS.find((f) => f.catalogue).text;

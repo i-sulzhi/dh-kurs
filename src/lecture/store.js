@@ -15,8 +15,11 @@ function storage() {
     s.removeItem(`${ROOT}.probe`);
     return s;
   } catch {
+    // Storage is closed (private window, site settings, a sandboxed frame): keep answers in
+    // memory for this page only, and say so (Store.persistent), so nobody loses work unaware.
     const mem = new Map();
     return {
+      memoryOnly: true,
       getItem: (k) => (mem.has(k) ? mem.get(k) : null),
       setItem: (k, v) => mem.set(k, String(v)),
       removeItem: (k) => mem.delete(k),
@@ -32,6 +35,16 @@ export class Store {
   constructor(backend = storage()) {
     this.s = backend;
     this.person = null;
+    /** false when answers will not survive closing or reloading the page */
+    this.persistent = !backend.memoryOnly;
+    /** called once if saving fails later (e.g. storage full) */
+    this.onLost = null;
+  }
+
+  write(k, v) {
+    try { this.s.setItem(k, v); } catch {
+      if (this.persistent) { this.persistent = false; if (this.onLost) this.onLost(); }
+    }
   }
 
   people() {
@@ -47,7 +60,7 @@ export class Store {
     if (!p) {
       p = { id: `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name: clean };
       list.push(p);
-      this.s.setItem(`${ROOT}.people`, JSON.stringify(list));
+      this.write(`${ROOT}.people`, JSON.stringify(list));
     }
     this.person = p;
     return p;
@@ -66,7 +79,7 @@ export class Store {
   }
 
   set(k, v) {
-    this.s.setItem(this.key(k), JSON.stringify(v));
+    this.write(this.key(k), JSON.stringify(v));
   }
 
   /** "Удалить мои данные": the person and everything saved under them. */
@@ -80,7 +93,7 @@ export class Store {
     }
     for (const k of keys) this.s.removeItem(k);
     const list = this.people().filter((x) => x.id !== this.person.id);
-    this.s.setItem(`${ROOT}.people`, JSON.stringify(list));
+    this.write(`${ROOT}.people`, JSON.stringify(list));
     this.person = null;
   }
 }
