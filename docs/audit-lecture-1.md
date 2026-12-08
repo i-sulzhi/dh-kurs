@@ -255,6 +255,6 @@ board (phone and desktop), the questions and the sources looked at.
 
 C2 resolved on 2026-12-08 (decision D16): the author chose "западнорусский канцелярский язык".
 
-C5, C6, C11, C13 resolved on 2026-12-08 (decision D17). C12: candidates in
+C5, C6, C11, C13 resolved on 2026-12-08 (decision D17). C12: candidates in Resolved by D18 (VEHA, F19).
 `docs/belarus-projects.md`, waiting for the author's pick. Still open: C14 (course title), U6
 (180 minutes).

@@ -187,6 +187,8 @@ ok(sA.includes('Index Thomisticus') && sA.includes('Одно из самых с�
 ok(sB.includes('при поддержке Николая II') && srcItems.some((it) => it.url === 'https://www.loc.gov/exhibits/empire/'), 'C13: imperial context with its source');
 const f18 = landLines.find((x) => x.startsWith('| F18 |'));
 ok(f18 && f18.includes('TCR4CAP') && questions.find((q) => q.num === '8').explain.includes('FADGI') && srcItems.some((it) => f18.includes(it.url || '-')), 'C5: question 8 rests on F18 (FADGI draft)');
+const f19 = landLines.find((x) => x.startsWith('| F19 |'));
+ok(f19 && f19.includes('2017') && f19.includes('two permanent members') && f19.includes('originals remain with the families') && sB.includes('С 2017 года белорусский архив VEHA') && sB.includes('два человека') && !(sB + srcItems.map((x) => x.url).join(' ')).includes('veha.by'), 'C12: VEHA in 1.6, every fact in F19, no link to veha.by');
 ok(questions.length === 10 && ['q3b', 'q9b'].every((id) => questions.some((q) => q.id === id)) && !questions.some((q) => q.id === 'q3' || q.id === 'q9'), 'C11: two recall questions replaced by transfer tasks');
 ok(sA.includes('The Electronic Library'), 'C4: the 2026 studies are named');
 ok(!sB.includes('университетов Ноттингема, Уорика, Оксфорда и Афин'), 'C10: Athens University of Economics and Business');

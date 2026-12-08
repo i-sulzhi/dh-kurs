@@ -185,3 +185,18 @@ only at the start of a word, so "западнорусский" passes and "ру�
   Central Asia; source: the Library of Congress exhibition "The Empire That Was Russia".
 - C12 (search first): `docs/belarus-projects.md` lists five sourced candidates (B1-B5) with a
   recommendation; nothing is in the lecture until the author picks one.
+
+## D18. VEHA as the Belarusian example in 1.6 (2026-12-08)
+
+The author picked candidate B2 from `docs/belarus-projects.md` (audit C12).
+
+- Section 1.6, the Metrica paragraph, gains five sentences: decisions about what becomes data
+  are made not only by state archives. Since 2017 the Belarusian archive VEHA collects amateur
+  photos from family albums; it is independent and run by two people with volunteers; it takes
+  only digital copies, originals stay with the families; owners give place, date and names, and
+  the archive catalogues, processes and retouches the photos. The paragraph count stays 5.
+- Finding F19 (grade B) in `docs/ai-landscape.md`; the source list cites the Magazyn RTV article.
+- Left out on purpose: the photo count (one press figure, unconfirmed) and any link to veha.by,
+  which now redirects to an unrelated betting site. A test fails if "veha.by" appears in the text
+  or the source list.
+- Verified: all suites green (fig-1-4a 226, lecture-1 1952, oracle ok); screenshot of 1.6.

@@ -33,6 +33,8 @@ export const SOURCES = [
     { ref: 'Library of Congress. Artificial Intelligence at the Library of Congress (LC Labs).', url: 'https://labs.loc.gov' }, // F5
   ] },
   { group: 'Кто решает, что оцифровать', items: [
+    // D18: F19 in docs/ai-landscape.md
+    { ref: 'Politics of memory: the VEHA archive and visual history of Belarus // Magazyn RTV. No. 17.', url: 'https://magazynrtv.com/en/wydanie-17/afirmacja/politics-of-memory-the-veha-archive-and-visual-history-of-belarus/', note: 'Основательница архива VEHA о том, как он собирает и описывает снимки.' },
     { ref: 'Lietuvos valstybės istorijos archyvas. 115 книг Литовской метрики в системе EAIS.', url: 'https://lvia.archyvai.lrv.lt/en/news/115-books-of-the-lithuanian-metrica-have-been-digitised-and-are-now-available-in-eais-zo' }, // F17
     // C5: F18 in docs/ai-landscape.md
     { ref: 'FADGI. TCR4CAP: Tiered Community Recommendations for Content Authenticity and Provenance. Version 0.2, draft for public comment, 8 September 2026.', url: 'https://www.digitizationguidelines.gov/guidelines/tcr-cap.html', note: 'Как записывать участие ИИ в изменении объектов наследия. На него опирается вопрос 8.' },
