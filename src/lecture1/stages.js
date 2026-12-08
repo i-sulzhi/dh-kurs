@@ -358,8 +358,8 @@ export function stage16() {
       el('p', { class: 'note', text: 'Красным отмечены особые знаки. Дужка над парой букв состоит из двух невидимых служебных знаков Unicode.' })));
   // exact search vs similarity, as a diagram
   const map = svg('svg', { viewBox: '0 0 300 120', 'aria-hidden': 'true' });
-  const pts = [[60, 40, 'Olonet︠s︡koĭ', 1], [80, 62, 'Olonetskoi', 1], [100, 34, 'Олонецкой', 1], [210, 80, 'Dalmatov', 0], [240, 40, 'Isetʹ', 0], [180, 30, 'kolokolʹni', 0]];
-  map.append(svg('circle', { cx: 80, cy: 46, r: 40, fill: 'none', stroke: 'currentColor', 'stroke-dasharray': '4 3', opacity: '0.6' }));
+  const pts = [[46, 28, 'Olonet︠s︡koĭ', 1], [58, 56, 'Olonetskoi', 1], [42, 84, 'Олонецкой', 1], [205, 92, 'Dalmatov', 0], [252, 52, 'Isetʹ', 0], [175, 26, 'kolokolʹni', 0]];
+  map.append(svg('circle', { cx: 72, cy: 56, r: 50, fill: 'none', stroke: 'currentColor', 'stroke-dasharray': '4 3', opacity: '0.6' }));
   for (const [x, y, t, near] of pts) {
     map.append(svg('circle', { cx: x, cy: y, r: 4, fill: near ? 'currentColor' : 'none', stroke: 'currentColor' }));
     const tx = svg('text', { x: x + 7, y: y + 4, 'font-size': '10', fill: 'currentColor', 'font-family': 'Bahnschrift, sans-serif' });
