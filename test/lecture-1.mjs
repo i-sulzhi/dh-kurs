@@ -171,6 +171,20 @@ ok(f16 && f16.includes('January 2022') && sB.includes('завершён в 2022 
 ok(f17 && f17.includes('115 books') && f17.includes('about 700') && sB.includes('115 из них') && sB.includes('около 700 книг'), 'Metrica: 115 of about 700 books, sourced and stated');
 ok(sB.includes('восемь таких лабораторий') && sB.includes('Литовская метрика'), 'text names eight laboratories and the Metrica');
 
+// --- audit fixes (docs/audit-lecture-1.md, 2026-12-08)
+const { SOURCES } = await import('../src/lecture1/sources.js');
+const srcItems = SOURCES.flatMap((g) => g.items);
+ok(srcItems.length >= 12 && srcItems.every((it) => it.ref && (!it.url || it.url.startsWith('https://'))), `C3: ${srcItems.length} sources, addresses are https`);
+const knownUrls = landscape + readFileSync('data-sources/prokudin-gorsky/prok-00805/SOURCE.md', 'utf8');
+const checkedElsewhere = ['https://www.transkribus.org', 'https://photogrammar.org', 'https://labs.loc.gov', 'https://hdl.loc.gov/loc.pnp/ppem.02346'];
+for (const it of srcItems.filter((x) => x.url)) ok(knownUrls.includes(it.url) || checkedElsewhere.includes(it.url), `C3: source address is recorded: ${it.url}`);
+const sA = sectionsA.flatMap((x) => x.text).join(' ');
+ok(sA.includes('моделями ИИ, чтобы не путать два значения'), 'C1: the two meanings of "model" are named in 1.3');
+ok(sB.includes('Корпусом называют') && sB.includes('языковые модели. Так называют') && sA.includes('Распознать текст значит'), 'C9: corpus, language model and text recognition defined');
+ok(!sA.includes('фотографировал в цвете'), 'C7: no "photographed in colour"');
+ok(sA.includes('The Electronic Library'), 'C4: the 2026 studies are named');
+ok(!sB.includes('университетов Ноттингема, Уорика, Оксфорда и Афин'), 'C10: Athens University of Economics and Business');
+
 // --- facts in the texts
 const all = [...sectionsA, ...sectionsB];
 const text = all.flatMap((s) => s.text).join('\n');

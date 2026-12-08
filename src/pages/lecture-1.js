@@ -15,6 +15,7 @@ import { facts, images } from '../lecture1/data.js';
 import { lecture, sectionsA } from '../lecture1/content-a.js';
 import { sectionsB } from '../lecture1/content-b.js';
 import { questions, openQuestions } from '../lecture1/questions.js';
+import { SOURCES } from '../lecture1/sources.js';
 import * as F from '../lecture1/figures.js';
 import * as S from '../lecture1/stages.js';
 import { lightToNumbers } from '../lecture1/clips.js';
@@ -26,6 +27,11 @@ const CURRENT = 'dh-kurs.current';
 const PREFIX = 'l1.';
 const NOT_SAVED = 'Этот браузер не даёт сохранять ответы. Так бывает в режиме инкогнито или при строгих настройках сайта. Ответы пропадут, если закрыть или обновить страницу. Пройдите лекцию за один раз и соберите отчёт до того, как закроете вкладку.';
 const notSaved = () => el('p', { class: 'not-saved', role: 'alert', text: NOT_SAVED });
+
+/** A link back to the plan at the end of a section (audit U2). */
+function toPlan() {
+  return el('p', { class: 'to-plan' }, el('a', { href: '#plan', text: 'К плану лекции' }));
+}
 
 export class App {
   constructor(root, { store = new Store() } = {}) {
@@ -65,7 +71,7 @@ export class App {
       el('div', { class: 'who-row' }, input, el('button', { type: 'button', class: 'primary', text: 'Начать', onclick: () => start(input.value) })),
       msg,
       this.store.persistent
-        ? el('p', { class: 'note', text: 'Ответы хранятся только в этом браузере. Преподаватель увидит их, только когда вы отправите отчёт.' })
+        ? el('p', { class: 'note', text: 'Ответы хранятся только в этом браузере. Преподаватель увидит их, только когда вы отправите отчёт. Ваше имя видят те, кто работает на этом компьютере после вас. Чтобы убрать его, нажмите «Удалить мои данные» в начале лекции.' })
         : notSaved()));
     input.focus();
   }
@@ -102,14 +108,24 @@ export class App {
       SECTIONS.flatMap((s, i) => [
         el('li', { value: String(i + 1) }, el('a', { href: `#${s.id}`, text: `${s.num}. ${s.title}` }), el('span', { class: 'min', text: ` ${s.min} мин` })),
         s.id === 's3' ? el('li', { class: 'pause', text: 'Перерыв, 10 мин' }) : null]),
-      el('li', { value: String(SECTIONS.length + 1) }, el('a', { href: '#questions', text: 'Вопросы по лекции' }), el('span', { class: 'min', text: ' 25 мин' })),
-      el('li', { value: String(SECTIONS.length + 2) }, el('a', { href: '#report', text: 'Отчёт' })));
+      el('li', { value: String(SECTIONS.length + 1) }, el('a', { href: '#sources', text: 'Источники' })),
+      el('li', { value: String(SECTIONS.length + 2) }, el('a', { href: '#questions', text: 'Вопросы по лекции' }), el('span', { class: 'min', text: ' 25 мин' })),
+      el('li', { value: String(SECTIONS.length + 3) }, el('a', { href: '#report', text: 'Отчёт' })));
 
     const sections = SECTIONS.flatMap((s) => [
       el('section', { class: 'lsection', id: s.id },
-        el('h2', {}, el('span', { class: 'snum', text: s.num }), regHeading('span', s.title)),
-        scrolly(s.text, S[`stage${s.num.replace('.', '')}`](ctx)), figure(s.figure, s)),
+        el('h2', {}, el('span', { class: 'snum', text: s.num }), el('span', { class: 'sr-only', text: '. ' }), regHeading('span', s.title)),
+        scrolly(s.text, S[`stage${s.num.replace('.', '')}`](ctx)), figure(s.figure, s), toPlan()),
       s.id === 's3' ? el('div', { class: 'pause-band', text: 'Перерыв 10 минут' }) : null]);
+
+    const sources = el('section', { class: 'lsection sources', id: 'sources' },
+      el('h2', { text: 'Источники' }),
+      el('p', { text: 'Здесь собраны работы и сайты, на которые опирается лекция. Ссылки открываются в новой вкладке, если есть интернет.' }),
+      SOURCES.map((g) => el('div', { class: 'src-group' }, el('h3', { text: g.group }),
+        el('ul', {}, g.items.map((it) => el('li', {}, it.ref, ' ',
+          it.url ? el('a', { href: it.url, target: '_blank', rel: 'noopener', text: it.url }) : null,
+          it.note ? el('span', { class: 'note', text: ` ${it.note}` }) : null))))),
+      toPlan());
 
     const qs = el('section', { class: 'lsection questions', id: 'questions' },
       el('h2', { text: 'Вопросы по лекции' }),
@@ -144,8 +160,8 @@ export class App {
           this.store.persistent ? null : notSaved()),
         hero({ plate })),
       el('aside', { class: 'idea' }, el('strong', { text: 'Главная мысль лекции. ' }), lecture.idea),
-      el('nav', { class: 'plan', 'aria-label': 'План лекции' }, el('h2', { text: `План, ${lecture.minutes} минут` }), toc),
-      ...sections.filter(Boolean), qs, report);
+      el('nav', { class: 'plan', id: 'plan', 'aria-label': 'План лекции' }, el('h2', { text: `План, ${lecture.minutes} минут` }), toc),
+      ...sections.filter(Boolean), sources, qs, report);
     this.updateStatus();
   }
 

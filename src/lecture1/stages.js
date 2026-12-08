@@ -25,6 +25,8 @@ function pixelated(img, width) {
   c.width = width; c.height = h;
   c.getContext('2d').drawImage(img, 0, 0, width, h);
   c.className = 'pix';
+  c.setAttribute('role', 'img');
+  c.setAttribute('aria-label', `Снимок, уменьшенный до ${width} пикселей в ширину`);
   return c;
 }
 
@@ -38,18 +40,18 @@ export function stage11({ images }) {
   const sources = layer('0',
     title('Старые вопросы'),
     el('div', { class: 's-grid3' },
-      el('div', { class: 's-card' }, el('h4', { text: 'Романы' }), lines(9), el('p', { class: 'q', text: 'Как менялся язык писателей за сто лет?' })),
-      el('div', { class: 's-card' }, el('h4', { text: 'Письма' }), lines(8, 'hand'), el('p', { class: 'q', text: 'Кто с кем переписывался?' })),
-      el('div', { class: 's-card' }, el('h4', { text: 'Фотографии' }), photo, el('p', { class: 'q', text: 'Что фотографы считали достойным снимка?' }))));
+      el('div', { class: 's-card' }, el('h3', { text: 'Романы' }), lines(9), el('p', { class: 'q', text: 'Как менялся язык писателей за сто лет?' })),
+      el('div', { class: 's-card' }, el('h3', { text: 'Письма' }), lines(8, 'hand'), el('p', { class: 'q', text: 'Кто с кем переписывался?' })),
+      el('div', { class: 's-card' }, el('h3', { text: 'Фотографии' }), photo, el('p', { class: 'q', text: 'Что фотографы считали достойным снимка?' }))));
   const data = layer('1',
     title('Источник становится данными'),
     el('div', { class: 's-grid3' },
-      el('div', { class: 's-card' }, el('h4', { text: 'Последовательность слов' }),
+      el('div', { class: 's-card' }, el('h3', { text: 'Последовательность слов' }),
         el('div', { class: 'chips-row' }, ['старый', 'дом', 'стоял', 'у', 'реки', 'и', 'смотрел', 'на', 'город'].map((w) => el('span', { text: w })))),
-      el('div', { class: 's-card' }, el('h4', { text: 'Строка таблицы' }),
+      el('div', { class: 's-card' }, el('h3', { text: 'Строка таблицы' }),
         el('table', { class: 'mini-table' }, el('tr', {}, ['кто', 'кому', 'когда', 'откуда'].map((x) => el('th', { text: x }))),
           el('tr', {}, ['А.', 'Б.', '1762', 'Париж'].map((x) => el('td', { text: x }))))),
-      el('div', { class: 's-card' }, el('h4', { text: 'Пиксели и запись' }), pixCard,
+      el('div', { class: 's-card' }, el('h3', { text: 'Пиксели и запись' }), pixCard,
         el('p', { class: 'q', text: 'Снимок шириной 26 пикселей' }))));
 
   // field map: nine directions around the heritage
@@ -180,8 +182,8 @@ export function stage13({ images, facts }) {
 export function stage14({ images, facts, plate }) {
   const n = facts.negative;
   // 0: loupe over the detail, reading pixels
-  const base = el('canvas', { class: 'base', 'aria-label': 'Деталь снимка. Наведите или нажмите, чтобы измерить пиксель.' });
-  const loupe = el('canvas', { class: 'loupe', width: '15', height: '15', hidden: true });
+  const base = el('canvas', { class: 'base', role: 'img', 'aria-label': 'Деталь снимка. Наведите или нажмите, чтобы измерить пиксель.' });
+  const loupe = el('canvas', { class: 'loupe', width: '15', height: '15', hidden: true, 'aria-hidden': 'true' });
   const read = el('div', { class: 'readout', 'aria-live': 'polite', text: 'Наведите на картинку или нажмите на неё.' });
   const detailImg = el('img', { src: jpeg(images.detail_3337), alt: '' });
   let dctx = null;
@@ -223,7 +225,7 @@ export function stage14({ images, facts, plate }) {
       el('b', { text: `${Math.round(n.bytes / 1e6)} МБ` }), 'файл скана, 2000 год')));
 
   // 2: resolution slider on the detail
-  const res = el('canvas', { 'aria-label': 'Деталь при выбранной ширине снимка' });
+  const res = el('canvas', { role: 'img', 'aria-label': 'Деталь при выбранной ширине снимка' });
   const det = facts.detail;
   const levels = [facts.rendering.width, ...det.levels.map((l) => l.whole_width)].filter((v, i, a) => a.indexOf(v) === i);
   const MAXW = levels[0], MINW = levels[levels.length - 1];
@@ -250,8 +252,8 @@ export function stage14({ images, facts, plate }) {
 
   // 3: three frames become three colours
   const disp = plate.facts.display;
-  const frameCanvases = [1, 2, 3].map(() => el('canvas', { width: String(disp.width), height: String(disp.height) }));
-  const mixed = el('canvas', { width: String(disp.width), height: String(disp.height) });
+  const frameCanvases = [1, 2, 3].map((k) => el('canvas', { width: String(disp.width), height: String(disp.height), role: 'img', 'aria-label': `Кадр ${k}, окрашенный в цвет своего фильтра` }));
+  const mixed = el('canvas', { width: String(disp.width), height: String(disp.height), role: 'img', 'aria-label': 'Три окрашенных кадра, сложенные без сдвига' });
   const chans = plate.facts.channel_of_frame;
   const PURE = { blue: '#0000ff', green: '#00ff00', red: '#ff0000' };
   const NAME = { blue: 'синий', green: 'зелёный', red: 'красный' };
@@ -311,13 +313,14 @@ export function stage15() {
   // one board of seven laboratories; each paragraph lights a group (1 texts, 2 manuscripts and
   // newspapers, 3 images, cities, catalogues); the first paragraph shows all of them
   const cards = LABS.map((l) => el('div', { class: 'lab', 'data-group': String(l.group) },
-    el('b', { text: l.name }), el('span', { class: 'who', text: l.who }),
+    el('b', { text: l.name }), el('span', { class: 'lab-who', text: l.who }),
     el('span', { class: 'what', text: l.what }), el('p', { text: l.result })));
   const board = el('div', { class: 'labs-board' }, cards);
   const node = el('div', { class: 'stage', style: 'padding:22px;display:grid;grid-template-rows:auto minmax(0,1fr)' },
     title('Восемь лабораторий и их результаты'), board);
   return { node, show(i) {
     for (const c of cards) c.classList.toggle('lit', i === 0 || c.dataset.group === String(i));
+    board.classList.toggle('all', i === 0); // on a phone: all names first, then one group in full (audit U4)
     // on a phone the board scrolls: bring the first lit card into view
     const first = cards.find((c) => c.classList.contains('lit'));
     if (first && board.scrollHeight > board.clientHeight) board.scrollTop = first.offsetTop - board.offsetTop - 6;
@@ -329,7 +332,7 @@ export function stage15() {
 export function stage16() {
   const tl = layer('0', title('Кто хранит и описывает пластины лекции'),
     el('div', { class: 'timeline' },
-      el('div', {}, el('b', { text: 'Начало XX века' }), 'Прокудин-Горский снимает в цвете на стеклянные пластины.'),
+      el('div', {}, el('b', { text: 'Начало XX века' }), 'Прокудин-Горский снимает на стеклянные пластины по три кадра для цвета.'),
       el('div', {}, el('b', { text: '1948' }), 'Коллекцию покупает Библиотека Конгресса США.'),
       el('div', {}, el('b', { text: '2000' }), 'Пластины и альбомы сканируют. Каталог пишут по-английски.'),
       el('div', {}, el('b', { text: '2022' }), 'Новые цветные версии снимков.'),

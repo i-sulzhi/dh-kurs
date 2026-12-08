@@ -225,7 +225,10 @@ export class TaskView {
     let msg = this.msg;
     if (!msg && t.done) msg = t.shown ? T.shown : t.points === 1 ? T.first : T.second;
     fill(this.root, 
-      s.num ? el('h3', { class: 'task-title' }, el('span', { class: 'qnum', text: s.num }), ' ', s.prompt) : el('p', { class: 'task-prompt', text: s.prompt }),
+      // a short heading per question, the prompt as text (audit A2)
+      s.num ? el('div', { class: 'task-head' },
+        el('h3', { class: 'task-num' }, el('span', { class: 'qnum', 'aria-hidden': 'true', text: s.num }), el('span', { class: 'sr-only', text: `Вопрос ${s.num}` })),
+        el('p', { class: 'task-title', text: s.prompt })) : el('p', { class: 'task-prompt', text: s.prompt }),
       s.lead ? el('p', { class: 'note', text: s.lead }) : null,
       this.inputs(),
       s.kind === 'open' ? null : el('div', { class: 'actions' },

@@ -152,3 +152,13 @@ quoted answer stays), ", а не" and the removed scare quotes; captions in stag
 use "word: ". Left on purpose: the course and lecture titles and the module titles of the course
 plan, which have a colon but are the author's working titles; labels of the report form
 ("Студент:"); the credit line "Источник: ...".
+
+## D15. Fixes from the audit of lecture 1 (2026-12-08)
+The author asked to fix the audit findings that need no decision of theirs
+(`docs/audit-lecture-1.md`, section 7 lists them and how each was checked): the two meanings of
+"model", a list of sources, named 2026 studies, definitions of three terms, the colour wording,
+question 5 arithmetic, the Aeneas partner; readable inactive paragraphs, a link back to the plan,
+the field map and the labs board on phones, tap targets, a note on the names screen; canvas
+labels, heading levels, print styles. Open for the author: the term for the Metrica's language,
+the source for question 8, the definition of DH, question types, a Belarusian example, the
+imperial context, the course title, and how the 180 minutes are filled.
