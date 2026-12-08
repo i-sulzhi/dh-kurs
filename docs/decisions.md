@@ -220,3 +220,26 @@ report on the names screen ("Начинали на другом компьюте
   damaged data, foreign keys ignored); in the browser a report pasted with a greeting, CRLF and
   nbsp restored all saved keys byte for byte (open answer with a blank line included), an edited
   copy was refused, 0 console errors; test person removed.
+
+## D20. Closed questions asked plainly (2026-12-08)
+
+Students said the checked tasks were worded strangely: they read like prompts for open
+answers. Every checked task was reread and rewritten by one rule: one plain question, each
+option a complete thought of the same kind, the right one found by understanding the lecture,
+not by spotting a detail.
+
+- Inverted or jargon prompts rewritten: q1 ("Какой способ чтения нужен для каждого вопроса?",
+  with both kinds of reading defined), q2 ("Кто в итоге прочитал…"), q6 ("Каких сведений о
+  пластине нет в её скане?"), the labs task ("Какая лаборатория получила…"), the chain task
+  ("К какому шагу цепочки относится каждое описание?").
+- Chain rows now say what was lost or appeared ("Пропали…", "Появились…"); lab results start
+  with what was done ("Создали…", "Сделали…").
+- Traps removed: q3 asks which facts the model added (catalogue quoted in the prompt); q6 lost
+  the option on the plate's width, which the scan does give, in favour of "what each frame
+  shows". q9 is a yes/no question with reasons.
+- In every single-choice question the right option was the longest, a tell for guessing.
+  Options were balanced; a test keeps the right one from being the longest.
+- Ids, the order of tasks and the positions of right options are unchanged, so saved answers
+  and reports still fit. Every number and source is unchanged.
+- Verified: suites green (fig-1-4a 226, lecture-1 1970, oracle ok); in the browser q2, q9b,
+  q10 answered right give 1 point each, 0 console errors; test person removed.

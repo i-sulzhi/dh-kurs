@@ -35,6 +35,13 @@ ok(explored(emptyTask(), 'q').points === 1, 'exploring task: 1 point');
 // --- every checked task: right first, right second, wrong twice
 const checked = [...questions, chainLossSpec(facts), labsSpec()];
 ok(questions.length === 10, 'ten checked questions');
+ok(questions.filter((q) => q.kind === 'single').every((q) => { const L = q.options.map((o) => o.text.length); return L[q.options.findIndex((o) => o.right)] < Math.max(...L); }), 'D20: in no single-choice question is the right option the longest');
+// D20: closed questions asked plainly (students found the first wording strange)
+ok(checked.every((t) => t.prompt.includes('?')), 'D20: every checked task asks a question');
+ok(!/Что исследователь, а вместе с ним|На какой вопрос отвечает|принадлежит каждый результат|потерялось или появилось/.test(checked.map((t) => t.prompt).join(' ')), 'D20: the inverted and jargon prompts are gone');
+ok(!questions.find((q) => q.id === 'q6').options.some((o) => /ширин/.test(o.text)), 'D20: q6 has no trap option about the width in centimetres');
+ok(Object.values(LOSSES).filter((x) => /^(Пропал|Появил)/.test(x)).length === 4, 'D20: chain rows say what was lost or appeared');
+ok(['q1', 'q2', 'q3b', 'q4', 'q5', 'q6', 'q7', 'q8', 'q9b', 'q10'].every((id, i) => questions[i].id === id), 'D20: ids and order kept, saved answers still fit');
 ok(openQuestions.length === 2, 'two open questions');
 ok(new Set(checked.map((q) => q.id)).size === checked.length, 'task ids unique');
 function wrongAnswer(q) {
