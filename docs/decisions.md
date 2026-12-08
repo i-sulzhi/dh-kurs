@@ -170,3 +170,18 @@ of the Carpathians. Of four options (both national names, "руська мова
 Changed in 1.6 and on the Metrica stage ("западнорусский, латынь, польский"). A test checks the
 term and that "русинск" is gone; the guard against Russia-specific examples now matches "русск"
 only at the start of a word, so "западнорусский" passes and "русский" is still caught (checked).
+
+## D17. Author's choices on four audit findings, and a source for question 8 (2026-12-08)
+- C5: question 8 now rests on F18, the FADGI draft TCR4CAP (8 September 2026, Library of
+  Congress staff): record AI involvement in provenance, keep derivative-to-source links. The
+  draft text was read (pages 5 and 13-14); it does not name colourisation, so the explanation
+  says only what the draft says. F7 (vendor sources, grade C) is no longer the basis.
+- C6 (history and kinds): 1.1 adds Busa's Index Thomisticus (1949, IBM, punched cards) and the
+  kinds of DH work; "самое сильное" became "одно из самых сильных". Source: S. E. Jones, 2016.
+- C11 (replace two): q3 (Aeneas, recall) became q3b, a multi-choice transfer task on an AI
+  description of a letter; q9 (Living with Machines, recall) became q9b, the bias lesson on a
+  hypothetical Vilnius press collection. New ids, so no stored answer carries over. Still 10.
+- C13 (one sentence in 1.6): the Tsar's support, the railroad car darkroom and permits, and
+  Central Asia; source: the Library of Congress exhibition "The Empire That Was Russia".
+- C12 (search first): `docs/belarus-projects.md` lists five sourced candidates (B1-B5) with a
+  recommendation; nothing is in the lecture until the author picks one.
