@@ -162,3 +162,11 @@ the field map and the labs board on phones, tap targets, a note on the names scr
 labels, heading levels, print styles. Open for the author: the term for the Metrica's language,
 the source for question 8, the definition of DH, question types, a Belarusian example, the
 imperial context, the course title, and how the 180 minutes are filled.
+
+## D16. The language of the Lithuanian Metrica is "западнорусский" (2026-12-08)
+Audit finding C2: "по-русински" (from "Ruthenian" in F17) reads in Russian as the Rusyn language
+of the Carpathians. Of four options (both national names, "руська мова", "старобелорусский",
+"западнорусский") the author chose the neutral academic term "западнорусский канцелярский язык".
+Changed in 1.6 and on the Metrica stage ("западнорусский, латынь, польский"). A test checks the
+term and that "русинск" is gone; the guard against Russia-specific examples now matches "русск"
+only at the start of a word, so "западнорусский" passes and "русский" is still caught (checked).

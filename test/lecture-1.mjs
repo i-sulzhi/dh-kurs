@@ -184,6 +184,7 @@ ok(sB.includes('Корпусом называют') && sB.includes('языков
 ok(!sA.includes('фотографировал в цвете'), 'C7: no "photographed in colour"');
 ok(sA.includes('The Electronic Library'), 'C4: the 2026 studies are named');
 ok(!sB.includes('университетов Ноттингема, Уорика, Оксфорда и Афин'), 'C10: Athens University of Economics and Business');
+ok(sB.includes('на западнорусском канцелярском языке') && !(sB + readFileSync('src/lecture1/stages.js', 'utf8')).includes('русинск'), 'C2: the Metrica language is "западнорусский" (author, 2026-12-08)');
 
 // --- facts in the texts
 const all = [...sectionsA, ...sectionsB];
@@ -258,7 +259,8 @@ ok(plate.facts.shift_display.length === 3 && readFileSync('src/lecture1/hero.js'
 // --- no Russia-specific examples (author, 2026-12-08); the photo task with its plate stays
 const shown = strings.join(' ') + readFileSync('src/lecture1/stages.js', 'utf8');
 for (const w of ['Российск', 'Олонец', 'ВШЭ', 'Сухово', 'Яндекс', 'Тамбов', 'русск', 'Русск', 'кирилл', 'Кирилл', 'транслитерац']) {
-  ok(!shown.includes(w), `no Russia-specific example: ${w}`);
+  // word start only: "западнорусский" (the Metrica's language, D16) is not a Russia-specific example
+  ok(!new RegExp(`(^|[^а-яё])${w}`).test(shown), `no Russia-specific example: ${w}`);
 }
 
 // --- the built page
