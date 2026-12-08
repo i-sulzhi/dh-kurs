@@ -6,7 +6,7 @@
 import { el } from '../lecture/ui.js';
 import { Store, cleanName } from '../lecture/store.js';
 import { TaskView } from '../lecture/tasks.js';
-import { buildReport, verifyReports } from '../lecture/report.js';
+import { buildReport, verifyReports, packState, unpackState } from '../lecture/report.js';
 import { pointsText } from '../lecture/scoring.js';
 import { plural } from '../i18n/ru.js';
 import { AlignFigure } from '../figures/align.js';
@@ -72,7 +72,8 @@ export class App {
       msg,
       this.store.persistent
         ? el('p', { class: 'note', text: 'Ответы хранятся только в этом браузере. Преподаватель увидит их, только когда вы отправите отчёт. Ваше имя видят те, кто работает на этом компьютере после вас. Чтобы убрать его, нажмите «Удалить мои данные» в начале лекции.' })
-        : notSaved()));
+        : notSaved(),
+      this.bringPanel()));
     input.focus();
   }
 
@@ -141,7 +142,7 @@ export class App {
     this.copyMsg = el('span', { class: 'note', 'aria-live': 'polite' });
     const report = el('section', { class: 'lsection report', id: 'report' },
       el('h2', { text: 'Отчёт' }),
-      el('p', { text: 'Когда закончите, соберите отчёт, скопируйте его и отправьте преподавателю в Moodle, письмом или в чат, как он попросил. По контрольному коду в конце отчёта видно, правили ли текст вручную.' }),
+      el('p', { text: 'Когда закончите, соберите отчёт, скопируйте его и отправьте преподавателю в Moodle, письмом или в чат, как он попросил. По контрольному коду в конце отчёта видно, правили ли текст вручную. Отчёт помогает и продолжить работу на другом компьютере. Откройте там лекцию и вставьте отчёт на первом экране, ответы вернутся.' }),
       this.statusEl,
       el('div', { class: 'actions' }, el('button', { type: 'button', class: 'primary', text: 'Собрать отчёт', onclick: () => this.makeReport() }), this.copyBtn, this.copyMsg),
       this.reportBox,
@@ -187,7 +188,8 @@ export class App {
       + `${pointsText(pts)} ${plural(pts, 'балл', 'балла', 'баллов')}. Открытых ответов ${open} из ${openQuestions.length}.`;
   }
 
-  reportText(now = Date.now()) {
+  async reportText(now = Date.now()) {
+    const transfer = await packState(this.store.dump(PREFIX));
     return buildReport({
       course: lecture.course,
       lecture: `${lecture.number}. ${lecture.title}`,
@@ -195,12 +197,13 @@ export class App {
       items: this.items(),
       open: openQuestions.map((q) => ({ label: q.prompt, text: this.tasks[q.id]?.saved.answer || '' })),
       extra: [['КАРТОЧКА ПРОЕКТА', F.cardText(this.store.get(`${PREFIX}card`) || {})]],
+      transfer,
       now,
     });
   }
 
-  makeReport() {
-    this.reportBox.value = this.reportText();
+  async makeReport() {
+    this.reportBox.value = await this.reportText();
     this.reportBox.hidden = false;
     this.copyBtn.hidden = false;
     this.copyMsg.textContent = '';
@@ -232,6 +235,42 @@ export class App {
       el('summary', { text: 'Проверка отчётов (для преподавателя)' }),
       el('p', { class: 'note', text: 'Вставьте отчёты, хоть все сразу, один под другим. Страница проверит контрольные коды и выпишет открытые ответы для оценки. Код ловит правку вручную, но не защищает от программиста.' }),
       area, el('div', { class: 'actions' }, el('button', { type: 'button', class: 'primary', text: 'Проверить', onclick: run })), out);
+  }
+
+  /** Names screen: answers brought from a report made on another computer (D19). */
+  bringPanel() {
+    const area = el('textarea', { rows: 6, 'aria-label': 'Текст отчёта', placeholder: 'Вставьте весь текст отчёта' });
+    const out = el('div', { class: 'bring-out', 'aria-live': 'polite' });
+    const say = (text) => out.replaceChildren(el('p', { class: 'feedback off', text }));
+    const judge = async () => {
+      const all = verifyReports(area.value);
+      const r = all[all.length - 1];
+      if (!r) return say('Отчёт не найден. Вставьте весь текст отчёта.');
+      if (!r.ok) {
+        return say(r.reason === 'noCode' ? 'В тексте нет контрольного кода. Скопируйте отчёт целиком, до последней строки.'
+          : 'Контрольный код не совпадает, значит текст отчёта изменили. Такой отчёт перенести нельзя.');
+      }
+      if (!String(r.lecture || '').startsWith(`${lecture.number}. `)) return say('Это отчёт по другой лекции.');
+      if (!r.transfer.length) return say('В этом отчёте нет данных для переноса. Соберите отчёт заново на том компьютере, где вы работали.');
+      let state;
+      try { state = await unpackState(r.transfer); } catch { return say('Данные для переноса повреждены. Скопируйте отчёт ещё раз.'); }
+      const known = this.store.people().some((x) => x.name.toLowerCase() === cleanName(r.name).toLowerCase());
+      const go = () => {
+        const p = this.store.use(r.name);
+        this.store.load(state, PREFIX);
+        try { sessionStorage.setItem(CURRENT, p.id); } catch { /* ignore */ }
+        this.showLecture();
+        window.scrollTo(0, 0);
+      };
+      out.replaceChildren(el('div', { class: 'feedback ok' },
+        el('p', { text: `Отчёт ${r.name}, ${r.date}. Баллы ${r.points}.` }),
+        known ? el('p', { text: `На этом компьютере уже есть ответы ${r.name}. Их заменят ответы из отчёта.` }) : null,
+        el('button', { type: 'button', class: 'primary', text: `Перенести ответы и продолжить`, onclick: go })));
+    };
+    return el('details', { class: 'bring' },
+      el('summary', { text: 'Начинали на другом компьютере? Перенесите ответы из отчёта' }),
+      el('p', { class: 'note', text: 'Вставьте отчёт, который вы собрали там, целиком, вместе с контрольным кодом. Страница проверит код и вернёт все ваши ответы.' }),
+      area, el('div', { class: 'actions' }, el('button', { type: 'button', text: 'Проверить отчёт', onclick: judge })), out);
   }
 
   switchPerson() {

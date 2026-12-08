@@ -200,3 +200,23 @@ The author picked candidate B2 from `docs/belarus-projects.md` (audit C12).
   which now redirects to an unrelated betting site. A test fails if "veha.by" appears in the text
   or the source list.
 - Verified: all suites green (fig-1-4a 226, lecture-1 1952, oracle ok); screenshot of 1.6.
+
+## D19. The report brings answers to another computer (2026-12-08)
+
+As in the R trainer (its D36): a student who starts in the lab and finishes at home pastes the
+report on the names screen ("Начинали на другом компьютере?") and gets every answer back.
+
+- The report ends with a block "ДАННЫЕ ДЛЯ ПЕРЕНОСА НА ДРУГОЙ КОМПЬЮТЕР (НЕ МЕНЯТЬ)": the
+  person's saved keys under `l1.` as JSON, deflated (`deflate-raw`) and written as base64url
+  lines of at most 76 characters (`packState` / `unpackState` in `src/lecture/report.js`,
+  `Store.dump` / `Store.load`). The trainer restores only statuses; the lecture restores the
+  answers themselves, open answers and the project card included, so it carries the full state.
+- The block is inside the checked text: an edited report or block is refused, and so is a
+  report of another lecture or one made before D19. An existing person of the same name gets
+  the report's answers in place of their own, and the screen says so before the click.
+- The teacher's check is unchanged: the block's title is in capitals, so it is not read as an
+  open answer.
+- Verified: lecture-1 suite 1964 checks (round trip, pasting with CRLF and nbsp, edited block,
+  damaged data, foreign keys ignored); in the browser a report pasted with a greeting, CRLF and
+  nbsp restored all saved keys byte for byte (open answer with a blank line included), an edited
+  copy was refused, 0 console errors; test person removed.

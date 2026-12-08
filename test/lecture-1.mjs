@@ -8,7 +8,7 @@
 import { readFileSync } from 'node:fs';
 import { emptyTask, attempt, explored } from '../src/lecture/scoring.js';
 import { judge, tryTask, freshSaved, rightAnswer, shuffled, parseNumber } from '../src/lecture/tasks.js';
-import { buildReport, verifyReports, normalise } from '../src/lecture/report.js';
+import { buildReport, verifyReports, normalise, packState, unpackState, R as REP } from '../src/lecture/report.js';
 import { Store } from '../src/lecture/store.js';
 import { questions, openQuestions } from '../src/lecture1/questions.js';
 import { lecture, sectionsA } from '../src/lecture1/content-a.js';
@@ -138,6 +138,38 @@ ok(st.people().length === 1 && st.people()[0].id === ivan.id, 'forget removes th
 ok(![...mem.keys()].some((k) => k.includes(anna.id)), 'forget removes all their keys');
 st.use('Иван');
 ok(st.get('l1.q1').a === 2, 'other person kept');
+
+// --- D19: a report brings the answers to another computer
+st.set('l1.card', { title: 'Фонд «Письма», 1847–1863', note: 'Строка 1\n\nСтрока 2' });
+st.set('l1.align', { offsets: [[0, 0], [3, -2], [-1, 4]] });
+st.set('l1.o1', { answer: 'Ответ с «кавычками», переносом\nи эмодзи 📷. '.repeat(25) });
+mem.set('dh-kurs.other.l1.q1', '{"x":1}');
+const dumped = st.dump('l1.');
+ok(Object.keys(dumped).sort().join() === 'l1.align,l1.card,l1.o1,l1.q1', 'dump takes only this person and the lecture prefix');
+const lines = await packState(dumped);
+ok(lines.length > 0 && lines.every((l) => /^[A-Za-z0-9_-]{1,76}$/.test(l)), 'transfer lines are base64url, at most 76 characters');
+ok(lines[0][0] === 'z', 'transfer data is deflated in Node, as in browsers');
+const repT = buildReport({ course: lecture.course, lecture: '1. Тест', name: 'Иван', items,
+  open: [{ label: 'О первом', text: 'Ответ.' }], extra: [['КАРТОЧКА ПРОЕКТА', 'Фонд']], transfer: lines });
+const vt = verifyReports(repT.replace(/\n/g, '\r\n').replace(/ /g, '  '));
+ok(vt.length === 1 && vt[0].ok && vt[0].transfer.length === lines.length, 'report with transfer data verifies after pasting');
+ok(vt[0].open.length === 1 && vt[0].open[0] === 'О1. О первом\nОтвет.', 'transfer block not read as an open answer');
+ok(!/[a-zа-яё]/.test(REP.transfer), 'transfer title has no lower-case letters');
+ok(JSON.stringify(await unpackState(vt[0].transfer)) === JSON.stringify(dumped), 'unpack gives back exactly what was dumped');
+const mid = lines[Math.floor(lines.length / 2)];
+const flipped = mid.slice(0, 5) + (mid[5] === 'A' ? 'B' : 'A') + mid.slice(6);
+ok(!verifyReports(repT.replace(mid, flipped))[0].ok, 'an edited transfer line fails the check code');
+let bad = false;
+try { await unpackState(['z!!!']); } catch { bad = true; }
+ok(bad, 'damaged transfer data throws');
+const home = new Map();
+const st2 = new Store({ getItem: (k) => (home.has(k) ? home.get(k) : null), setItem: (k, x) => home.set(k, String(x)),
+  removeItem: (k) => home.delete(k), key: (i) => [...home.keys()][i] ?? null, get length() { return home.size; } });
+st2.use('Иван');
+const nLoaded = st2.load({ ...(await unpackState(lines)), 'x.evil': 1, 'l1.bad key': 2 }, 'l1.');
+ok(nLoaded === 4 && JSON.stringify(st2.dump('l1.')) === JSON.stringify(dumped), 'load on another computer restores every answer, other keys ignored');
+ok(JSON.parse(JSON.stringify({ a: (await packState({})).length })).a === 1, 'empty state packs to one line');
+ok(readFileSync('src/pages/lecture-1.js', 'utf8').includes('transfer,') && readFileSync('src/pages/lecture-1.js', 'utf8').includes('this.bringPanel()') && readFileSync('src/pages/lecture-1.js', 'utf8').includes("startsWith(`${lecture.number}. `)"), 'page puts transfer data in the report and checks the lecture before loading');
 ok(st.persistent === true, 'a working storage persists');
 // closed storage (private window, sandboxed frame): the store says so
 const closed = new Store({ ...backend, memoryOnly: true, getItem: backend.getItem, setItem: backend.setItem });
@@ -150,7 +182,7 @@ full.use('Анна');
 full.set('l1.q1', { a: 1 });
 ok(full.persistent === false && lost === 1, 'a failing save turns the warning on once, without an error');
 const pageSrc = readFileSync('src/pages/lecture-1.js', 'utf8');
-ok(pageSrc.includes('this.store.persistent ? null : notSaved()') && pageSrc.includes(': notSaved()));') && pageSrc.split('notSaved()').length >= 4, 'warning shown on the names screen, in the header and on a later failure');
+ok(pageSrc.includes('this.store.persistent ? null : notSaved()') && pageSrc.includes(': notSaved(),') && pageSrc.split('notSaved()').length >= 4, 'warning shown on the names screen, in the header and on a later failure');
 
 // --- laboratories of figure 1.5 (docs/ai-landscape.md)
 const ls = labsSpec();

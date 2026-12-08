@@ -31,7 +31,56 @@ export const R = {
   notDone: 'не выполнено',
   started: 'начато, попыток',
   noAnswer: '(ответа нет)',
+  // Capitals only: the open-answer reader stops at a line without lower-case letters.
+  transfer: 'ДАННЫЕ ДЛЯ ПЕРЕНОСА НА ДРУГОЙ КОМПЬЮТЕР (НЕ МЕНЯТЬ)',
 };
+
+// ---------------------------------------------------------------- transfer data (D19)
+//
+// A student who starts in the lab and finishes at home pastes the report into the names
+// screen, and the page puts every saved answer back. The report carries them as one block of
+// base64url lines under R.transfer: JSON of the person's saved keys, deflated when the browser
+// can, so a full report stays short. The block is part of the checked text, so an edited block
+// fails the check code and is never loaded. First character: 'z' deflated, 'j' plain JSON.
+
+const LINE = 76;
+
+function toB64url(bytes) {
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function fromB64url(text) {
+  const s = atob(text.replace(/-/g, '+').replace(/_/g, '/'));
+  const out = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+  return out;
+}
+
+async function through(stream, bytes) {
+  const res = new Response(new Blob([bytes]).stream().pipeThrough(stream));
+  return new Uint8Array(await res.arrayBuffer());
+}
+
+/** Saved state as report lines. @param {Object} state  plain JSON-able object */
+export async function packState(state) {
+  const bytes = new TextEncoder().encode(JSON.stringify(state));
+  let code;
+  try { code = `z${toB64url(await through(new CompressionStream('deflate-raw'), bytes))}`; } catch { code = `j${toB64url(bytes)}`; }
+  const lines = [];
+  for (let i = 0; i < code.length; i += LINE) lines.push(code.slice(i, i + LINE));
+  return lines;
+}
+
+/** Report lines back to the state object; throws on damaged data. */
+export async function unpackState(lines) {
+  const code = lines.join('').replace(/\s+/g, '');
+  if (!/^[zj][A-Za-z0-9_-]+$/.test(code)) throw new Error('bad transfer data');
+  let bytes = fromB64url(code.slice(1));
+  if (code[0] === 'z') bytes = await through(new DecompressionStream('deflate-raw'), bytes);
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
 
 function hash(text) {
   let a = 0x811c9dc5;
@@ -78,8 +127,9 @@ function stateText(task, kind) {
  * @param {Array<{label: string, kind?: 'check'|'explore', task: Object, answerText?: string}>} a.items
  * @param {Array<{label: string, text: string}>} a.open   open answers (R6)
  * @param {Array<[string, string]>} [a.extra]           further sections (the project card)
+ * @param {string[]} [a.transfer]                       packState() lines, printed last
  */
-export function buildReport({ course, lecture, name, items, open, extra = [], now = Date.now() }) {
+export function buildReport({ course, lecture, name, items, open, extra = [], transfer = [], now = Date.now() }) {
   const max = items.length;
   const got = items.reduce((s, it) => s + (it.task && it.task.done ? it.task.points : 0), 0);
   const answered = open.filter((o) => String(o.text || '').trim()).length;
@@ -101,6 +151,7 @@ export function buildReport({ course, lecture, name, items, open, extra = [], no
     ...open.flatMap((o, i) => [`О${i + 1}. ${o.label}`,
       ...(String(o.text || '').trim() ? String(o.text).trim().split('\n').map((l) => `    ${l}`) : [`    ${R.noAnswer}`])]),
     ...extra.filter(([, text]) => String(text || '').trim()).flatMap(([title, text]) => ['', title, ...String(text).trimEnd().split('\n')]),
+    ...(transfer.length ? ['', R.transfer, ...transfer] : []),
   ];
   const body = lines.join('\n');
   return `${body}\n\n${R.code} ${hash(normalise(body))}`;
@@ -110,7 +161,7 @@ const after = (body, p) => body.find((l) => l.startsWith(p))?.slice(p.length).tr
 
 /**
  * Check pasted text holding one report or several, one under another.
- * @returns {Array<{ok: boolean, reason?: 'noCode'|'mismatch', name?, lecture?, date?, points?, open?: string[]}>}
+ * @returns {Array<{ok: boolean, reason?: 'noCode'|'mismatch', name?, lecture?, date?, points?, open?: string[], transfer?: string[]}>}
  */
 export function verifyReports(text) {
   const lines = normalise(text).split('\n').filter(Boolean);
@@ -137,8 +188,9 @@ export function verifyReports(text) {
         else break;
       }
     }
+    const t = body.indexOf(R.transfer);
     out.push({ ok: true, name, lecture: after(body, R.lecture), date: after(body, R.date),
-      points: after(body, R.points), open });
+      points: after(body, R.points), open, transfer: t >= 0 ? body.slice(t + 1) : [] });
   });
   const rest = lines.slice(from);
   const start = rest.indexOf(R.head);

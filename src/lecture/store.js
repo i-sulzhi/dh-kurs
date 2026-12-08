@@ -82,6 +82,29 @@ export class Store {
     this.write(this.key(k), JSON.stringify(v));
   }
 
+  /** Everything saved for this person whose key starts with `sub`, as {key: value}. */
+  dump(sub = '') {
+    const base = this.key('');
+    const out = {};
+    for (let i = 0; i < this.s.length; i++) {
+      const k = this.s.key(i);
+      if (!k || !k.startsWith(base + sub)) continue;
+      try { out[k.slice(base.length)] = JSON.parse(this.s.getItem(k)); } catch { /* skip a damaged entry */ }
+    }
+    return out;
+  }
+
+  /** Put back what dump() gave (read from a report): only keys starting with `sub`. Returns the count. */
+  load(state, sub = '') {
+    let n = 0;
+    for (const [k, v] of Object.entries(state || {})) {
+      if (!k.startsWith(sub) || !/^[\w.-]{1,80}$/.test(k)) continue;
+      this.set(k, v);
+      n++;
+    }
+    return n;
+  }
+
   /** "Удалить мои данные": the person and everything saved under them. */
   forget() {
     if (!this.person) return;

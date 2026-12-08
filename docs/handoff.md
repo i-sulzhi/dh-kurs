@@ -17,8 +17,8 @@ Read this first in a new session or on the other machine.
 - **Repository:** `i-sulzhi/dh-kurs` (private). Local commits are not pushed until the author
   says so.
 - **Published:** https://i-sulzhi.github.io/dh-kurs/ (repo public since 2026-12-08). Every push to `main` runs the Node suites and deploys (`.github/workflows/pages.yml`); lecture 1 is `index.html`, figure 1.4 (a) is `fig-1-4a.html`. Run `node test/run-all.mjs` (with the oracle) before pushing.
-- **Built: lecture 1, `dist/lecture-1.html`** (D7-D18; design in D10: opening animation, scrolly stages, two live films, `node tools/shot.mjs`
-  takes screenshots of any state; since D12 no Russia-specific examples; D13 adds YIVO and the Lithuanian Metrica; D14 plain prose without AI-style traits; D15 audit fixes, open points in docs/audit-lecture-1.md; D16 Metrica language "западнорусский"; D17 four author choices, Belarusian candidates in docs/belarus-projects.md; D18 VEHA in 1.6): names screen, sections 1.1-1.7 with
+- **Built: lecture 1, `dist/lecture-1.html`** (D7-D19; design in D10: opening animation, scrolly stages, two live films, `node tools/shot.mjs`
+  takes screenshots of any state; since D12 no Russia-specific examples; D13 adds YIVO and the Lithuanian Metrica; D14 plain prose without AI-style traits; D15 audit fixes, open points in docs/audit-lecture-1.md; D16 Metrica language "западнорусский"; D17 four author choices, Belarusian candidates in docs/belarus-projects.md; D18 VEHA in 1.6; D19 the report brings answers to another computer): names screen, sections 1.1-1.7 with
   figures (AI field map, three scales, chain of six steps with a match task, alignment of the
   three frames, resolution of one detail, seven international laboratories with a matching task, who decides what is digitised, project card), 10 checked questions and 2 open ones,
   report with check code, teacher's check panel. Also the stand-alone `dist/fig-1-4a.html`.
