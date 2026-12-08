@@ -16,12 +16,12 @@ Read this first in a new session or on the other machine.
   `MANIFEST.tsv`. Master TIFFs are not in git (D2).
 - **Repository:** `i-sulzhi/dh-kurs` (private). Local commits are not pushed until the author
   says so.
-- **Built: lecture 1, `dist/lecture-1.html`** (D7-D10, design in D10: opening animation, scrolly stages, two live films; `node tools/shot.mjs` takes screenshots of any state): names screen, sections 1.1-1.7 with
+- **Built: lecture 1, `dist/lecture-1.html`** (D7-D12; design in D10: opening animation, scrolly stages, two live films, `node tools/shot.mjs`
+  takes screenshots of any state; since D12 no Russia-specific examples): names screen, sections 1.1-1.7 with
   figures (AI field map, three scales, chain of six steps with a match task, alignment of the
-  three frames, resolution of one detail, the album print and its cut caption, the five forms
-  of one title with a simple search, project card), 10 checked questions and 2 open ones,
+  three frames, resolution of one detail, seven international laboratories with a matching task, who decides what is digitised, project card), 10 checked questions and 2 open ones,
   report with check code, teacher's check panel. Also the stand-alone `dist/fig-1-4a.html`.
-  `node test/run-all.mjs`: manifests ok, 226 + 989 checks, oracle ok; browser walk at desktop
+  `node test/run-all.mjs`: manifests ok, 226 + 1069 checks, oracle ok; browser walk at desktop
   and 375 px, light and dark.
 
 ## Open items
@@ -30,7 +30,8 @@ Read this first in a new session or on the other machine.
    focus, the questions, the figure tasks).
 2. The author checks the re-ordered module table (`analysis.md`, section 7, R8): four parts,
    AI reads, describes and finds, counts and compares, changes heritage.
-3. For prok.01958 copy the record fields Date, Notes and Rights Advisory (see `SOURCE.md`).
+3. prok.01958 is no longer used in lecture 1 (D12); its record fields are needed only if a later
+   lecture returns to it.
 4. The author answers the open questions of `analysis.md`, section 9 (audience and hours,
    points for open answers, course grade, em dashes in Russian, delivery).
 5. Teacher notes for lecture 1: criteria and points for the two open answers (R6).

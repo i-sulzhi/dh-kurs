@@ -1,6 +1,6 @@
 /**
  * Lecture 1 without a browser: scoring (R5), every question through the task model, the
- * report round trip and its check code, the per-person store, the search of figure 1.6, the
+ * report round trip and its check code, the per-person store, the laboratories of figure 1.5, the
  * numbers stated in the texts against the facts of the files, and the writing rules.
  *
  *   node test/lecture-1.mjs
@@ -10,11 +10,10 @@ import { emptyTask, attempt, explored } from '../src/lecture/scoring.js';
 import { judge, tryTask, freshSaved, rightAnswer, shuffled, parseNumber } from '../src/lecture/tasks.js';
 import { buildReport, verifyReports, normalise } from '../src/lecture/report.js';
 import { Store } from '../src/lecture/store.js';
-import { FORMS, CHIPS, matches, findsCatalogue } from '../src/lecture/search.js';
 import { questions, openQuestions } from '../src/lecture1/questions.js';
 import { lecture, sectionsA } from '../src/lecture1/content-a.js';
 import { sectionsB } from '../src/lecture1/content-b.js';
-import { FIELD, SCALES, chainSteps, chainLossSpec, LOSSES, lossSpec, CARD, cardText } from '../src/lecture1/figures.js';
+import { FIELD, SCALES, chainSteps, chainLossSpec, LOSSES, LABS, labsSpec, CARD, cardText } from '../src/lecture1/figures.js';
 import * as plate from '../src/figures/data/plate-00805.js';
 import { plural } from '../src/i18n/ru.js';
 
@@ -34,7 +33,7 @@ ok(attempt(t, true, 'a') === t, 'a finished task never changes');
 ok(explored(emptyTask(), 'q').points === 1, 'exploring task: 1 point');
 
 // --- every checked task: right first, right second, wrong twice
-const checked = [...questions, chainLossSpec(facts), lossSpec];
+const checked = [...questions, chainLossSpec(facts), labsSpec()];
 ok(questions.length === 10, 'ten checked questions');
 ok(openQuestions.length === 2, 'two open questions');
 ok(new Set(checked.map((q) => q.id)).size === checked.length, 'task ids unique');
@@ -94,7 +93,7 @@ ok(judge(ord, ['a', 'b', 'd', 'c', 'e', 'f']).msg.startsWith('На своих м
 // --- report
 const items = [
   { label: 'Рисунок 1.3', task: attempt(emptyTask(), true, 1) },
-  { label: 'Рисунок 1.6', kind: 'explore', task: explored(emptyTask(), 'Olonet') },
+  { label: 'Рисунок 1.5', kind: 'explore', task: explored(emptyTask(), 'x') },
   { label: 'Вопрос 1', task: attempt(attempt(emptyTask(), false, 0), true, 1) },
   { label: 'Вопрос 2', task: attempt(attempt(emptyTask(), false, 0), false, 0) },
   { label: 'Вопрос 3', task: emptyTask() },
@@ -153,16 +152,15 @@ ok(full.persistent === false && lost === 1, 'a failing save turns the warning on
 const pageSrc = readFileSync('src/pages/lecture-1.js', 'utf8');
 ok(pageSrc.includes('this.store.persistent ? null : notSaved()') && pageSrc.includes(': notSaved()));') && pageSrc.split('notSaved()').length >= 4, 'warning shown on the names screen, in the header and on a later failure');
 
-// --- search of figure 1.6
-const loc = FORMS.find((f) => f.catalogue).text;
-ok(FORMS.length === 5, 'five forms');
-ok([...loc].length === 78, 'catalogue title has 78 code points (docs/analysis.md)');
-ok(!matches('Олонецкой', loc) && matches('Олонецкой', FORMS[0].text), 'Cyrillic finds only the Russian form');
-ok(!matches('Olonetskoi', loc) && matches('olonetskoi', FORMS[3].text), 'ASCII form does not find the catalogue');
-ok(!matches('Olonetskoĭ', loc) && matches('Olonetskoĭ', FORMS[2].text), 'without ties does not find the catalogue');
-ok(matches('OLONET', loc), 'case ignored');
-ok(findsCatalogue('Olonet') && !findsCatalogue('Olo') && !findsCatalogue('Olonetskoi'), 'explore done only by a query that finds the record');
-ok(CHIPS.some(findsCatalogue) && CHIPS.some((c) => !findsCatalogue(c)), 'chips include a hit and a miss');
+// --- laboratories of figure 1.5 (docs/ai-landscape.md)
+const ls = labsSpec();
+ok(LABS.length === 7 && ls.pairs.length === LABS.length && ls.to.length === LABS.length, 'labs task: one result for each of seven laboratories');
+ok(new Set(LABS.map((l) => l.result)).size === LABS.length, 'labs: results differ');
+ok(ls.pairs.every((p) => LABS[p.to].result === p.text), 'labs task: every result belongs to its laboratory');
+ok(ls.pairs.some((p, i) => p.to !== i), 'labs task: results not listed in the order of the laboratories');
+ok([1, 2, 3].every((g) => LABS.some((l) => l.group === g)), 'labs: every stage group has a laboratory');
+const landscape = readFileSync('docs/ai-landscape.md', 'utf8');
+for (const l of LABS) ok(landscape.includes(l.name), `lab ${l.name} is sourced in docs/ai-landscape.md`);
 
 // --- facts in the texts
 const all = [...sectionsA, ...sectionsB];
@@ -177,7 +175,7 @@ ok(text.includes(`Файл весит ${Math.round(n.bytes / 1e6)} мегаба�
 for (const l of facts.detail.levels) ok(text.includes(String(l.detail_width)), `detail width ${l.detail_width} stated`);
 ok(text.includes(`до ${facts.detail.levels[1].whole_width} пикселей`) && text.includes(`шириной ${facts.detail.levels[3].whole_width} пикселей`), 'whole widths stated');
 ok(all.reduce((s, x) => s + x.min, 0) + 10 + 25 === lecture.minutes, 'sections + break + questions = 180 minutes');
-ok(all.every((s) => !s.figure || ['chain', 'align', 'loss', 'search', 'card'].includes(s.figure)), 'every figure exists');
+ok(all.every((s) => !s.figure || ['chain', 'align', 'labs', 'card'].includes(s.figure)), 'every figure exists');
 ok(chainSteps(facts).length === 6 && text.includes('в шесть шагов'), 'six steps in the chain');
 
 // --- the field map names modules that exist in the course plan (docs/analysis.md, R8)
@@ -196,7 +194,7 @@ const strings = [
   ...checked.flatMap((q) => [q.prompt, q.explain, q.hint, ...(q.options || []).flatMap((o) => [o.text, o.why]), ...(q.pairs || []).map((p) => p.text), ...(q.items || []).map((i) => i.text), ...(q.to || [])]),
   ...openQuestions.map((q) => q.prompt),
   ...FIELD.flatMap((f) => [f.title, f.can, f.check, f.topic]), ...SCALES.map((s) => s.q),
-  ...chainSteps(facts).flatMap((s) => [s.title, s.keep, s.lose]), ...FORMS.flatMap((f) => [f.label, f.where]),
+  ...chainSteps(facts).flatMap((s) => [s.title, s.keep, s.lose]), ...LABS.flatMap((l) => [l.name, l.who, l.what, l.result]),
   ...CARD.flatMap((c) => [c.label, c.hint]),
 ].filter(Boolean);
 for (const s of strings) {
@@ -222,6 +220,12 @@ ok(facts.patch.rgb.every((p) => p.length === 3 && p.every((x) => Number.isIntege
 const clipsSrc = readFileSync('src/lecture1/clips.js', 'utf8');
 ok(clipsSrc.includes('${P.width} на ${P.height}') && clipsSrc.includes('${R.width} на ${R.height}'), 'film 1.4 captions take sizes from the data');
 ok(plate.facts.shift_display.length === 3 && readFileSync('src/lecture1/hero.js', 'utf8').includes('shift_display'), 'opening picture aligns by the measured offsets');
+
+// --- no Russia-specific examples (author, 2026-12-08); the photo task with its plate stays
+const shown = strings.join(' ') + readFileSync('src/lecture1/stages.js', 'utf8');
+for (const w of ['Российск', 'Олонец', 'ВШЭ', 'Сухово', 'Яндекс', 'Тамбов', 'русск', 'Русск', 'кирилл', 'Кирилл', 'транслитерац']) {
+  ok(!shown.includes(w), `no Russia-specific example: ${w}`);
+}
 
 // --- the built page
 const html = readFileSync('dist/lecture-1.html', 'utf8');

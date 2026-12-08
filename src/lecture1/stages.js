@@ -6,7 +6,7 @@
  */
 
 import { el, jpeg, fill } from '../lecture/ui.js';
-import { FIELD, SCALES, chainSteps } from './figures.js';
+import { FIELD, SCALES, LABS, chainSteps } from './figures.js';
 import { plural } from '../i18n/ru.js';
 
 const layer = (on, ...kids) => el('div', { class: 'layer-s', 'data-on': on }, ...kids);
@@ -31,16 +31,16 @@ function pixelated(img, width) {
 // ---------------------------------------------------------------- 1.1
 
 export function stage11({ images }) {
-  const album = el('img', { src: jpeg(images.album), alt: 'Отпечаток из альбома Прокудина-Горского' });
+  const photo = el('img', { src: jpeg(images.rendering), alt: 'Цветной снимок Прокудина-Горского' });
   const pixCard = el('div');
-  album.addEventListener('load', () => fill(pixCard, pixelated(album, 26)), { once: true });
+  photo.addEventListener('load', () => fill(pixCard, pixelated(photo, 26)), { once: true });
   const lines = (n, cls) => el('div', { class: `lines ${cls || ''}` }, Array.from({ length: n }, (_, i) => el('i', { style: `width:${70 + ((i * 37) % 30)}%` })));
   const sources = layer('0',
     title('Старые вопросы'),
     el('div', { class: 's-grid3' },
       el('div', { class: 's-card' }, el('h4', { text: 'Романы' }), lines(9), el('p', { class: 'q', text: 'Как менялся язык писателей за сто лет?' })),
       el('div', { class: 's-card' }, el('h4', { text: 'Письма' }), lines(8, 'hand'), el('p', { class: 'q', text: 'Кто с кем переписывался?' })),
-      el('div', { class: 's-card' }, el('h4', { text: 'Фотографии' }), album, el('p', { class: 'q', text: 'Что фотографы считали достойным снимка?' }))));
+      el('div', { class: 's-card' }, el('h4', { text: 'Фотографии' }), photo, el('p', { class: 'q', text: 'Что фотографы считали достойным снимка?' }))));
   const data = layer('1',
     title('Источник становится данными'),
     el('div', { class: 's-grid3' },
@@ -307,75 +307,53 @@ export function stage14({ images, facts, plate }) {
 
 // ---------------------------------------------------------------- 1.5
 
-export function stage15({ images, facts }) {
-  const l0 = layer('0', title('Что не попадает в кадр сканера'),
-    el('div', { class: 'page-model' },
-      el('div', { class: 'album-page' },
-        el('img', { src: jpeg(images.album), alt: 'Отпечаток на листе альбома' }),
-        el('div', { class: 'scanframe', style: 'left:29%;top:10%;width:48%;height:80%' }, el('span', { text: 'кадр сканера' })),
-        el('div', { class: 'ghost', style: 'left:79%;top:14%;width:17%;height:62%', text: 'подпись на поле' }),
-        el('div', { class: 'ghost', style: 'left:3%;top:20%;width:23%;height:46%', text: 'что рядом на листе' }),
-        el('div', { class: 'ghost', style: 'left:4%;top:76%;width:38%;height:17%', text: 'оборот, толщина, фактура' }))));
-  const l1 = layer('1', title('Скан отпечатка из альбома'),
-    el('img', { src: jpeg(images.album), alt: 'Скан отпечатка из альбома', style: 'max-height:84%;max-width:100%;display:block;margin:0 auto' }),
-    el('p', { class: 'note', text: 'Скан цветной: видны коричневый тон отпечатка и пятна на бумаге.' }));
-  const l2 = layer('2', title(`Правый край, ${facts.album_edge.width_px} пикселей`),
-    el('div', { class: 'edge-pair' },
-      el('div', { class: 'whole' }, el('img', { src: jpeg(images.album), alt: '' }), el('div', { class: 'hl' })),
-      el('div', { class: 'zoomed' }, el('img', { src: jpeg(images.album_edge), alt: 'Край скана с началом подписи', class: 'pix' }))));
-  const D = [
-    ['seen', 'Молодая женщина сидит среди кустов и сосен.', 'видно на снимке'],
-    ['seen', 'На ней кружевной головной убор и белая блузка.', 'видно на снимке'],
-    ['record', 'Олонецкая губерния.', 'взято из записи каталога'],
-    ['guess', 'Её зовут Мария, она дочь местного старосты.', 'догадка: на снимке этого нет'],
-    ['guess', 'Снимок сделан летом, в праздник.', 'догадка: не проверить по снимку'],
-  ];
-  const l3 = layer('3', title('Пример описания, которое мог бы написать ИИ'),
-    el('div', { class: 'descr' },
-      el('img', { src: jpeg(images.album), alt: '' }),
-      el('div', {}, el('ol', {}, D.map(([k, s, why]) => el('li', { class: k }, s, el('small', { text: why })))),
-        el('p', { class: 'legend', text: 'Описание составлено для лекции. Зелёное видно, синее из каталога, пунктир придумано.' }))));
-  return { node: el('div', { class: 'stage' }, l0, l1, l2, l3) };
+export function stage15() {
+  // one board of seven laboratories; each paragraph lights a group (1 texts, 2 manuscripts and
+  // newspapers, 3 images, cities, catalogues); the first paragraph shows all of them
+  const cards = LABS.map((l) => el('div', { class: 'lab', 'data-group': String(l.group) },
+    el('b', { text: l.name }), el('span', { class: 'who', text: l.who }),
+    el('span', { class: 'what', text: l.what }), el('p', { text: l.result })));
+  const board = el('div', { class: 'labs-board' }, cards);
+  const node = el('div', { class: 'stage', style: 'padding:22px;display:grid;grid-template-rows:auto minmax(0,1fr)' },
+    title('Семь лабораторий и их результаты'), board);
+  return { node, show(i) {
+    for (const c of cards) c.classList.toggle('lit', i === 0 || c.dataset.group === String(i));
+    // on a phone the board scrolls: bring the first lit card into view
+    const first = cards.find((c) => c.classList.contains('lit'));
+    if (first && board.scrollHeight > board.clientHeight) board.scrollTop = first.offsetTop - board.offsetTop - 6;
+  } };
 }
 
 // ---------------------------------------------------------------- 1.6
 
-const PAIRS = [['О', 'O'], ['л', 'l'], ['о', 'o'], ['н', 'n'], ['е', 'e'], ['ц', 't︠s︡', 'U+FE20 U+FE21'], ['к', 'k'], ['о', 'o'], ['й', 'ĭ', 'U+012D']];
-const PAIRS2 = [['к', 'k'], ['р', 'r'], ['е', 'e'], ['с', 's'], ['т', 't'], ['ь', 'ʹ', 'U+02B9'], ['я', 'i︠a︡', 'U+FE20 U+FE21'], ['н', 'n'], ['к', 'k'], ['и', 'i']];
-
 export function stage16() {
-  const tl = layer('0', title('Кто хранит и описывает коллекцию'),
+  const tl = layer('0', title('Кто хранит и описывает пластины лекции'),
     el('div', { class: 'timeline' },
-      el('div', {}, el('b', { text: 'Начало XX века' }), 'Прокудин-Горский снимает Российскую империю на стеклянные пластины.'),
+      el('div', {}, el('b', { text: 'Начало XX века' }), 'Прокудин-Горский снимает в цвете на стеклянные пластины.'),
       el('div', {}, el('b', { text: '1948' }), 'Коллекцию покупает Библиотека Конгресса США.'),
-      el('div', {}, el('b', { text: '2000' }), 'Пластины и альбом сканируют. Каталог по-английски, названия латиницей.'),
+      el('div', {}, el('b', { text: '2000' }), 'Пластины и альбомы сканируют. Каталог пишут по-английски.'),
       el('div', {}, el('b', { text: '2022' }), 'Новые цветные версии снимков.'),
       el('div', { class: 'ai' }, el('b', { text: '2026' }), 'Библиотека испытывает языковые модели на своём каталоге.')));
-  const word = (pairs) => el('div', { class: 'row' }, pairs.map(([c, l, cp]) => el('div', { class: `ch ${cp ? 'special' : ''}` },
-    el('span', { class: 'cy', text: c }), el('span', { class: 'arrow', text: '↓' }), el('span', { class: 'la', text: l }), el('span', { class: 'cp', text: cp || '' }))));
-  const tr = layer('1', title('Как русское слово становится записью каталога'),
-    el('div', { class: 'translit' }, word(PAIRS), word(PAIRS2),
-      el('p', { class: 'note', text: 'Красным отмечены особые знаки. Дужка над парой букв состоит из двух невидимых служебных знаков Unicode.' })));
-  // exact search vs similarity, as a diagram
-  const map = svg('svg', { viewBox: '0 0 300 120', 'aria-hidden': 'true' });
-  const pts = [[46, 28, 'Olonet︠s︡koĭ', 1], [58, 56, 'Olonetskoi', 1], [42, 84, 'Олонецкой', 1], [205, 92, 'Dalmatov', 0], [252, 52, 'Isetʹ', 0], [175, 26, 'kolokolʹni', 0]];
-  map.append(svg('circle', { cx: 72, cy: 56, r: 50, fill: 'none', stroke: 'currentColor', 'stroke-dasharray': '4 3', opacity: '0.6' }));
-  for (const [x, y, t, near] of pts) {
-    map.append(svg('circle', { cx: x, cy: y, r: 4, fill: near ? 'currentColor' : 'none', stroke: 'currentColor' }));
-    const tx = svg('text', { x: x + 7, y: y + 4, 'font-size': '10', fill: 'currentColor', 'font-family': 'Bahnschrift, sans-serif' });
-    tx.textContent = t;
-    map.append(tx);
-  }
-  const lanes = layer('2', title('Два способа искать «Олонецкой»'),
+  // schematic: the press of the time and the digitised part, liberal titles over-represented
+  const row = (counts, label) => el('div', { class: 'press-row' }, el('span', { class: 'press-label', text: label }),
+    el('div', { class: 'press-cells' }, [['lib', counts[0]], ['neu', counts[1]], ['con', counts[2]]].flatMap(([k, n]) => Array.from({ length: n }, () => el('i', { class: k })))));
+  const press = layer('1', title('Вся пресса и её оцифрованная часть'),
+    el('div', { class: 'press' },
+      row([10, 12, 8], 'Все газеты эпохи'),
+      row([7, 3, 2], 'Оцифрованные'),
+      el('p', { class: 'press-key' }, el('i', { class: 'lib' }), ' либеральные ', el('i', { class: 'neu' }), ' нейтральные ', el('i', { class: 'con' }), ' консервативные'),
+      el('p', { class: 'note', text: 'Схема для лекции, а не данные исследования. Она показывает только направление смещения, которое нашёл Living with Machines.' })));
+  const steps = ['Вся коллекция', 'Что оцифровали', 'Корпус данных', 'Модель ИИ', 'Ответ модели'];
+  const inherit = layer('2', title('ИИ наследует выбор'),
+    el('div', { class: 'dchain' }, steps.flatMap((d, i) => [el('span', { class: i >= 3 ? 'd ai' : 'd', text: d }), i < steps.length - 1 ? el('span', { class: 'arrow', text: '→' }) : null])),
+    el('p', { class: 'note', text: 'Чего нет во втором звене, того нет и в ответе модели.' }));
+  const open = layer('3', title('Открывать ли наследие для ИИ'),
     el('div', { class: 'lanes' },
-      el('div', { class: 'lane' }, el('b', { text: 'По буквам' }), 'Запрос сравнивается с записью знак за знаком. ', el('span', { class: 'miss', text: 'Кириллица не совпадает с латиницей: 0 записей.' })),
-      el('div', { class: 'lane' }, el('b', { text: 'По смыслу' }), 'Модель ставит слова на «карту смыслов» и ищет соседей. ', el('span', { class: 'hit', text: 'Разные написания одного слова оказываются рядом.' }), map,
-        el('p', { class: 'note', text: 'Схема для лекции, а не настоящая карта модели.' }))));
-  const forms = layer('3', title('Пять записей одного названия'),
-    el('div', { class: 'lanes' }, ['По-русски', 'Запись каталога, с дужками', 'Без дужек', 'Простыми латинскими буквами', 'Английский перевод'].map((s, i) =>
-      el('div', { class: 'lane', style: i === 1 ? 'outline:3px solid var(--accent)' : '' }, s))),
-    el('p', { class: 'note', text: 'Найдите запрос, который находит вторую запись. Рисунок ниже.' }));
-  return { node: el('div', { class: 'stage' }, tl, tr, lanes, forms) };
+      el('div', { class: 'lane' }, el('b', { text: 'Кто решает' }), 'Музеи, библиотеки, архивы и те, чьё наследие хранится в них.'),
+      el('div', { class: 'lane' }, el('b', { text: 'На каких условиях' }), 'Лицензии, ссылка на источник, запрет или разрешение коммерческого использования.'),
+      el('div', { class: 'lane' }, el('b', { text: 'Чьё наследие попадёт в модели' }), 'То, что оцифровали и открыли. Остальное для моделей невидимо.')),
+    el('p', { class: 'note', text: 'Этот спор ведут Europeana и её партнёры. Мы вернёмся к нему в теме об этике и правах.' }));
+  return { node: el('div', { class: 'stage' }, tl, press, inherit, open) };
 }
 
 // ---------------------------------------------------------------- 1.7

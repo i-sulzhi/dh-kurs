@@ -5,15 +5,13 @@
  */
 
 import { el, jpeg, fill } from '../lecture/ui.js';
-import { FORMS, CHIPS, matches, findsCatalogue } from '../lecture/search.js';
-import { emptyTask, explored } from '../lecture/scoring.js';
 import { platePath } from './clips.js';
 
 
 // ---------------------------------------------------------------- 1.1 the field and AI
 
 export const FIELD = [
-  { id: 'hand', title: 'Рукописи', can: 'ИИ читает почерк разных эпох. В ВШЭ учат модель читать рукописи XIX и начала XX века, например дневники Сухово-Кобылина. Архивы распознают дореволюционные фонды.',
+  { id: 'hand', title: 'Рукописи', can: 'ИИ читает почерк разных эпох. На платформе Transkribus, которую создали в Инсбрукском университете, архивы и исследователи обучают модели для своих рукописей.',
     check: 'Модель путает похожие буквы и дописывает слова «по смыслу». Расшифровку проверяет человек.', topic: 'Машина читает печатный текст: OCR; Машина читает рукописи: HTR' },
   { id: 'ancient', title: 'Древние тексты', can: 'В 2026 году ИИ помог прочитать обугленный свиток из Геркуланума, не разворачивая его. Модель Aeneas восстанавливает стёртые слова латинских надписей и предлагает их дату и место.',
     check: 'Модель предлагает, специалист решает. Лучшие результаты дала совместная работа.', topic: 'Древние тексты: восстановить, датировать, найти параллели' },
@@ -63,7 +61,7 @@ export function chainSteps(facts) {
       lose: `Мелкие детали. Из ${facts.rendering.width} пикселей в ширину остаётся ${facts.display_sizes.rendering[0]} или меньше. Сжатие JPEG стирает тонкие переходы.` },
     { id: 'record', title: 'Запись в каталоге', record: true,
       keep: 'Дату, размер пластины, номер хранения, название.',
-      lose: 'Русское название: в записи оно стоит латиницей. И всё, чего каталогизатор не записал.' },
+      lose: 'Всё, чего каталогизатор не записал: кто снимал вместе с фотографом, зачем, что было рядом.' },
   ];
 }
 
@@ -73,7 +71,7 @@ export const LOSSES = {
   composite: 'Аккуратность: по краям цветные полосы.',
   rendering: 'Края кадра и следы царапин.',
   screen: 'Мелкие детали и тонкие переходы.',
-  record: 'Русское написание названия.',
+  record: 'Всё, чего каталогизатор не записал.',
 };
 
 export function chainLossSpec(facts) {
@@ -99,83 +97,47 @@ export function chain({ images, facts, plate, taskView }) {
     el('figure', { class: 'lfig chain' }, el('figcaption', { text: 'Рисунок 1.3. Что потерялось на каждом шаге' }), view.root, side));
 }
 
-// ---------------------------------------------------------------- 1.5 what the scan lost
+// ---------------------------------------------------------------- 1.5 laboratories of the world
 
-export const lossSpec = {
-  id: 'loss', kind: 'multi', prompt: 'Что сохранил этот скан? Отметьте все верные варианты.',
-  options: [
-    { text: 'Коричневый тон отпечатка и пятна на бумаге.', right: true, why: 'Скан цветной, поэтому тон бумаги и пятна видны.' },
-    { text: 'Начало подписи на поле альбома.', right: true, why: 'Первые штрихи букв видны у правого края.' },
-    { text: 'Всю подпись фотографа.', why: 'Подпись обрезана краем скана. Видно только начало букв.' },
-    { text: 'Обратную сторону листа альбома.', why: 'Сканировали только лицевую сторону.' },
-    { text: 'Соседние снимки на той же странице альбома.', why: 'Скан обрезан по одному отпечатку. Что было рядом, по нему не узнать.' },
-  ],
-  explain: 'Скан сохранил то, что попало в кадр, и только это. ИИ, который будет описывать этот снимок, получит ровно столько же.',
-};
+/** Seven laboratories and one result each (docs/ai-landscape.md, F1, F2, F3, F5, F10-F12). */
+export const LABS = [
+  { id: 'vesuvius', name: 'Vesuvius Challenge', who: 'Университет Кентукки, США, и открытый конкурс', what: 'Обугленные свитки из Геркуланума',
+    result: 'Прочитали слово внутри неразвёрнутого свитка (2023), затем целый свиток (2026).', group: 1 },
+  { id: 'aeneas', name: 'Aeneas', who: 'Google DeepMind и историки Ноттингема, Уорика, Оксфорда, Афин', what: 'Латинские надписи',
+    result: 'Модель восстанавливает стёртые слова, предлагает дату и место надписи (2025).', group: 1 },
+  { id: 'transkribus', name: 'Transkribus', who: 'Инсбрукский университет и кооператив READ-COOP, Австрия', what: 'Рукописи',
+    result: 'Платформа, на которой архивы обучают модели читать почерки своих документов.', group: 2 },
+  { id: 'lwm', name: 'Living with Machines', who: 'Британская библиотека и Институт Алана Тьюринга, Великобритания', what: 'Газеты и книги XIX века',
+    result: 'Открыли более полумиллиона страниц газет и показали, что оцифрованная пресса смещена.', group: 2 },
+  { id: 'dv', name: 'Distant Viewing Lab', who: 'Ричмондский университет, США', what: 'Фотографии и кино',
+    result: 'Photogrammar: карта 170 тысяч фотографий 1935–1943 годов.', group: 3 },
+  { id: 'venice', name: 'Venice Time Machine', who: 'EPFL, Лозанна, Швейцария', what: 'Архивы, карты и кадастры Венеции',
+    result: 'Собирают в одну базу историю города за тысячу лет.', group: 3 },
+  { id: 'loc', name: 'LC Labs', who: 'Библиотека Конгресса, США', what: 'Каталог и коллекции, в том числе наши пластины',
+    result: 'Испытывают языковые модели на каталоге примерно из 20 миллионов записей (2026).', group: 3 },
+];
 
-export function loss({ images, facts, taskView }) {
-  const view = taskView(lossSpec);
-  return el('figure', { class: 'lfig loss' },
-    el('figcaption', { text: 'Рисунок 1.5. Отпечаток из альбома и правый край скана' }),
-    el('div', { class: 'loss-grid' },
-      el('img', { src: jpeg(images.album), alt: 'Скан отпечатка из альбома', class: 'album' }),
-      el('figure', { class: 'edge' },
-        el('img', { src: jpeg(images.album_edge), alt: 'Правый край скана с началом подписи', class: 'album-edge' }),
-        el('figcaption', { class: 'note', text: `Правые ${facts.album_edge.width_px} пикселей скана, увеличено.` }))),
-    view.root);
+export function labsSpec() {
+  const order = ['lwm', 'aeneas', 'loc', 'vesuvius', 'venice', 'transkribus', 'dv'];
+  return {
+    id: 'labs', kind: 'match',
+    prompt: 'Какой лаборатории принадлежит каждый результат?',
+    to: LABS.map((l) => l.name),
+    pairs: order.map((id) => ({ text: LABS.find((l) => l.id === id).result, to: LABS.findIndex((l) => l.id === id) })),
+    explain: 'Результаты разные, но устроены одинаково. Машина перебирает огромный материал и предлагает, люди проверяют. И каждый результат зависит от того, какой материал лаборатория оцифровала.',
+  };
 }
 
-// ---------------------------------------------------------------- 1.6 one title, five forms
-
-export function search({ io, onChange }) {
-  const saved = io.get() || { task: emptyTask(), query: '' };
-  let state = saved;
-  const input = el('input', { type: 'search', value: state.query, 'aria-label': 'Запрос', placeholder: 'Введите слово' });
-  const rows = FORMS.map((f) => {
-    const hit = el('span', { class: 'hit' });
-    const row = el('li', { class: f.catalogue ? 'form catalogue' : 'form' },
-      el('span', { class: 'form-label', text: f.label }),
-      el('span', { class: 'form-text', lang: f.id === 'ru' ? 'ru' : 'en', text: f.text }),
-      el('span', { class: 'form-where note', text: f.where }), hit);
-    row.hit = hit;
-    return row;
-  });
-  const status = el('p', { class: 'feedback', 'aria-live': 'polite' });
-  const run = () => {
-    const q = input.value;
-    let n = 0;
-    FORMS.forEach((f, i) => {
-      const yes = matches(q, f.text);
-      if (yes) n++;
-      rows[i].classList.toggle('found', yes);
-      rows[i].hit.textContent = q.trim() ? (yes ? 'найдено' : 'не найдено') : '';
-    });
-    if (findsCatalogue(q) && !state.task.done) state = { ...state, task: explored(state.task, q) };
-    state = { ...state, query: q };
-    io.set(state);
-    const done = state.task.done;
-    status.className = `feedback ${done ? 'ok' : ''}`;
-    status.textContent = !q.trim() ? (done ? 'Задание выполнено, 1 балл.' : '')
-      : `${n ? `Найдено ${n} из ${FORMS.length}.` : 'Ничего не найдено.'}${done ? ' Запись каталога найдена, задание выполнено, 1 балл.' : ''}`;
-    onChange();
-  };
-  input.addEventListener('input', run);
-  const chips = CHIPS.map((c) => el('button', { type: 'button', class: 'chip', text: c, onclick: () => { input.value = c; run(); } }));
-  const fig = el('figure', { class: 'lfig search' },
-    el('figcaption', { text: 'Рисунок 1.6. Одно название в пяти записях' }),
-    el('div', { class: 'search-bar' }, input),
-    el('div', { class: 'chips' }, el('span', { class: 'note', text: 'Попробуйте: ' }), chips),
-    el('ol', { class: 'forms' }, rows), status,
-    el('p', { class: 'note', text: 'Задание: найдите запрос, который находит запись Библиотеки Конгресса (вторая строка). Запрос не короче 4 знаков. Это задание нельзя провалить, за него 1 балл.' }));
-  run();
-  fig.result = () => state.task;
-  return fig;
+export function labs({ taskView }) {
+  const view = taskView(labsSpec());
+  return el('figure', { class: 'lfig labs' },
+    el('figcaption', { text: 'Рисунок 1.5. Лаборатории и их результаты' }), view.root);
 }
 
 // ---------------------------------------------------------------- 1.7 the project card
 
 export const CARD = [
-  { id: 'name', label: 'Коллекция', hint: 'Например: фотографии Прокудина-Горского' },
+  { id: 'name', label: 'Коллекция', hint: 'Например: фотоархив Библиотеки Конгресса' },
   { id: 'holder', label: 'Кто её хранит', hint: 'Музей, библиотека, архив' },
   { id: 'url', label: 'Адрес в сети', hint: 'Ссылка на коллекцию' },
   { id: 'rights', label: 'Условия использования', hint: 'Что сказано на сайте о правах' },

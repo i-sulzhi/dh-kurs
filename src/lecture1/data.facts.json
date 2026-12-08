@@ -35,15 +35,6 @@
     "created": "2022:01:13 08:50:09",
     "bytes": 29205707
   },
-  "album": {
-    "file": "master-pnp-prok-01900-01958u.tif",
-    "width": 3023,
-    "height": 2773,
-    "mode": "RGB",
-    "ppi": 900,
-    "created": "2000:11:02 13:16:50",
-    "bytes": 25151848
-  },
   "display_bytes": {
     "rendering": 93864
   },
@@ -2027,11 +2018,6 @@
       ]
     ]
   },
-  "album_edge": {
-    "from_x": 2811,
-    "width_px": 212,
-    "mean_last_100_columns": 168.4
-  },
   "display_sizes": {
     "strip": [
       260,
@@ -2072,14 +2058,6 @@
     "detail_150": [
       30,
       21
-    ],
-    "album": [
-      720,
-      660
-    ],
-    "album_edge": [
-      55,
-      720
     ]
   }
 }

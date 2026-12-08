@@ -30,7 +30,6 @@ FILES = {
     "filmcopy": D805 / "master-pnp-cph-3c20000-3c24000-3c24000-3c24092u.tif",
     "composite": D805 / "master-pnp-prokc-20800-20805u.tif",
     "rendering": D805 / "master-pnp-ppem-02300-02346u.tif",
-    "album": D1958 / "master-pnp-prok-01900-01958u.tif",
 }
 # Zoom levels of section 1.2, as fractions of the rendering (x0, y0, x1, y1), chosen by eye on
 # a preview: the monastery yard and buildings, and the tent-roofed tower.
@@ -45,7 +44,6 @@ DETAIL_WIDTHS = (3337, 1024, 400, 150)
 # Section 1.4 clip "from light to numbers": a patch of the cornice with grass, in pixels of the
 # rendering, inside DETAIL; its raw RGB values are shown as numbers.
 PATCH = (280, 1740, 304, 1756)
-ALBUM_MARGIN = 0.07   # right part of the album scan where the handwritten caption begins
 
 
 def jpeg(img, width=None, height=None, quality=84):
@@ -108,17 +106,8 @@ def main():
     facts["patch"] = {"box_px": PATCH, "width": px.shape[1], "height": px.shape[0],
                       "rgb": px.reshape(-1, 3).tolist()}
 
-    album = Image.open(FILES["album"]).convert("RGB")
-    images["album"], sizes["album"], _ = jpeg(album, width=720)
-    x = round(album.width * (1 - ALBUM_MARGIN))
-    edge = album.crop((x, 0, album.width, album.height))
-    images["album_edge"], sizes["album_edge"], _ = jpeg(edge, height=720)
-    # How much of the right margin is album page, not print: the page is lighter and less
-    # varied than the print, column by column.
-    arr = np.asarray(album.convert("L"), dtype=np.float32)
-    col_mean = arr.mean(0)
-    facts["album_edge"] = {"from_x": x, "width_px": album.width - x,
-                           "mean_last_100_columns": round(float(col_mean[-100:].mean()), 1)}
+    # The album print prok.01958 (sections 1.1 and 1.5 until 2026-12-08) is no longer used:
+    # the author removed the Russia-specific examples (docs/decisions.md, D12).
 
     facts["display_sizes"] = sizes
     OUT.mkdir(parents=True, exist_ok=True)

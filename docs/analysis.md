@@ -242,13 +242,15 @@ these models and must know what each model keeps and loses.**
 | 35–60 | 1.3 | Цепочка моделей | The chain object → scan → record → recognised text → numbers → result; who decides at each link. Case: the path of one Prokudin-Gorsky photograph from the glass plate to the screen | Data-path figure (adapt `kurs/src/book/figures/datapath.js`) on the Prokudin-Gorsky chain: click a link, see what it keeps and what it loses | Put the six links of this chain in order |
 | 60–70 | | Перерыв | | | |
 | 70–100 | 1.4 | Оцифровка как измерение | Resolution, colour depth, compression; a scan is a measurement with a scale. The colour of these photographs never existed as an object: it is put together from three black-and-white exposures | (a) Three-channel figure: the three exposures of one plate as red, green and blue layers; sliders shift each layer, misalignment gives colour fringes, alignment gives the picture. (b) Resolution slider on the same image, file size beside the detail | Align the three layers; find the lowest resolution at which a chosen detail is still readable |
-| 100–120 | 1.5 | Что теряется при оцифровке | Size, material, back side, context; a digital copy loses what the camera does not see. Case: the glass plate, its box and the photographer's own caption against the online copy and its record | Paired figure: the plate as an object and its online copy; the lost properties lit | Mark what a researcher cannot learn from the copy |
-| 120–140 | 1.6 | Кто и что оцифровывает | Selection: who digitised, in which language the catalogue speaks, whose heritage. Case: a Russian collection described by an American library in English, with transliterated place names | Record figure: the online catalogue record beside the original caption; searching in Russian and in English | Search the record for a place in Russian, then in transliteration |
+| 100–120 | 1.5 | Лаборатории мира и их результаты | Seven international laboratories and one result each: Vesuvius Challenge, Aeneas, Transkribus, Living with Machines, Distant Viewing Lab, Venice Time Machine, LC Labs (docs/ai-landscape.md) | Board of the seven laboratories, lit by group (texts; manuscripts and newspapers; images, cities, catalogues) | Match each result to its laboratory |
+| 120–140 | 1.6 | Кто решает, что оцифровать | Selection: who digitised and described the plates (an American library, in English); the bias of digitised newspapers found by Living with Machines; AI inherits the selection; opening heritage data for AI (Europeana) | Timeline of the collection; schematic of the press and its digitised part; the chain from collection to model answer | None (read and discuss) |
 | 140–155 | 1.7 | Проект курса | One open collection for the whole course; how to choose it; licence first | Project card, step 1 (adapt the source card of `kurs` chapter 1) | Fill step 1 of the card |
 | 155–180 | | Вопросы по лекции | 10 checked questions + 2 open answers (R5, R6) | – | Report generated and sent |
 
-Material: the Prokudin-Gorsky collection (R7) for 1.3–1.6 and the questions; the vault notes
-for 1.1 and 1.2.
+Material: the Prokudin-Gorsky plate prok.00805 (R7) for 1.3–1.4, the photo task and the questions;
+international laboratories for 1.5–1.6; the vault notes for 1.1 and 1.2. Changed on 2026-12-08
+(decision D12): no Russia-specific examples; the album print prok.01958 and the case "one caption,
+five forms" below are kept as background, not used in the lecture.
 
 ### Prokudin-Gorsky in lecture 1 (R7)
 

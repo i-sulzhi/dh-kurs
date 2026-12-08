@@ -109,3 +109,19 @@ later, the store keeps answers in memory and the page says so in a red-edged not
 names screen and in the header: answers are lost on reload, collect the report before closing.
 Verified: tests for a memory-only and a failing backend (993 checks), a headless shot with
 localStorage blocked, a normal shot without the notice. Not verified: the author's Moodle.
+
+## D12. International laboratories instead of Russia-specific examples (2026-12-08)
+
+The author asked to remove the examples tied to Russia and to focus on international
+laboratories and their results; the photo task stays. Kept: plate prok.00805 (Dalmatov) with the
+opening animation, the chain of copies, the films and the alignment task (1.3, 1.4), neutral in
+wording ("снимал в цвете на стеклянные пластины"). Removed: the album print prok.01958 (Olonets
+province) from 1.1 and 1.5 and from the data, the transliteration of a Russian title and the
+Cyrillic search task (1.6, its exploring task and src/lecture/search.js), the HSE handwriting
+project (F4) from the field map, the "Russian title" loss of the chain. New: 1.5 "Лаборатории мира
+и их результаты", seven laboratories with a matching task (Vesuvius Challenge, Aeneas,
+Transkribus, Living with Machines, Distant Viewing Lab, Venice Time Machine, LC Labs; sources
+F10-F15 in docs/ai-landscape.md); 1.6 "Кто решает, что оцифровать" with the Living with Machines
+finding on the bias of digitised newspapers and the Europeana debate; questions 7, 9, 10 rewritten.
+A test forbids Russia-specific words in what the student reads and checks that every
+laboratory is sourced. The report has one figure task less (no exploring task in 1.6).

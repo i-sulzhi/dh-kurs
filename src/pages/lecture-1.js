@@ -92,11 +92,6 @@ export class App {
         this.align = new AlignFigure(box, plate, { io: this.io('align'), embedded: true, onChange });
         return el('div', { class: 'after-stage' }, lightToNumbers({ images, facts }), box);
       }
-      if (key === 'search') {
-        const node = F.search({ io: this.io('search'), onChange });
-        this.searchFig = node;
-        return node;
-      }
       if (key === 'card') return F.card({ io: this.io('card'), onChange });
       const fn = F[key];
       if (!fn) throw new Error(`no figure ${key} in section ${s.id}`);
@@ -161,8 +156,7 @@ export class App {
     return [
       { label: 'Рисунок 1.3. Что изменил каждый шаг', task: t('chain') },
       { label: 'Рисунок 1.4. Совмещение трёх кадров', task: this.align ? this.align.result() : null },
-      { label: 'Рисунок 1.5. Что сохранил скан', task: t('loss') },
-      { label: 'Рисунок 1.6. Поиск записи каталога', kind: 'explore', task: this.searchFig ? this.searchFig.result() : null },
+      { label: 'Рисунок 1.5. Лаборатории и их результаты', task: t('labs') },
       ...questions.map((q) => ({ label: `Вопрос ${q.num}`, task: t(q.id) })),
     ];
   }
