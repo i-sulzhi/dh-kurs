@@ -379,3 +379,34 @@ Point 4 of the expert review, approved by the author.
   word count, the number task kind still tested on its own spec); in the browser q4 and q5
   answered right give 1 point each, the word count updates, 0 console errors; test person
   removed.
+
+## D27. Facts corrected after an independent review (2026-12-09)
+
+A fresh subagent, without this project's history, reviewed lecture 1 (79/100). Its factual
+findings were checked on the web before fixing.
+
+- **The colour rendering ppem-02346 is Walter Frankhauser's**, not "the version of 2022". The
+  LC-DIG-ppem numbers are his renderings (records give 2005-2020 or 2017-2022); he gave 1,258 of
+  them to the Library in 2021-2022. The year 2022 came from the TIFF header, the date the file
+  was saved. Renamed everywhere (chain, spine, stages, films, hero caption, questions 4 and 5,
+  figure 1.4 (a), sources); 1.4 now uses the case as an example of paradata read wrongly and
+  says that 300 ppi in the header is only a print tag (review point on ppi). New finding F21.
+- **The Herculaneum scroll**: what survived was read end to end; parts were lost in earlier
+  attempts to open it (1.1, 1.5, the labs board, F1).
+- **Photogrammar**: 1935-1945, not 1935-1943 (1.5, the labs board, F11).
+- **Lithuanian Metrica**: after the Third Partition it was taken to Russia; more than 600 books
+  are in Moscow, several dozen in Poland (1.6, F17).
+- **Question 7**: the season is partly visible on the photograph, so the AI's description now
+  claims only a year and a place; the explanation no longer says the season cannot be seen.
+- Found on the way: horizontal scroll on desktops with a visible scrollbar. The full-bleed
+  hero is 100vw, and D21 let stage contents overflow (the camera of 1.2 reached 1387 px).
+  Stages now clip with a 28 px margin for shadows; html and body clip horizontal overflow
+  (`overflow-x: clip` keeps sticky stages working).
+- Not done, left to the author: metadata against paradata (PREMIS), the "measured" colour of
+  questions 4 and 8, the catalogue's transliterated title, more critical DH literature, naming
+  1.5 "projects" and the Venice Time Machine conflict of 2019.
+- Verified: suites green (lecture-1 2064 checks; new: no "version of 2022" left in texts or
+  code, Frankhauser and the years sourced in F21, the scroll, Photogrammar, the Metrica, q7);
+  in the browser no "версия 2022" on the page, the chain, spine, timeline and hero caption
+  name Frankhauser, page width equals the viewport (1009 px, was 1035), stages still sticky,
+  0 console errors; test person removed.

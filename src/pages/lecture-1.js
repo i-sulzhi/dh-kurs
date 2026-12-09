@@ -118,7 +118,7 @@ export class App {
     // drawn in 1.3 that is. In 1.3 the stage is the chain itself, so it needs no strip.
     const SPINES = {
       s4: [[['scan'], ['scan', 'rendering'], ['scan', 'rendering', 'screen'], ['plate', 'composite']],
-        ['Скан измеряет пластину', 'Скан и версия 2022 года, разное разрешение',
+        ['Скан измеряет пластину', 'Скан и версия Франкхаузера, разное разрешение',
           'Одна деталь в копиях разного размера', 'Пластина и сборка программой']],
     };
     const withSpine = (s, stage) => {

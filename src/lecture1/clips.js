@@ -3,7 +3,7 @@
  *
  * "Путь пластины" (1.3): the negative scan, its three frames, colour from the frames by adding
  * the three tinted layers (the same rule as figure 1.4 a, offsets from tools/prepare_plate.py),
- * the Library's composite, the 2022 rendering, the small copy with its record.
+ * the Library's composite, Frankhauser's rendering, the small copy with its record.
  * "От света к числам" (1.4): from the whole picture to the cornice, to its pixels, to the
  * numbers the scan stores (raw values of PATCH in tools/prepare_lecture1.py).
  */
@@ -56,7 +56,7 @@ export function platePath({ images, plate, facts }) {
       [12, 19, 'Каждый кадр окрашивают в свой цвет, и вместе они дают цветной снимок. Но кадры сдвинуты друг относительно друга.'],
       [19, 24, 'Если сдвинуть синий и красный кадры на место, цветные каймы исчезнут везде, кроме краёв.'],
       [24, 29, 'Так собрала цвет программа Библиотеки Конгресса. По краям остались полосы там, где кадры не совпали.'],
-      [29, 34, 'В версии 2022 года края обрезаны, цвет выровнен, а царапины убраны. Так решили люди, которые её делали.'],
+      [29, 34, 'В версии Франкхаузера края обрезаны, цвет выровнен, а царапины убраны. Так решил фотограф, который её делал.'],
       [34, 40.1, 'На экран попадают уменьшенная копия и запись в каталоге, сделанная латиницей. На каждом шаге что-то добавилось, а что-то потерялось.'],
     ],
     async load() {
@@ -121,7 +121,7 @@ export function platePath({ images, plate, facts }) {
         }
         ctx.globalAlpha = 1;
       }
-      // 24-34: the Library's composite, then the 2022 rendering.
+      // 24-34: the Library's composite, then Frankhauser's rendering.
       const show = (img, a, b, cap) => {
         const k = span(t, a, a + 1.2) * (1 - span(t, b - 1, b));
         if (!k) return;
@@ -132,7 +132,7 @@ export function platePath({ images, plate, facts }) {
         ctx.globalAlpha = 1;
       };
       show(im.composite, 24, 30, 'машинная сборка (prokc-20805)');
-      if (t < 35) show(im.rendering, 29, 35, 'версия 2022 года (ppem-02346)');
+      if (t < 35) show(im.rendering, 29, 35, 'версия Франкхаузера (ppem-02346)');
       // 34-40: the small copy in a browser card with the record.
       if (t >= 33.5) {
         const k = span(t, 33.5, 35);

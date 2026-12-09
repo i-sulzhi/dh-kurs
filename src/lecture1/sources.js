@@ -25,7 +25,9 @@ export const SOURCES = [
   { group: 'Коллекция лекции', items: [
     // data-sources/prokudin-gorsky/prok-00805/SOURCE.md
     { ref: 'Library of Congress, Prokudin-Gorskii Collection. Пластина prok.00805, Далматов, 1912.', url: 'https://hdl.loc.gov/loc.pnp/prok.00805', note: 'Скан пластины, машинная сборка и запись каталога.' },
-    { ref: 'Library of Congress. Цветная версия 2022 года, ppem.02346.', url: 'https://hdl.loc.gov/loc.pnp/ppem.02346' },
+    { ref: 'Library of Congress. Цветная версия Уолтера Франкхаузера, ppem.02346.', url: 'https://hdl.loc.gov/loc.pnp/ppem.02346' },
+    // F21: who made the rendering, the gift of 2021-2022 (D27)
+    { ref: 'Library of Congress, Picture This blog. Unlocking the Color Photographs by Sergei M. Prokudin-Gorskii, 1909 to 1915. 2022.', url: 'https://blogs.loc.gov/picturethis/2022/08/unlocking-the-color-photographs-by-sergei-m-prokudin-gorskii-1909-to-1915/', note: 'Интервью с Уолтером Франкхаузером о том, как он делает цветные версии, и о его подарке библиотеке.' },
     // C13: the Tsar's support, the railroad car darkroom, permits (checked 2026-12-08)
     { ref: 'Library of Congress. The Empire That Was Russia: The Prokudin-Gorskii Photographic Record Recreated. Выставка, 2001.', url: 'https://www.loc.gov/exhibits/empire/', note: 'Кто и зачем снимал империю.' },
   ] },

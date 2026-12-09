@@ -5,7 +5,7 @@
  * (plate.facts.shift_display), so the picture shows the real alignment, not a decoration.
  * Plays once when the page opens; a click replays it. Under reduced motion it shows the end.
  *
- * Design D21: the hero is full width. When the frames are in register, the 2022 colour rendering
+ * Design D21: the hero is full width. When the frames are in register, Walter Frankhauser's colour rendering
  * of the same plate (1600 px, tools/prepare_hero.py) fades in over the whole hero, with the
  * title on it; the caption names both.
  */
@@ -35,7 +35,7 @@ export function hero({ plate, photo, overlay = [] }) {
   const H = Math.round(W * disp.height / disp.width);
   const canvas = el('canvas', { width: String(W), height: String(H), role: 'img',
     'aria-label': 'Три чёрно-белых кадра пластины из Далматова окрашиваются в синий, зелёный и красный и, совмещённые, дают цветной снимок.' });
-  const cap = el('figcaption', { class: 'hero-cap', text: 'Далматов, 1912. Три чёрно-белых кадра одной стеклянной пластины Прокудина-Горского дают цвет, только когда их совместить. На фоне цветная версия Библиотеки Конгресса 2022 года, prok.00805. Нажмите на снимок, чтобы посмотреть ещё раз.' });
+  const cap = el('figcaption', { class: 'hero-cap', text: 'Далматов, 1912. Три чёрно-белых кадра одной стеклянной пластины Прокудина-Горского дают цвет, только когда их совместить. На фоне цветная версия фотографа Уолтера Франкхаузера из Библиотеки Конгресса, ppem.02346. Нажмите на снимок, чтобы посмотреть ещё раз.' });
   const img = photo ? el('img', { class: 'hero-photo', src: jpeg(photo.jpeg), alt: '', width: String(photo.width), height: String(photo.height) }) : null;
   const stageNode = el('div', { class: 'hero-stage' }, canvas, img);
   const node = el('figure', { class: 'hero' }, stageNode, el('div', { class: 'hero-text' }, ...overlay, cap));

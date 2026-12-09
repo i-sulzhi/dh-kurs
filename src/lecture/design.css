@@ -90,7 +90,9 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 .step { opacity: .45; }
 .step.active { opacity: 1; }
 /* The stage is a print laid on the table, sized to its content; no grey box around empty space. */
-.stage { top: 5vh; height: min(78vh, 680px); min-height: 400px; background: transparent; border-radius: 0; overflow: visible; }
+.stage { top: 5vh; height: min(78vh, 680px); min-height: 400px; background: transparent; border-radius: 0; overflow: clip; overflow-clip-margin: 28px; }
+/* the full-bleed hero is 100vw wide, which includes a desktop scrollbar: clip, so sticky stages still work */
+html, body { overflow-x: clip; }
 .layer-s { padding: 0; }
 .s-title { font: 600 var(--fs-s) var(--font-ui) !important; color: var(--accent); margin: 0 0 14px; }
 .stage-hint { left: 0; bottom: 0; color: var(--muted); }

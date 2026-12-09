@@ -362,6 +362,22 @@ ok(plate.facts.shift_display.length === 3 && readFileSync('src/lecture1/hero.js'
   ok(s6.includes('без догадок о народе') && f6.includes('not identity or ethnicity'), '1.6: describe only the visible, sourced in F6');
 }
 
+// --- D27: facts corrected after the independent review
+{
+  const row = (id) => landscape.split('\n').find((l) => l.startsWith(`| ${id} |`)) || '';
+  const all = [...sectionsA, ...sectionsB].map((s) => s.text.join(' ')).join(' ');
+  const src = ['src/lecture1/figures.js', 'src/lecture1/stages.js', 'src/lecture1/clips.js', 'src/lecture1/hero.js', 'src/lecture1/questions.js', 'src/lecture1/sources.js', 'src/i18n/ru.js', 'src/pages/lecture-1.js']
+    .map((f) => readFileSync(f, 'utf8')).join('\n');
+  ok(!/[Вв]ерси[яиюей]+ 2022 года|Версия 2022/.test(all + src), 'the rendering is not called "the version of 2022"');
+  ok(all.includes('Уолтер Франкхаузер') && row('F21').includes('Frankhauser') && row('F21').includes('1,258'), 'the rendering is credited to Walter Frankhauser, sourced in F21');
+  ok(all.includes('2021–2022') && row('F21').includes('2021-2022') && all.includes('с 2005 года') && row('F21').includes('2005'), 'gift years and start year sourced');
+  ok(!/целый свиток|весь свиток/.test(all + src) && row('F1').includes('surviving text'), 'the scroll: only what survived was read');
+  ok(!all.includes('1935–1943') && all.includes('1935–1945') && row('F11').includes('1935-1945'), 'Photogrammar dates 1935-1945');
+  ok(all.includes('больше 600 книг') && row('F17').includes('more than 600'), 'Metrica: more than 600 books in Moscow, sourced');
+  const q7 = questions.find((q) => q.id === 'q7');
+  ok(!q7.prompt.includes('весной') && !JSON.stringify(q7).includes('времени года'), 'q7 no longer claims the season is invisible');
+}
+
 // --- D22: embedded fonts, renamed subsets of PT Serif / PT Sans under the OFL
 {
   const fontsCss = readFileSync('src/lecture/fonts.css', 'utf8');

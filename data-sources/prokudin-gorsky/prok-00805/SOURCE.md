@@ -25,7 +25,7 @@ and two colour versions of the same plate compared.
 | LC-DIG-prok-00805 | digital file from glass neg. | **The plate itself: three frames, blue, green, red filters.** Source of the three layers in 1.4 (a) | not yet |
 | LC-DIG-prok-10805 | detail of digital file showing single frame from glass neg. | One frame, for the caption of the figure | optional |
 | LC-DIG-prokc-20805 | digital color composite from digital file from glass neg. | Colour version 1 | **yes**, 2026-12-07 |
-| LC-DIG-ppem-02346 | digital color rendering from digital files from glass neg. | Colour version 2, made differently | **yes**, 2026-12-07 |
+| LC-DIG-ppem-02346 | digital color rendering from digital files from glass neg. | Colour version 2, made differently: a rendering by Walter A. Frankhauser, given to the Library in 2021-2022 (D27; the 2022 in the TIFF header is the save date) | **yes**, 2026-12-07 |
 | LC-USZ62-124092 | b&w film copy neg. of photographic print | A 20th-century analogue copy of a print | **yes**, 2026-12-07 (file `cph-3c24092`) |
 
 Two colour versions of the same plate are the strongest picture of the lecture's idea: the colour
