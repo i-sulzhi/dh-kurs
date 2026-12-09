@@ -20,6 +20,7 @@ import * as F from '../lecture1/figures.js';
 import * as S from '../lecture1/stages.js';
 import { lightToNumbers } from '../lecture1/clips.js';
 import { hero } from '../lecture1/hero.js';
+import { heroPhoto } from '../lecture1/hero-photo.js';
 import { scrolly, regHeading } from '../lecture/scrolly.js';
 
 const SECTIONS = [...sectionsA, ...sectionsB];
@@ -113,11 +114,30 @@ export class App {
       el('li', { value: String(SECTIONS.length + 2) }, el('a', { href: '#questions', text: 'Вопросы по лекции' }), el('span', { class: 'min', text: ' 25 мин' })),
       el('li', { value: String(SECTIONS.length + 3) }, el('a', { href: '#report', text: 'Отчёт' })));
 
-    const sections = SECTIONS.flatMap((s) => [
-      el('section', { class: 'lsection', id: s.id },
+    // In 1.4 the stage shows one copy at a time; the strip above it says which copy of the chain
+    // drawn in 1.3 that is. In 1.3 the stage is the chain itself, so it needs no strip.
+    const SPINES = {
+      s4: [[['scan'], ['scan', 'rendering'], ['scan', 'rendering', 'screen'], ['plate', 'composite']],
+        ['Скан измеряет пластину', 'Скан и версия 2022 года, разное разрешение',
+          'Одна деталь в копиях разного размера', 'Пластина и сборка программой']],
+    };
+    const withSpine = (s, stage) => {
+      const spec = SPINES[s.id];
+      if (!spec) return { stage, sp: null };
+      const sp = S.spine(ctx, ...spec);
+      const own = stage.show;
+      return { sp, stage: { node: stage.node, show(i) { sp.show(i); if (own) own.call(stage, i); } } };
+    };
+    const sections = SECTIONS.flatMap((s) => {
+      const { stage, sp } = withSpine(s, S[`stage${s.num.replace('.', '')}`](ctx));
+      const sc = scrolly(s.text, stage);
+      if (sp) sc.querySelector('.stage-wrap').prepend(sp.node);
+      return [
+      el('section', { class: sp ? 'lsection has-spine' : 'lsection', id: s.id },
         el('h2', {}, el('span', { class: 'snum', text: s.num }), el('span', { class: 'sr-only', text: '. ' }), regHeading('span', s.title)),
-        scrolly(s.text, S[`stage${s.num.replace('.', '')}`](ctx)), figure(s.figure, s), toPlan()),
-      s.id === 's3' ? el('div', { class: 'pause-band', text: 'Перерыв 10 минут' }) : null]);
+        sc, figure(s.figure, s), toPlan()),
+      s.id === 's3' ? el('div', { class: 'pause-band', text: 'Перерыв 10 минут' }) : null];
+    });
 
     const sources = el('section', { class: 'lsection sources', id: 'sources' },
       el('h2', { text: 'Источники' }),
@@ -150,17 +170,17 @@ export class App {
 
     const who = this.store.person;
     this.root.replaceChildren(
+      // D21: the plate opens the page full width, the title on the photograph
       el('header', { class: 'lhead' },
-        el('div', { class: 'lhead-text' },
-          el('div', { class: 'mark', 'aria-hidden': 'true' }, el('span'), el('span'), el('span')),
+        hero({ plate, photo: heroPhoto, overlay: [
           el('p', { class: 'kicker', text: lecture.course }),
-          regHeading('h1', `Лекция ${lecture.number}. ${lecture.title}`),
+          el('h1', { text: `Лекция ${lecture.number}. ${lecture.title}` })] }),
+        el('div', { class: 'lhead-text' },
           el('p', { class: 'person' }, 'Работает ', el('strong', { text: who.name }), '. ',
             el('button', { type: 'button', class: 'link', text: 'Сменить', onclick: () => this.switchPerson() }), ' ',
             el('button', { type: 'button', class: 'link', text: 'Удалить мои данные', onclick: () => this.forget() })),
-          this.store.persistent ? null : notSaved()),
-        hero({ plate })),
-      el('aside', { class: 'idea' }, el('strong', { text: 'Главная мысль лекции. ' }), lecture.idea),
+          this.store.persistent ? null : notSaved())),
+      el('aside', { class: 'idea' }, el('strong', { text: 'Главная мысль лекции' }), lecture.idea),
       el('nav', { class: 'plan', id: 'plan', 'aria-label': 'План лекции' }, el('h2', { text: `План, ${lecture.minutes} минут` }), toc),
       ...sections.filter(Boolean), sources, qs, report);
     this.updateStatus();

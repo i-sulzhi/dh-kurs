@@ -4,6 +4,10 @@
  * colour appears. The offsets are the ones of figure 1.4 (a) and the film "Путь пластины"
  * (plate.facts.shift_display), so the picture shows the real alignment, not a decoration.
  * Plays once when the page opens; a click replays it. Under reduced motion it shows the end.
+ *
+ * Design D21: the hero is full width. When the frames are in register, the 2022 colour rendering
+ * of the same plate (1600 px, tools/prepare_hero.py) fades in over the whole hero, with the
+ * title on it; the caption names both.
  */
 
 import { el, jpeg } from '../lecture/ui.js';
@@ -23,7 +27,7 @@ function tinted(img, w, h, channel) {
   return c;
 }
 
-export function hero({ plate }) {
+export function hero({ plate, photo, overlay = [] }) {
   const disp = plate.facts.display;
   const chans = plate.facts.channel_of_frame;
   const shifts = plate.facts.shift_display;
@@ -31,8 +35,10 @@ export function hero({ plate }) {
   const H = Math.round(W * disp.height / disp.width);
   const canvas = el('canvas', { width: String(W), height: String(H), role: 'img',
     'aria-label': 'Три чёрно-белых кадра пластины из Далматова окрашиваются в синий, зелёный и красный и, совмещённые, дают цветной снимок.' });
-  const cap = el('p', { class: 'hero-cap', text: 'Три кадра одной стеклянной пластины, Далматов, 1912. Цвет появляется, только когда их совместить. Нажмите, чтобы посмотреть ещё раз.' });
-  const node = el('figure', { class: 'hero' }, canvas, cap);
+  const cap = el('figcaption', { class: 'hero-cap', text: 'Далматов, 1912. Три чёрно-белых кадра одной стеклянной пластины Прокудина-Горского дают цвет, только когда их совместить. На фоне цветная версия Библиотеки Конгресса 2022 года, prok.00805. Нажмите на снимок, чтобы посмотреть ещё раз.' });
+  const img = photo ? el('img', { class: 'hero-photo', src: jpeg(photo.jpeg), alt: '', width: String(photo.width), height: String(photo.height) }) : null;
+  const stageNode = el('div', { class: 'hero-stage' }, canvas, img);
+  const node = el('figure', { class: 'hero' }, stageNode, el('div', { class: 'hero-text' }, ...overlay, cap));
   const ctx = canvas.getContext('2d');
   let grey = null;
   let tint = null;
@@ -74,16 +80,18 @@ export function hero({ plate }) {
   let raf = 0;
   const play = () => {
     cancelAnimationFrame(raf);
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { draw(DURATION); return; }
+    node.classList.remove('done');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { draw(DURATION); node.classList.add('done'); return; }
     const t0 = performance.now();
     const step = (now) => {
       const t = (now - t0) / 1000;
       draw(Math.min(t, DURATION));
       if (t < DURATION) raf = requestAnimationFrame(step);
+      else node.classList.add('done');
     };
     raf = requestAnimationFrame(step);
   };
-  canvas.addEventListener('click', play);
+  stageNode.addEventListener('click', play);
   node.ready = Promise.all([1, 2, 3].map((n) => loadImg(jpeg(plate.images[`frame${n}`])))).then((imgs) => {
     grey = imgs;
     tint = imgs.map((im, i) => tinted(im, disp.width, disp.height, chans[i]));

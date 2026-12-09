@@ -381,3 +381,29 @@ export function stage17() {
     extra ? f('В чём ИИ может ошибиться', 'что модель не увидит или додумает', true) : null));
   return { node: el('div', { class: 'stage' }, l('0', false), l('1,2', true)) };
 }
+
+// ---------------------------------------------------------------- the chain of copies above 1.3 and 1.4
+
+const SPINE_SHORT = { plate: 'Пластина, 1912', scan: 'Скан, 2000', composite: 'Сборка программой',
+  rendering: 'Версия 2022', screen: 'Копия на экране', record: 'Запись в каталоге' };
+
+/**
+ * A strip of the six copies of plate prok.00805 that stays above the stage while sections 1.3
+ * and 1.4 are read. lit[i] lists the copies the paragraph i is about; label[i] says it in words.
+ */
+export function spine({ images, facts }, lit, label) {
+  const steps = chainSteps(facts).map((s) => {
+    const t = s.glass ? el('span', { class: 't glass' }) : s.record ? el('span', { class: 't rec' })
+      : el('span', { class: 't' }, el('img', { src: jpeg(images[s.image]), alt: '' }));
+    return el('li', { class: 'spine-step', 'data-id': s.id, title: s.title }, t, el('span', { class: 'n', text: SPINE_SHORT[s.id] }));
+  });
+  const say = el('p', { class: 'spine-label', 'aria-live': 'polite' });
+  const node = el('div', { class: 'spine', role: 'group', 'aria-label': 'Путь пластины prok.00805 от стекла до каталога' },
+    el('ol', { class: 'spine-steps' }, steps), say);
+  const show = (i) => {
+    const on = lit[i] || [];
+    for (const s of steps) s.classList.toggle('on', on.includes(s.dataset.id));
+    say.textContent = label[i] || '';
+  };
+  return { node, show };
+}

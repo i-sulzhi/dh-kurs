@@ -14,7 +14,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 const PAGES = [
   { entry: 'src/pages/fig-1-4a.js', css: 'src/figures/figure.css', out: 'dist/fig-1-4a.html',
     title: 'Рисунок 1.4 (а). Соберите цвет из трёх кадров' },
-  { entry: 'src/pages/lecture-1.js', css: ['src/figures/figure.css', 'src/lecture/lecture.css', 'src/lecture/theme.css'], out: 'dist/lecture-1.html',
+  { entry: 'src/pages/lecture-1.js', css: ['src/figures/figure.css', 'src/lecture/lecture.css', 'src/lecture/theme.css', 'src/lecture/design.css'], out: 'dist/lecture-1.html',
     title: 'Лекция 1. Цифровые гуманитарные науки и ИИ' },
 ];
 const POLISH = '[\\u0104\\u0105\\u0106\\u0107\\u0118\\u0119\\u0141\\u0142\\u0143\\u0144\\u015A\\u015B\\u0179\\u017A\\u017B\\u017C]';

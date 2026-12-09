@@ -243,3 +243,34 @@ not by spotting a detail.
   and reports still fit. Every number and source is unchanged.
 - Verified: suites green (fig-1-4a 226, lecture-1 1970, oracle ok); in the browser q2, q9b,
   q10 answered right give 1 point each, 0 console errors; test person removed.
+
+## D21. Design: the lecture "against the light", with the chain strip over 1.4 (2026-12-09)
+
+The author judged the first published design raw. Three directions were mocked up
+(docs/design-plan.md, design/mockups/); the author chose A, "На просвет", with the chain of
+copies from C.
+
+- A design layer `src/lecture/design.css` is loaded last and overrides the older theme: a quiet
+  light-table page (#eef1ee, panels #fbfcfa), verdigris for the interface (#3f7563), Sitka Text
+  for prose and Bahnschrift for the interface (system fonts, nothing downloaded), one type
+  scale, square corners, stages without their own background, figures as lit panels.
+- The opening is a full-width picture: the three frames of prok.00805 slide into register and
+  then give way to the colour version of 2022; the title stands on the photograph. The
+  photograph is embedded (`src/lecture1/hero-photo.js`, 1600 by 1380, made by
+  `tools/prepare_hero.py` from the local master). Click replays it; reduced motion shows the end
+  state at once. The three-layer heading strips of the old header are gone.
+- The chain strip (`spine` in stages.js) stays above the stage of 1.4 and lights the copies
+  each paragraph speaks about, with one line naming them. It is not shown in 1.3, where the
+  stage itself is the chain: two chains one above the other repeated each other on screen.
+- Questions: options as quiet blocks that take the accent colour when chosen, selects and
+  inputs restyled, "Вопрос N" above each title. Native controls were kept (not cards), so
+  keyboard and screen readers behave as before.
+- Fix found on the way: the design layer's two-column grid overrode the theme's phone rule, so
+  at 768 px the text was squeezed beside the stage. The phone rule now lives in design.css too.
+- Verified: suites green (fig-1-4a 226, lecture-1 2008 with new checks on the strip labels,
+  the copies it lights, the embedded photograph and the CSS order; a colon put into a label
+  fails the suite); screenshots at 1440 light and dark, 768 and 375; on a 375 px phone no
+  horizontal scroll, the strip lights scan, rendering and screen in paragraph 3 of 1.4, the
+  opening ends in the photograph; 0 console errors.
+- Left open: embedded open fonts (PT Serif / PT Sans, about 200 KB) would make the page look
+  the same on Mac and phones; needs the author's word to download them.

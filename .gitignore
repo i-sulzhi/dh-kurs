@@ -7,3 +7,6 @@ __pycache__/
 # Large masters: hashes are in MANIFEST.tsv (decision D2)
 data-sources/**/*.tif
 data-sources/**/*.tiff
+
+# mockup screenshots: made again by the mockup shot script
+design/mockups/shots/

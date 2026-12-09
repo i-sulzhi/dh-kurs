@@ -303,6 +303,23 @@ const clipsSrc = readFileSync('src/lecture1/clips.js', 'utf8');
 ok(clipsSrc.includes('${P.width} на ${P.height}') && clipsSrc.includes('${R.width} на ${R.height}'), 'film 1.4 captions take sizes from the data');
 ok(plate.facts.shift_display.length === 3 && readFileSync('src/lecture1/hero.js', 'utf8').includes('shift_display'), 'opening picture aligns by the measured offsets');
 
+// --- design D21: the opening photograph, the chain strip above 1.4, the design layer last
+{
+  const page = readFileSync('src/pages/lecture-1.js', 'utf8');
+  const spineBlock = page.slice(page.indexOf('const SPINES = {'), page.indexOf('const withSpine'));
+  const lits = [...spineBlock.matchAll(/'([^'\n]*[а-яё][^'\n]*)'/gi)].map((m) => m[1]);
+  ok(lits.length === 4, `chain strip over 1.4 has one label per paragraph (${lits.length})`);
+  for (const l of lits) ok(!l.includes('—') && !/[а-яё]: /i.test(l), `chain strip label follows the writing rules: ${l}`);
+  ok(!/\bs3: \[/.test(spineBlock) && /\bs4: \[/.test(spineBlock), 'chain strip only over 1.4 (1.3 draws the chain itself)');
+  const ids = chainSteps(facts).map((s) => s.id);
+  for (const m of spineBlock.matchAll(/'(plate|scan|composite|rendering|screen|record)'/g)) ok(ids.includes(m[1]), `chain strip lights a real copy: ${m[1]}`);
+  ok(ids.length === 6, 'the chain has six copies');
+  const { heroPhoto } = await import('../src/lecture1/hero-photo.js');
+  ok(heroPhoto.width === 1600 && heroPhoto.jpeg.length > 1000, 'opening photograph is embedded');
+  const build = readFileSync('build.mjs', 'utf8');
+  ok(build.indexOf("'src/lecture/design.css'") > build.indexOf("'src/lecture/theme.css'"), 'design layer comes after the theme');
+}
+
 // --- no Russia-specific examples (author, 2026-12-08); the photo task with its plate stays
 const shown = strings.join(' ') + readFileSync('src/lecture1/stages.js', 'utf8');
 for (const w of ['Российск', 'Олонец', 'ВШЭ', 'Сухово', 'Яндекс', 'Тамбов', 'русск', 'Русск', 'кирилл', 'Кирилл', 'транслитерац']) {

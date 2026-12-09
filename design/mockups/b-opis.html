@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Макет B. Опись</title>
+<style>
+:root {
+  --board: #dce1dc;
+  --card: #f7f8f5;
+  --ink: #20262b;
+  --muted: #4d585e;
+  --rule: #b9c2bd;
+  --stamp: #a83a2e;
+  --link: #2c4a7a;
+  --link-soft: #e3e9f3;
+  --text: Constantia, "Sitka Text", "Iowan Old Style", Georgia, serif;
+  --ui: Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--board); color: var(--ink); font: 19px/1.62 var(--text); }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 clamp(18px, 5vw, 64px); }
+
+/* ---- opening: the object and its record side by side */
+.top { padding: 40px 0 56px; }
+.course { font: 500 1rem/1.3 var(--ui); color: var(--muted); margin: 0 0 18px; }
+h1 { font: 600 clamp(2.2rem, 5vw, 4.2rem)/1.02 var(--ui); font-stretch: 87%; margin: 0 0 36px; max-width: 16em; }
+.object { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); gap: 0; background: var(--card);
+  box-shadow: 0 1px 0 var(--rule); }
+.object img { width: 100%; height: 100%; object-fit: cover; display: block; min-height: 360px; }
+.record { padding: 28px 30px; font-family: var(--ui); border-left: 1px solid var(--rule); }
+.record h2 { font: 600 1.05rem var(--ui); margin: 0 0 18px; color: var(--muted); }
+.record dl { margin: 0; display: grid; grid-template-columns: 8.5em 1fr; gap: 10px 14px; font-size: 1rem; line-height: 1.4; }
+.record dt { color: var(--muted); }
+.record dd { margin: 0; }
+.record .q { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--rule); font: 400 1.06rem/1.5 var(--text); }
+.record .q b { font-family: var(--ui); color: var(--stamp); font-weight: 600; }
+
+/* ---- reading */
+.idea { font-size: 1.3rem; line-height: 1.5; max-width: 33em; margin: 0 0 72px; }
+section { display: grid; grid-template-columns: 5.5em minmax(0, 32em) minmax(320px, 1fr); gap: 0 40px; margin-bottom: 88px; align-items: start; }
+.shelf { font: 600 2.6rem/1 var(--ui); font-stretch: 87%; color: var(--stamp); padding-top: 4px; }
+h3 { font: 600 clamp(1.6rem, 2.8vw, 2.2rem)/1.12 var(--ui); font-stretch: 87%; margin: 0 0 18px; }
+p { margin: 0 0 1em; }
+.cards { display: grid; gap: 10px; }
+.icard { background: var(--card); padding: 14px 16px 14px 18px; display: grid; grid-template-columns: 1fr auto; gap: 4px 14px; box-shadow: 0 1px 0 var(--rule); }
+.icard .k { font: 400 .92rem var(--ui); color: var(--muted); }
+.icard .v { font: 500 1.05rem/1.35 var(--ui); grid-column: 1; }
+.icard .n { grid-row: 1 / span 2; grid-column: 2; align-self: center; font: 600 1.5rem var(--ui); color: var(--ink); }
+.cap { font: 400 .95rem/1.45 var(--ui); color: var(--muted); margin-top: 10px; }
+
+/* ---- a question: the archivist's check */
+.task { grid-column: 2 / -1; background: var(--card); padding: 30px 34px; border-top: 4px solid var(--ink); }
+.task .num { font: 600 1rem var(--ui); color: var(--muted); }
+.task h4 { font: 600 1.4rem/1.3 var(--ui); font-stretch: 92%; margin: 4px 0 20px; max-width: 30em; }
+.opts { list-style: none; margin: 0 0 22px; padding: 0; border-top: 1px solid var(--rule); }
+.opts li { border-bottom: 1px solid var(--rule); }
+.opts button { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 2.2em 1fr; width: 100%; padding: 13px 4px; cursor: pointer; font: 400 1.06rem/1.45 var(--text); }
+.opts .box { width: 1.2em; height: 1.2em; border: 2px solid var(--ink); margin-top: .18em; }
+.opts button[aria-pressed="true"] .box { background: var(--link); border-color: var(--link); box-shadow: inset 0 0 0 3px var(--card); }
+.opts button[aria-pressed="true"] { color: var(--link); }
+.opts button:focus-visible, .check:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+.check { font: 600 1.05rem var(--ui); background: var(--ink); color: var(--card); border: 0; padding: 12px 26px; cursor: pointer; }
+.tries { font: 400 .95rem var(--ui); color: var(--muted); margin-left: 14px; }
+
+@media (max-width: 900px) {
+  .object { grid-template-columns: 1fr; }
+  .record { border-left: 0; border-top: 1px solid var(--rule); padding: 22px 20px; }
+  .record dl { grid-template-columns: 1fr; gap: 2px; }
+  .record dd { margin-bottom: 10px; }
+  section { grid-template-columns: 1fr; gap: 16px; }
+  .task { grid-column: 1; }
+  .shelf { font-size: 1.6rem; }
+}
+@media (prefers-color-scheme: dark) {
+  :root { --board: #161a1c; --card: #21272a; --ink: #e5eae7; --muted: #a5b0ac; --rule: #39433f; --stamp: #f08a7a; --link: #9db8ee; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <p class="course">Введение в цифровые гуманитарные науки: новые методы исследования культурного наследия</p>
+    <h1>Лекция 1. Цифровые гуманитарные науки и ИИ: от объекта к данным</h1>
+    <div class="object">
+      <img src="img/rendering-1800.jpg" alt="Цветной снимок Далматова 1912 года: башня монастыря, крыши, река и луга">
+      <div class="record">
+        <h2>Запись каталога</h2>
+        <dl>
+          <dt>Что это</dt><dd>Стеклянная пластина, три кадра через синий, зелёный и красный фильтры</dd>
+          <dt>Автор</dt><dd>С. М. Прокудин-Горский</dd>
+          <dt>Место, год</dt><dd>Далматов, 1912</dd>
+          <dt>Где хранится</dt><dd>Библиотека Конгресса, США</dd>
+          <dt>Шифр</dt><dd>prok.00805</dd>
+        </dl>
+        <p class="q"><b>Вопрос лекции.</b> Что из этого предмета дошло до экрана и до модели ИИ, а что потерялось по дороге?</p>
+      </div>
+    </div>
+  </header>
+
+  <p class="idea">Искусственный интеллект всё лучше читает, описывает и находит источники. Работает он при этом с цифровой копией предмета. Эту копию сделали люди и машины, и каждый из них что-то решал.</p>
+
+  <section>
+    <div class="shelf">1.1</div>
+    <div>
+      <h3>Что такое цифровые гуманитарные науки</h3>
+      <p>Цифровые гуманитарные науки (по-английски digital humanities, коротко DH) задают старые вопросы гуманитарных наук с помощью новых средств. Одно из самых сильных средств сегодня искусственный интеллект, коротко ИИ.</p>
+      <p>Исследователя может интересовать, как менялся язык писателей за сто лет, кто с кем переписывался в эпоху Просвещения или что фотографы считали достойным снимка. Чтобы ответить на такие вопросы, нужно просмотреть тысячи источников, а человек успеет прочитать лишь небольшую их часть.</p>
+    </div>
+    <figure style="margin:0">
+      <div class="cards">
+        <div class="icard"><span class="k">Романы</span><span class="v">Как менялся язык писателей за сто лет?</span></div>
+        <div class="icard"><span class="k">Письма</span><span class="v">Кто с кем переписывался в эпоху Просвещения?</span></div>
+        <div class="icard"><span class="k">Фотографии</span><span class="v">Что фотографы считали достойным снимка?</span></div>
+      </div>
+      <figcaption class="cap">Старые вопросы гуманитарных наук. Чтобы ответить на каждый, нужно просмотреть тысячи источников.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <div class="shelf"></div>
+    <div class="task">
+      <span class="num">Вопрос 2 из 10</span>
+      <h4>Летом 2026 года прочитали обугленный свиток из Геркуланума. Кто в итоге прочитал его греческий текст?</h4>
+      <ul class="opts">
+        <li><button aria-pressed="false"><span class="box"></span>ИИ сам прочитал свиток и перевёл его на английский язык.</button></li>
+        <li><button aria-pressed="true"><span class="box"></span>Папирологи прочитали его по снимкам, подготовленным ИИ.</button></li>
+        <li><button aria-pressed="false"><span class="box"></span>Томограф сразу показал буквы на снимках свитка.</button></li>
+        <li><button aria-pressed="false"><span class="box"></span>Свиток развернули и сфотографировали каждый лист.</button></li>
+      </ul>
+      <button class="check">Проверить</button><span class="tries">Попытка 1 из 2</span>
+    </div>
+  </section>
+</div>
+</body>
+</html>
