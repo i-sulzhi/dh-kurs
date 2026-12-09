@@ -119,21 +119,37 @@ export const LABS = [
     result: 'Испытывают языковые модели на каталоге примерно из 20 миллионов записей (2026).', group: 3 },
 ];
 
+/**
+ * The task of 1.5 (D24): sort facts from the laboratories' cases into facts about the object
+ * and facts about the work on its copy, that is paradata (1.3). Every row is sourced in
+ * docs/ai-landscape.md: F1 (scroll, tomography, papyrologists), F2 (Aeneas and historians),
+ * F10 (newspapers, parties, selection), F16 (YIVO split by the war).
+ */
+export const PARADATA_ROWS = [
+  { text: 'Свиток просветили рентгеном и развернули на компьютере, не открывая его.', lab: 'vesuvius', to: 1 },
+  { text: 'Свиток из Геркуланума обуглился при извержении Везувия.', lab: 'vesuvius', to: 0 },
+  { text: 'Каждое чтение свитка проверили папирологи.', lab: 'vesuvius', to: 1 },
+  { text: 'Часть букв в латинской надписи стёрлась.', lab: 'aeneas', to: 0 },
+  { text: 'Для оцифровки отобрали только часть газет того времени.', lab: 'lwm', to: 1 },
+  { text: 'Архив YIVO во время войны оказался разделён между Вильнюсом и Нью-Йорком.', lab: 'yivo', to: 0 },
+  { text: 'Варианты стёртых букв предложила модель Aeneas, а решение принял историк.', lab: 'aeneas', to: 1 },
+  { text: 'Британские газеты XIX века поддерживали разные партии.', lab: 'lwm', to: 0 },
+];
+
 export function labsSpec() {
-  const order = ['lwm', 'aeneas', 'yivo', 'loc', 'vesuvius', 'venice', 'transkribus', 'dv'];
   return {
-    id: 'labs', kind: 'match',
-    prompt: 'Какая лаборатория получила каждый результат?',
-    to: LABS.map((l) => l.name),
-    pairs: order.map((id) => ({ text: LABS.find((l) => l.id === id).result, to: LABS.findIndex((l) => l.id === id) })),
-    explain: 'Результаты разные, но получены похожим способом. Машина перебирает огромный материал и предлагает варианты, а люди их проверяют. Каждый результат к тому же зависит от того, какой материал лаборатория оцифровала.',
+    id: 'labs-paradata', kind: 'match',
+    prompt: 'Что описывает сам предмет, а что работу над его копией, то есть paradata? Выберите для каждой строки.',
+    to: ['Сам предмет', 'Работа над копией (paradata)'],
+    pairs: PARADATA_ROWS.map((r) => ({ text: r.text, to: r.to })),
+    explain: 'Сведения о предмете обычно есть в каталоге. Paradata говорят, как получили копию или результат и кто его проверял. Их записывают реже, и по готовому результату их не видно. Поэтому, прежде чем опираться на результат лаборатории, узнайте его paradata.',
   };
 }
 
 export function labs({ taskView }) {
   const view = taskView(labsSpec());
   return el('figure', { class: 'lfig labs' },
-    el('figcaption', { text: 'Рисунок 1.5. Лаборатории и их результаты' }), view.root);
+    el('figcaption', { text: 'Рисунок 1.5. Предмет и работа над копией' }), view.root);
 }
 
 // ---------------------------------------------------------------- 1.7 the project card

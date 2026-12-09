@@ -317,3 +317,23 @@ The author approved a draft and chose to keep "paradata" in English.
   states shifted); in the browser 1.3 has five steps, states 0-4 light the plate, all copies,
   all copies, the AI branch, then the open steps with one pressed; 0 console errors; test
   person removed.
+
+## D24. Task 1.5: the object or the work on its copy (2026-12-09)
+
+The expert review called the matching of eight laboratories to their results recall, the
+weakest task of the lecture for master's students. The author agreed to replace it with an
+analytical one.
+
+- New task `labs-paradata` (figure 1.5 "Предмет и работа над копией"): eight short facts from
+  the laboratories' cases, each to be sorted as a fact about the object itself or about the
+  work on its copy, that is paradata (the term of 1.3, D23). Four of each kind, mixed; rows from
+  Vesuvius, Aeneas, Living with Machines and YIVO, each sourced in docs/ai-landscape.md (F1, F2,
+  F10, F16). The explanation says why paradata matter before using a laboratory's result.
+- The board of eight laboratories stays as the stage of 1.5; the last paragraph now announces
+  the new task. The report line is renamed; the old `labs` answers are no longer read (a new id,
+  so stale answers cannot be judged against the new rows).
+- Verified: suites green (lecture-1 1997 checks: fewer generic checks, since the task now has 2
+  choices per row instead of 8; new checks on the two kinds, four rows each, sourced
+  laboratories, mixing, short rows, the term in prompt and text); in the browser one wrong row
+  gives "Верно 7 из 8", the second try scores 0.5, the explanation opens, the report shows
+  "Рисунок 1.5. Предмет и работа над копией"; 0 console errors; test person removed.

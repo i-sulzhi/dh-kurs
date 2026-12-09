@@ -47,7 +47,7 @@ minutes"; vendor accuracy figures for colourisation and handwriting.
 - 1.4: a model "sees" the measured pixels only; what the scan did not measure, AI cannot read.
 - 1.5: seven laboratories and their results (F1/F13 Vesuvius Challenge, F2/F14 Aeneas,
   F15 Transkribus, F10 Living with Machines, F11 Distant Viewing Lab, F12 Venice Time Machine,
-  F5 LC Labs, F16 YIVO Vilna Collections), with a matching task.
+  F5 LC Labs, F16 YIVO Vilna Collections), with a task that sorts facts from their cases into the object and paradata (D24).
 - 1.6: who decides what is digitised: the Library of Congress catalogue, the Lithuanian Metrica
   (F17), the bias found by
   Living with Machines (F10), language models over catalogues (F5), opening data for AI (F9).

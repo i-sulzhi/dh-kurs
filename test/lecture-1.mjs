@@ -13,7 +13,7 @@ import { Store } from '../src/lecture/store.js';
 import { questions, openQuestions } from '../src/lecture1/questions.js';
 import { lecture, sectionsA } from '../src/lecture1/content-a.js';
 import { sectionsB } from '../src/lecture1/content-b.js';
-import { FIELD, SCALES, chainSteps, chainLossSpec, LOSSES, LABS, labsSpec, CARD, cardText } from '../src/lecture1/figures.js';
+import { FIELD, SCALES, chainSteps, chainLossSpec, LOSSES, LABS, labsSpec, PARADATA_ROWS, CARD, cardText } from '../src/lecture1/figures.js';
 import * as plate from '../src/figures/data/plate-00805.js';
 import { plural } from '../src/i18n/ru.js';
 
@@ -193,10 +193,15 @@ ok(pageSrc.includes('this.store.persistent ? null : notSaved()') && pageSrc.incl
 
 // --- laboratories of figure 1.5 (docs/ai-landscape.md)
 const ls = labsSpec();
-ok(LABS.length === 8 && ls.pairs.length === LABS.length && ls.to.length === LABS.length, 'labs task: one result for each of eight laboratories');
-ok(new Set(LABS.map((l) => l.result)).size === LABS.length, 'labs: results differ');
-ok(ls.pairs.every((p) => LABS[p.to].result === p.text), 'labs task: every result belongs to its laboratory');
-ok(ls.pairs.some((p, i) => p.to !== i), 'labs task: results not listed in the order of the laboratories');
+ok(LABS.length === 8 && new Set(LABS.map((l) => l.result)).size === LABS.length, 'labs: eight laboratories with different results');
+// D24: the task sorts facts into the object and the work on its copy (paradata)
+ok(ls.id === 'labs-paradata' && ls.to.length === 2 && ls.to[1].includes('paradata'), 'task 1.5: two kinds, the object and paradata');
+ok(ls.pairs.length === 8 && ls.pairs.filter((p) => p.to === 0).length === 4, 'task 1.5: eight rows, four of each kind');
+ok(PARADATA_ROWS.every((r) => LABS.some((l) => l.id === r.lab)), 'task 1.5: every row comes from a laboratory of the figure');
+ok(new Set(PARADATA_ROWS.map((r) => r.lab)).size >= 4, 'task 1.5: rows from at least four laboratories');
+ok(ls.pairs.slice(0, 4).some((p) => p.to === 0) && ls.pairs.slice(0, 4).some((p) => p.to === 1), 'task 1.5: kinds are mixed, not grouped');
+ok(ls.pairs.every((p) => p.text.length < 90), 'task 1.5: rows are short single facts');
+ok(ls.prompt.includes('paradata') && sectionsB.find((s) => s.id === 's5').text.at(-1).includes('paradata'), 'task 1.5: prompt and section text use the term of 1.3');
 ok([1, 2, 3].every((g) => LABS.some((l) => l.group === g)), 'labs: every stage group has a laboratory');
 const landscape = readFileSync('docs/ai-landscape.md', 'utf8');
 for (const l of LABS) ok(landscape.includes(l.name), `lab ${l.name} is sourced in docs/ai-landscape.md`);

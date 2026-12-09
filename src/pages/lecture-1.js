@@ -193,7 +193,7 @@ export class App {
     return [
       { label: 'Рисунок 1.3. Что изменил каждый шаг', task: t('chain') },
       { label: 'Рисунок 1.4. Совмещение трёх кадров', task: this.align ? this.align.result() : null },
-      { label: 'Рисунок 1.5. Лаборатории и их результаты', task: t('labs') },
+      { label: 'Рисунок 1.5. Предмет и работа над копией', task: t('labs-paradata') },
       ...questions.map((q) => ({ label: `Вопрос ${q.num}`, task: t(q.id) })),
     ];
   }
