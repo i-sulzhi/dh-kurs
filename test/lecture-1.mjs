@@ -320,6 +320,26 @@ ok(plate.facts.shift_display.length === 3 && readFileSync('src/lecture1/hero.js'
   ok(build.indexOf("'src/lecture/design.css'") > build.indexOf("'src/lecture/theme.css'"), 'design layer comes after the theme');
 }
 
+// --- D22: embedded fonts, renamed subsets of PT Serif / PT Sans under the OFL
+{
+  const fontsCss = readFileSync('src/lecture/fonts.css', 'utf8');
+  const faces = [...fontsCss.matchAll(/@font-face \{ font-family: "([^"]+)"; font-weight: (\d+); font-style: (\w+);[^}]*url\(data:font\/woff2;base64,([A-Za-z0-9+/=]+)\)/g)];
+  ok(faces.length === 6, `six embedded font faces (${faces.length})`);
+  ok(faces.every((f) => !/^PT /.test(f[1])), 'subsets do not use the reserved names PT Sans / PT Serif');
+  ok(faces.every((f) => Buffer.from(f[4], 'base64').subarray(0, 4).toString('latin1') === 'wOF2'), 'every face is WOFF2');
+  const kb = faces.reduce((n, f) => n + f[4].length * 3 / 4, 0) / 1024;
+  ok(kb < 200, `fonts stay small (${Math.round(kb)} KB)`);
+  for (const l of ['OFL-PT-Serif.txt', 'OFL-PT-Sans.txt', 'OFL-PT-Sans-Narrow.txt']) ok(readFileSync(`data-sources/fonts/${l}`, 'utf8').includes('SIL OPEN FONT LICENSE'), `licence kept: ${l}`);
+  const build = readFileSync('build.mjs', 'utf8');
+  ok(build.indexOf("'src/lecture/fonts.css'") > 0 && build.indexOf("'src/lecture/fonts.css'") < build.indexOf("'src/lecture/design.css'"), 'fonts load before the design layer');
+  // every letter the lecture shows is in the subset (ranges of tools/prepare_fonts.py)
+  const R = [[0x20, 0x7E], [0xA0, 0xFF], [0x100, 0x17F], [0x2B9, 0x2B9], [0x400, 0x45F], [0x490, 0x491], [0x2007, 0x2007], [0x2010, 0x2027], [0x202F, 0x203A], [0x2116, 0x2116], [0x2190, 0x2193], [0x2212, 0x2212]];
+  const inSub = (c) => R.some(([a, b]) => c >= a && c <= b);
+  const texts = strings.join(' ');
+  const missing = [...new Set([...texts].filter((ch) => /\p{L}|\p{P}|\p{N}/u.test(ch) && !inSub(ch.codePointAt(0))))];
+  ok(missing.length === 0, `all letters of the lecture texts are in the embedded fonts: ${missing.join('')}`);
+}
+
 // --- no Russia-specific examples (author, 2026-12-08); the photo task with its plate stays
 const shown = strings.join(' ') + readFileSync('src/lecture1/stages.js', 'utf8');
 for (const w of ['Российск', 'Олонец', 'ВШЭ', 'Сухово', 'Яндекс', 'Тамбов', 'русск', 'Русск', 'кирилл', 'Кирилл', 'транслитерац']) {

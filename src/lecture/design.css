@@ -5,7 +5,8 @@
  * Colour: the palette of the plate itself. Glass graphite for the hero, the cool white of a
  * light table for the page, verdigris of the monastery roofs for the interface, brick of the
  * tower for errors. The three filter colours stay only in figures about channels.
- * Type: Bahnschrift (archive-label sans) for headings and the interface, Sitka Text (Windows'
+ * Type (D22): PT Serif for prose, PT Sans for the interface, PT Sans Narrow for headings,
+ * embedded from fonts.css. Earlier: Bahnschrift and Sitka Text (Windows'
  * reading serif with optical sizes) for text, Constantia and Iowan Old Style elsewhere.
  * Scale: 19 px text, ratio 1.25 (15 / 19 / 24 / 30 / 37 / 47 / 59). Nothing below 15 px.
  * One bold move: the opening, where three frames become the photograph. All else is quiet.
@@ -23,8 +24,9 @@
   --ok: #2f6f57;
   --stage: transparent;
   --shadow: 0 1px 0 var(--line), 0 18px 40px -30px rgba(31, 36, 39, .55);
-  --font-text: "Sitka Text", Constantia, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --font-ui: Bahnschrift, "DIN Alternate", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-text: "DH Text", "PT Serif", Georgia, serif;
+  --font-ui: "DH Interface", "PT Sans", "Segoe UI", Arial, sans-serif;
+  --font-head: "DH Interface Narrow", "PT Sans Narrow", "DH Interface", "Arial Narrow", sans-serif;
   --fs-s: 15px; --fs-m: 19px; --fs-l: 24px; --fs-xl: 30px; --fs-2xl: 37px; --fs-3xl: 47px; --fs-4xl: 59px;
 }
 @media (prefers-color-scheme: dark) {
@@ -39,7 +41,7 @@ body { font: var(--fs-m)/1.62 var(--font-text); background: var(--bg); color: va
 #root { max-width: 1240px; padding: 0 clamp(18px, 4vw, 48px) 96px; }
 p { max-width: 34em; }
 a { color: var(--accent); text-underline-offset: 3px; }
-h1, h2, h3, h4 { font-family: var(--font-ui); font-weight: 600; font-stretch: 87%; letter-spacing: 0; }
+h1, h2, h3, h4 { font-family: var(--font-head); font-weight: 700; letter-spacing: 0; }
 h2 { font-size: clamp(var(--fs-xl), 3vw, var(--fs-2xl)); line-height: 1.1; }
 h3 { font-size: var(--fs-l); line-height: 1.2; }
 .note, .kicker, figcaption, .tries, .status, .stage-hint, .s-title, .to-plan, .person { font-size: var(--fs-s) !important; }
@@ -83,7 +85,7 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 /* ---------------------------------------------------------------- sections and stages */
 .lsection { margin: 120px 0 64px; }
 .lsection > h2 { display: block; margin-bottom: 8px; }
-.lsection > h2 .snum { display: block; font-size: var(--fs-s); font-stretch: 100%; color: var(--accent); margin-bottom: 6px; }
+.lsection > h2 .snum { display: block; font-size: var(--fs-s); font-family: var(--font-ui); color: var(--accent); margin-bottom: 6px; }
 .scrolly { grid-template-columns: minmax(0, 30em) minmax(0, 1fr); gap: 56px; }
 .step { opacity: .45; }
 .step.active { opacity: 1; }
@@ -122,7 +124,7 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 
 /* figures and clips under a section */
 .lfig { background: var(--panel); border: 0; border-top: 0; box-shadow: var(--shadow); padding: clamp(18px, 3vw, 32px); margin: 40px 0; }
-.lfig > figcaption { font: 600 var(--fs-l)/1.2 var(--font-ui) !important; font-stretch: 87%; margin-bottom: 16px; }
+.lfig > figcaption { font: 700 var(--fs-l)/1.2 var(--font-head) !important; margin-bottom: 16px; }
 .clip { border-radius: 0; background: var(--glass); }
 .clip-cap { font-size: 17px; }
 .pause-band { font-size: 17px; color: var(--muted); }
@@ -153,7 +155,7 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 .task-head { display: block; margin-bottom: 18px; }
 .task-num { font: 600 var(--fs-s) var(--font-ui); color: var(--accent); margin: 0 0 4px; }
 .task-num .qnum::before { content: "Вопрос "; }
-.task-title { font: 600 22px/1.3 var(--font-ui); font-stretch: 92%; max-width: 32em; }
+.task-title { font: 700 22px/1.3 var(--font-ui); max-width: 32em; }
 .options { gap: 10px; margin: 0 0 20px; }
 .option { padding: 13px 16px; background: var(--bg); border: 2px solid transparent; border-radius: 0; font-size: 17.5px; line-height: 1.45; gap: 4px 14px; }
 .option:hover { border-color: var(--line); }

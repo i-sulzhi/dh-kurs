@@ -274,3 +274,23 @@ copies from C.
   opening ends in the photograph; 0 console errors.
 - Left open: embedded open fonts (PT Serif / PT Sans, about 200 KB) would make the page look
   the same on Mac and phones; needs the author's word to download them.
+
+## D22. Embedded fonts: PT Serif, PT Sans, PT Sans Narrow (2026-12-09)
+
+System fonts (Sitka Text, Bahnschrift) exist only on Windows; on a Mac or a phone the page fell
+back to other faces. The author asked to embed PT Serif and PT Sans.
+
+- Originals from github.com/google/fonts (ParaType, SIL Open Font License 1.1) are kept with
+  their licence texts in `data-sources/fonts/`.
+- `tools/prepare_fonts.py` cuts them to the characters the lecture uses (Latin with
+  Latin Extended-A, Cyrillic, punctuation, arrows), packs WOFF2 and writes
+  `src/lecture/fonts.css` with the files as data URLs, loaded before design.css. The page
+  stays one offline file.
+- Six faces, 128 KB (the page grows from 2107 to 2281 KB): text regular, italic, bold;
+  interface regular, bold; Narrow bold for headings, which replaces the condensed Bahnschrift.
+- The OFL reserves the names "PT Sans" and "PT Serif" for the originals, so the subsets are
+  renamed DH Text, DH Interface and DH Interface Narrow, inside the files and in CSS.
+- Verified: suites green (lecture-1 2017 checks; new ones: six WOFF2 faces under 200 KB, no
+  reserved names (a face renamed to "PT Text" fails), licences present, every letter of the
+  lecture texts inside the subset); in the browser the faces load at 768 and 375 px, no
+  horizontal scroll, 0 console errors; test person removed.
