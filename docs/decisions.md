@@ -358,3 +358,24 @@ time on two laboratories in depth and on whose view the archive keeps.
 - Verified: suites green (lecture-1 2007 checks; new: the cut explanations are gone, the added
   facts are in F1, F2, F6, three open questions); in the browser o3 is shown, its answer and
   prompt reach the report ("Открытые ответы: 1 из 3"); 0 console errors; test person removed.
+
+## D26. Questions 4 and 5 ask for a judgement; longer open answers (2026-12-09)
+
+Point 4 of the expert review, approved by the author.
+
+- Question 4 (new id `q4b`): may a researcher trust the colour of the 2022 version to tell the
+  colour of the roofs in 1912? Right: partly, the colour comes from the frames but people
+  balanced it; the explanation ties it to paradata (D23).
+- Question 5 (new id `q5b`, now single choice): a museum wants a 50 cm print from the 2022
+  version. Right: 3337 pixels at 300 per inch give about 28 cm; 50 cm needs about 5906 pixels,
+  more than even a frame of the plate scan (3800 across the plate), so the plate would have to
+  be scanned again. Wrong options include enlarging by software, which adds pixels but no
+  measurements. Numbers are computed from the file facts in the tests.
+- Rewritten questions get new ids, so answers saved for the old wording are not judged against
+  the new options. Right options are not the longest (D20 rule).
+- Open answers: 150–250 words, relying on at least one named source; the text field is larger
+  and shows a live word count.
+- Verified: suites green (lecture-1 2056 checks; new: q5 numbers from the facts, q4 explanation,
+  word count, the number task kind still tested on its own spec); in the browser q4 and q5
+  answered right give 1 point each, the word count updates, 0 console errors; test person
+  removed.

@@ -66,6 +66,11 @@ export function rightAnswer(spec) {
  * @returns {{complete: boolean, right?: boolean, msg: string}}
  *   complete false: the answer is not finished and costs no try.
  */
+/** Words in an open answer: runs of letters or digits, so dashes and numbers alone do not count twice. */
+export function wordCount(text) {
+  return (String(text || '').match(/[\p{L}\p{N}]+(?:[-'’][\p{L}\p{N}]+)*/gu) || []).length;
+}
+
 export function judge(spec, answer) {
   switch (spec.kind) {
     case 'single': {
@@ -208,10 +213,13 @@ export class TaskView {
       return el('div', { class: 'number' }, input, s.unit ? el('span', { text: s.unit }) : null);
     }
     if (s.kind === 'open') {
-      const area = el('textarea', { rows: 5, 'aria-label': s.prompt,
-        oninput: (e) => { this.saved = { ...this.saved, answer: e.target.value }; this.io.set(this.saved); this.onChange(this); } });
+      const count = el('small', { class: 'note words', 'aria-live': 'polite' });
+      const showCount = (v) => { const n = wordCount(v); count.textContent = `${n} ${plural(n, 'слово', 'слова', 'слов')}. ${T.saved}`; };
+      const area = el('textarea', { rows: 8, 'aria-label': s.prompt,
+        oninput: (e) => { this.saved = { ...this.saved, answer: e.target.value }; this.io.set(this.saved); this.onChange(this); showCount(e.target.value); } });
       area.value = a || '';
-      return el('div', { class: 'open' }, area, el('small', { class: 'note', text: T.saved }));
+      showCount(area.value);
+      return el('div', { class: 'open' }, area, count);
     }
     throw new Error(`unknown task kind ${s.kind}`);
   }

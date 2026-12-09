@@ -6,8 +6,8 @@
  *   node test/lecture-1.mjs
  */
 import { readFileSync } from 'node:fs';
-import { emptyTask, attempt, explored } from '../src/lecture/scoring.js';
-import { judge, tryTask, freshSaved, rightAnswer, shuffled, parseNumber } from '../src/lecture/tasks.js';
+import { emptyTask, attempt, explored, pointsText } from '../src/lecture/scoring.js';
+import { judge, tryTask, freshSaved, rightAnswer, shuffled, parseNumber, wordCount } from '../src/lecture/tasks.js';
 import { buildReport, verifyReports, normalise, packState, unpackState, R as REP } from '../src/lecture/report.js';
 import { Store } from '../src/lecture/store.js';
 import { questions, openQuestions } from '../src/lecture1/questions.js';
@@ -41,7 +41,7 @@ ok(checked.every((t) => t.prompt.includes('?')), 'D20: every checked task asks a
 ok(!/Что исследователь, а вместе с ним|На какой вопрос отвечает|принадлежит каждый результат|потерялось или появилось/.test(checked.map((t) => t.prompt).join(' ')), 'D20: the inverted and jargon prompts are gone');
 ok(!questions.find((q) => q.id === 'q6').options.some((o) => /ширин/.test(o.text)), 'D20: q6 has no trap option about the width in centimetres');
 ok(Object.values(LOSSES).filter((x) => /^(Пропал|Появил)/.test(x)).length === 4, 'D20: chain rows say what was lost or appeared');
-ok(['q1', 'q2', 'q3b', 'q4', 'q5', 'q6', 'q7', 'q8', 'q9b', 'q10'].every((id, i) => questions[i].id === id), 'D20: ids and order kept, saved answers still fit');
+ok(['q1', 'q2', 'q3b', 'q4b', 'q5b', 'q6', 'q7', 'q8', 'q9b', 'q10'].every((id, i) => questions[i].id === id), 'D20, D26: ids and order; a rewritten question gets a new id');
 ok(openQuestions.length === 3 && openQuestions[2].id === 'o3', 'three open questions, the third on the imperial gaze (D25)');
 ok(new Set(checked.map((q) => q.id)).size === checked.length, 'task ids unique');
 function wrongAnswer(q) {
@@ -81,11 +81,20 @@ for (const q of checked.filter((x) => ['single', 'multi', 'match', 'number'].inc
   ok(!r.counted && r.saved.task.tries === 0, `${q.id}: empty answer costs no try`);
 }
 ok(parseNumber('28,3') === 28.3 && parseNumber(' 28.3 ') === 28.3 && parseNumber('28,3 см') === null, 'numbers with comma or point');
-const q5 = questions.find((q) => q.id === 'q5');
+// D26: question 5 became a decision; the number kind stays tested on a spec of its own
+const numSpec = { id: 'n', kind: 'number', prompt: 'x', answer: 28.3, tolerance: 0.1 };
+ok(judge(numSpec, '28,2').right && judge(numSpec, '28,4').right && !judge(numSpec, '28,5').right, 'number tasks: tolerance 0.1');
+const q5 = questions.find((q) => q.id === 'q5b');
 const width = facts.rendering.width / facts.rendering.ppi * 2.54;
-ok(Math.abs(q5.answer - Math.round(width * 10) / 10) < 1e-9, `q5 answer is the rendering's width in cm (${width.toFixed(3)})`);
-ok(q5.prompt.includes(String(facts.rendering.width)) && q5.prompt.includes(String(facts.rendering.ppi)), 'q5 states the file facts');
-ok(judge(q5, '28,2').right && judge(q5, '28,4').right && !judge(q5, '28,5').right, 'q5 tolerance 0.1');
+const need = Math.round(50 / 2.54 * facts.rendering.ppi);
+ok(q5.prompt.includes(String(facts.rendering.width)) && q5.prompt.includes(String(facts.rendering.ppi)) && q5.prompt.includes('50 см'), 'q5 states the file facts and the wanted width');
+ok(q5.options.find((o) => o.right).text.includes(`${Math.floor(width)} см`) && width < 50, `q5: the right option gives ${Math.floor(width)} cm, short of 50`);
+ok(q5.explain.includes(String(need)) && q5.options.find((o) => o.right).why.includes(String(need)), `q5: ${need} pixels needed for 50 cm`);
+ok(q5.options.find((o) => o.right).why.includes(String(facts.negative.width)) && facts.negative.width < need, 'q5: even the plate scan is narrower than needed');
+ok(q5.explain.includes(pointsText(Math.round(width * 10) / 10)), 'q5: explanation gives the width to a tenth');
+const q4 = questions.find((q) => q.id === 'q4b');
+ok(q4.options.find((o) => o.right).why.includes('баланс цвета') && q4.explain.includes('paradata'), 'q4: the colour of 2022 holds human decisions, known from paradata');
+ok(wordCount('Цифровая копия — это модель, а не предмет. 1912 год!') === 9 && wordCount('') === 0 && wordCount('пол-страницы') === 1, 'open answers: word count');
 const cl = chainLossSpec(facts);
 const steps = chainSteps(facts);
 ok(cl.kind === 'match' && cl.pairs.length === steps.length && cl.to.length === steps.length, 'chain task: one loss for each of the six steps');
