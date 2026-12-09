@@ -42,7 +42,7 @@ ok(!/Что исследователь, а вместе с ним|На како�
 ok(!questions.find((q) => q.id === 'q6').options.some((o) => /ширин/.test(o.text)), 'D20: q6 has no trap option about the width in centimetres');
 ok(Object.values(LOSSES).filter((x) => /^(Пропал|Появил)/.test(x)).length === 4, 'D20: chain rows say what was lost or appeared');
 ok(['q1', 'q2', 'q3b', 'q4', 'q5', 'q6', 'q7', 'q8', 'q9b', 'q10'].every((id, i) => questions[i].id === id), 'D20: ids and order kept, saved answers still fit');
-ok(openQuestions.length === 2, 'two open questions');
+ok(openQuestions.length === 3 && openQuestions[2].id === 'o3', 'three open questions, the third on the imperial gaze (D25)');
 ok(new Set(checked.map((q) => q.id)).size === checked.length, 'task ids unique');
 function wrongAnswer(q) {
   switch (q.kind) {
@@ -337,6 +337,20 @@ ok(plate.facts.shift_display.length === 3 && readFileSync('src/lecture1/hero.js'
   const st = readFileSync('src/lecture1/stages.js', 'utf8');
   const s13 = st.slice(st.indexOf('export function stage13'), st.indexOf('export function stage14'));
   ok(s13.includes("'data-on': '3'") && s13.includes("'data-on': '4'") && s13.includes('i === 4'), 'stage 1.3 states follow its five paragraphs');
+}
+
+// --- D25: fewer basics, two laboratories in depth, the imperial gaze
+{
+  const s4 = sectionsB.find((s) => s.id === 's4').text.join(' ');
+  const s5 = sectionsB.find((s) => s.id === 's5').text.join(' ');
+  const s6 = sectionsB.find((s) => s.id === 's6').text.join(' ');
+  ok(!s4.includes('дюйм равен') && !s4.includes('маленькие квадраты'), '1.4 drops school-level explanations');
+  const row = (id) => landscape.split('\n').find((l) => l.startsWith(`| ${id} |`)) || '';
+  const f1 = row('F1'), f2 = row('F2');
+  ok(s5.includes('следы чернил') && f1.includes('ink invisible') && f1.includes('papyrologists checked every reading'), '1.5: the scroll reading in depth, sourced in F1');
+  ok(s5.includes('23 историками') && f2.includes('23 historians'), '1.5: Aeneas with 23 historians, sourced in F2');
+  const f6 = row('F6');
+  ok(s6.includes('без догадок о народе') && f6.includes('not identity or ethnicity'), '1.6: describe only the visible, sourced in F6');
 }
 
 // --- D22: embedded fonts, renamed subsets of PT Serif / PT Sans under the OFL

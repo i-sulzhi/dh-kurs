@@ -337,3 +337,24 @@ analytical one.
   laboratories, mixing, short rows, the term in prompt and text); in the browser one wrong row
   gives "Верно 7 из 8", the second try scores 0.5, the explanation opens, the report shows
   "Рисунок 1.5. Предмет и работа над копией"; 0 console errors; test person removed.
+
+## D25. Fewer basics, two laboratories in depth, the imperial gaze (2026-12-09)
+
+Point 3 of the expert review, approved by the author: cut school-level explanations, spend the
+time on two laboratories in depth and on whose view the archive keeps.
+
+- Cut in 1.4: the inch in centimetres (question 5 still gives it) and the long description of
+  pixels, now one sentence. The definitions of corpus, language model and text recognition
+  (audit C9) stay: the students are humanists, these terms are new to many of them.
+- 1.5, Vesuvius and Aeneas in depth: models found ink invisible to the eye on the tomograms,
+  papyrologists read the letters and checked every reading (F1); in the Aeneas study with 23
+  historians the best results came from historians working with the model (F2).
+- 1.6, the imperial gaze: the photographs show the borderlands as the capital saw them; a
+  model describing them may name a person's people from clothes and looks and so repeat the
+  view of the photographer and the catalogue; one 2026 study proposes asking the model to
+  describe only what is visible (F6).
+- New open question o3 "Чей взгляд в архиве": whose view is fixed in the photographs and their
+  description, what a model may repeat, and how to check it. The teacher grades it.
+- Verified: suites green (lecture-1 2007 checks; new: the cut explanations are gone, the added
+  facts are in F1, F2, F6, three open questions); in the browser o3 is shown, its answer and
+  prompt reach the report ("Открытые ответы: 1 из 3"); 0 console errors; test person removed.
