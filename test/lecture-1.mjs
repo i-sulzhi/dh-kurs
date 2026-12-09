@@ -320,6 +320,20 @@ ok(plate.facts.shift_display.length === 3 && readFileSync('src/lecture1/hero.js'
   ok(build.indexOf("'src/lecture/design.css'") > build.indexOf("'src/lecture/theme.css'"), 'design layer comes after the theme');
 }
 
+// --- D23: heritage terms in 1.1 and 1.3, sourced in F20 and listed in the sources
+{
+  const s1 = sectionsA.find((s) => s.id === 's1'), s3 = sectionsA.find((s) => s.id === 's3');
+  ok(s1.text.join(' ').includes('digital surrogate') && s1.text.join(' ').includes('Конвей'), '1.1 names the digital surrogate and Conway');
+  ok(s3.text.length === 5 && s3.text[2].includes('paradata') && s3.text[2].includes('Метаданные'), '1.3 has the paradata paragraph third');
+  const f20 = landscape.split('\n').find((l) => l.startsWith('| F20 |')) || '';
+  for (const y of ['2009', '1936', '2011']) ok(s3.text[2].includes(y) && f20.includes(y), `year ${y} in 1.3 is sourced in F20`);
+  const srcText = JSON.stringify(SOURCES);
+  for (const w of ['Conway P.', 'London Charter', 'Беньямин В.', 'Latour B., Lowe A.']) ok(srcText.includes(w), `source listed: ${w}`);
+  const st = readFileSync('src/lecture1/stages.js', 'utf8');
+  const s13 = st.slice(st.indexOf('export function stage13'), st.indexOf('export function stage14'));
+  ok(s13.includes("'data-on': '3'") && s13.includes("'data-on': '4'") && s13.includes('i === 4'), 'stage 1.3 states follow its five paragraphs');
+}
+
 // --- D22: embedded fonts, renamed subsets of PT Serif / PT Sans under the OFL
 {
   const fontsCss = readFileSync('src/lecture/fonts.css', 'utf8');

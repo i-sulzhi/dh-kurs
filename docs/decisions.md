@@ -294,3 +294,26 @@ back to other faces. The author asked to embed PT Serif and PT Sans.
   reserved names (a face renamed to "PT Text" fails), licences present, every letter of the
   lecture texts inside the subset); in the browser the faces load at 768 and 375 px, no
   horizontal scroll, 0 console errors; test person removed.
+
+## D23. Professional heritage terms in 1.1 and 1.3 (2026-12-09)
+
+The expert review found the lecture too elementary for master's students in cultural heritage:
+"цепочка моделей" was the lecture's own term, not tied to the field's words and literature.
+The author approved a draft and chose to keep "paradata" in English.
+
+- 1.1, paragraph 4 gains three sentences: the digital surrogate (Conway, Archival Science 2015)
+  as a record that keeps traces of its source and of how it was made.
+- 1.3 gains a third paragraph (now five): paradata as defined by the London Charter (2009),
+  metadata against paradata, trust in a copy as evidence, Benjamin's aura (1936), Latour and
+  Lowe's migration of the aura (2011), and the link to the FADGI draft of question 8.
+- The stage of 1.3 shifts by one state: the new paragraph keeps the picture of paragraph 2
+  (all copies lit), the AI branch moves to state 3, the open steps to state 4.
+- Sources: a new group "Копия, подлинник и сведения о копии" with the four works; finding F20
+  in docs/ai-landscape.md records them and the years stated.
+- Not done (author did not take them up): an open question on the paradata of a copy from the
+  student's collection; the Seville Principles.
+- Verified: suites green (lecture-1 2029 checks; new ones: the terms and Conway in 1.1, the
+  paradata paragraph third in 1.3, each year sourced in F20, the four sources listed, stage
+  states shifted); in the browser 1.3 has five steps, states 0-4 light the plate, all copies,
+  all copies, the AI branch, then the open steps with one pressed; 0 console errors; test
+  person removed.

@@ -15,6 +15,13 @@ export const SOURCES = [
     // checked 2026-12-08: scholarship.richmond.edu/bookshelf/377, open access
     { ref: 'Arnold T., Tilton L. Distant Viewing: Computational Exploration of Digital Images. Cambridge (MA): MIT Press, 2023.', note: 'Книга о методе, есть в открытом доступе.' },
   ] },
+  // F20 in docs/ai-landscape.md: heritage terms of 1.1 and 1.3 (D23, checked 2026-12-09)
+  { group: 'Копия, подлинник и сведения о копии', items: [
+    { ref: 'Conway P. Digital transformations and the archival nature of surrogates // Archival Science. 2015. Vol. 15, no. 1. P. 51–69. DOI 10.1007/s10502-014-9219-z.', note: 'Цифровой суррогат как самостоятельный архивный документ.' },
+    { ref: 'The London Charter for the Computer-based Visualisation of Cultural Heritage. Draft 2.1. 2009.', url: 'https://londoncharter.org', note: 'Хартия, которая ввела понятие paradata для наследия.' },
+    { ref: 'Беньямин В. Произведение искусства в эпоху его технической воспроизводимости. 1936.', note: 'Эссе об ауре подлинника и копии.' },
+    { ref: 'Latour B., Lowe A. The Migration of the Aura, or How to Explore the Original through Its Facsimiles // Switching Codes / ed. T. Bartscherer, R. Coover. Chicago: University of Chicago Press, 2011. P. 275–297.', url: 'https://www.bruno-latour.fr/node/151.html', note: 'Почему хорошая копия может унаследовать ауру.' },
+  ] },
   { group: 'Коллекция лекции', items: [
     // data-sources/prokudin-gorsky/prok-00805/SOURCE.md
     { ref: 'Library of Congress, Prokudin-Gorskii Collection. Пластина prok.00805, Далматов, 1912.', url: 'https://hdl.loc.gov/loc.pnp/prok.00805', note: 'Скан пластины, машинная сборка и запись каталога.' },

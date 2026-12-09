@@ -142,6 +142,7 @@ export function stage12({ images }) {
 
 // ---------------------------------------------------------------- 1.3
 
+// States: 0 the plate, 1 five copies, 2 paradata (same picture), 3 machines and AI, 4 the steps open.
 export function stage13({ images, facts }) {
   const steps = chainSteps(facts);
   const did = {
@@ -166,14 +167,14 @@ export function stage13({ images, facts }) {
     });
     return b;
   });
-  const branch = el('div', { class: 'ai-branch layer-s', 'data-on': '2', style: 'position:static;padding:0' },
+  const branch = el('div', { class: 'ai-branch layer-s', 'data-on': '3', style: 'position:static;padding:0' },
     el('span', { text: 'Дальше ИИ раскрашивает' }), el('span', { text: 'ИИ описывает' }), el('span', { text: 'ИИ ищет' }));
   const node = el('div', { class: 'stage', style: 'padding:22px;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto' },
     title('Путь пластины prok.00805'), el('div', { class: 'copies' }, cards), branch,
-    el('div', { class: 'layer-s', 'data-on': '3', style: 'position:static;padding:0' }, detail));
+    el('div', { class: 'layer-s', 'data-on': '4', style: 'position:static;padding:0' }, detail));
   return { node, show(i) {
-    cards.forEach((c, j) => { c.classList.toggle('lit', i >= 1 || j === 0); c.disabled = i < 3; });
-    if (i === 3 && !cards.some((c) => c.getAttribute('aria-pressed') === 'true')) cards[1].click();
+    cards.forEach((c, j) => { c.classList.toggle('lit', i >= 1 || j === 0); c.disabled = i < 4; });
+    if (i === 4 && !cards.some((c) => c.getAttribute('aria-pressed') === 'true')) cards[1].click();
   } };
 }
 
