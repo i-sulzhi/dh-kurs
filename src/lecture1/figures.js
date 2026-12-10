@@ -123,7 +123,7 @@ export const LABS = [
  * The task of 1.5 (D24): sort facts from the laboratories' cases into facts about the object
  * and facts about the work on its copy, that is paradata (1.3). Every row is sourced in
  * docs/ai-landscape.md: F1 (scroll, tomography, papyrologists), F2 (Aeneas and historians),
- * F10 (newspapers, parties, selection), F16 (YIVO split by the war).
+ * F10 (newspapers, parties, selection), F11 (Photogrammar, 1935-1945). D28: the YIVO row went, its split by the war is custodial history, neither the object nor paradata.
  */
 export const PARADATA_ROWS = [
   { text: 'Свиток просветили рентгеном и развернули на компьютере, не открывая его.', lab: 'vesuvius', to: 1 },
@@ -131,7 +131,7 @@ export const PARADATA_ROWS = [
   { text: 'Каждое чтение свитка проверили папирологи.', lab: 'vesuvius', to: 1 },
   { text: 'Часть букв в латинской надписи стёрлась.', lab: 'aeneas', to: 0 },
   { text: 'Для оцифровки отобрали только часть газет того времени.', lab: 'lwm', to: 1 },
-  { text: 'Архив YIVO во время войны оказался разделён между Вильнюсом и Нью-Йорком.', lab: 'yivo', to: 0 },
+  { text: 'Фотографии для Photogrammar сняли в США в 1935–1945 годах.', lab: 'dv', to: 0 },
   { text: 'Варианты стёртых букв предложила модель Aeneas, а решение принял историк.', lab: 'aeneas', to: 1 },
   { text: 'Британские газеты XIX века поддерживали разные партии.', lab: 'lwm', to: 0 },
 ];

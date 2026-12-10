@@ -338,7 +338,7 @@ ok(plate.facts.shift_display.length === 3 && readFileSync('src/lecture1/hero.js'
 {
   const s1 = sectionsA.find((s) => s.id === 's1'), s3 = sectionsA.find((s) => s.id === 's3');
   ok(s1.text.join(' ').includes('digital surrogate') && s1.text.join(' ').includes('Конвей'), '1.1 names the digital surrogate and Conway');
-  ok(s3.text.length === 5 && s3.text[2].includes('paradata') && s3.text[2].includes('Метаданные'), '1.3 has the paradata paragraph third');
+  ok(s3.text.length === 5 && s3.text[2].includes('paradata') && s3.text[2].includes('метаданные'), '1.3 has the paradata paragraph third');
   const f20 = landscape.split('\n').find((l) => l.startsWith('| F20 |')) || '';
   for (const y of ['2009', '1936', '2011']) ok(s3.text[2].includes(y) && f20.includes(y), `year ${y} in 1.3 is sourced in F20`);
   const srcText = JSON.stringify(SOURCES);
@@ -376,6 +376,19 @@ ok(plate.facts.shift_display.length === 3 && readFileSync('src/lecture1/hero.js'
   ok(all.includes('больше 600 книг') && row('F17').includes('more than 600'), 'Metrica: more than 600 books in Moscow, sourced');
   const q7 = questions.find((q) => q.id === 'q7');
   ok(!q7.prompt.includes('весной') && !JSON.stringify(q7).includes('времени года'), 'q7 no longer claims the season is invisible');
+}
+
+// --- D28: the author's choices after the independent review
+{
+  const row = (id) => landscape.split('\n').find((l) => l.startsWith(`| ${id} |`)) || '';
+  const s3 = sectionsA.find((s) => s.id === 's3').text[2], s5 = sectionsB.find((s) => s.id === 's5').text.join(' '), s6 = sectionsB.find((s) => s.id === 's6').text.join(' ');
+  ok(s3.includes('PREMIS') && s3.includes('Описательные метаданные'), 'metadata: descriptive against technical and preservation (PREMIS)');
+  ok(!PARADATA_ROWS.some((r) => r.lab === 'yivo') && PARADATA_ROWS.some((r) => r.lab === 'dv' && r.text.includes('1935–1945')), 'task 1.5: the custodial YIVO row replaced by an unambiguous one');
+  const q4 = questions.find((q) => q.id === 'q4b'), q8 = questions.find((q) => q.id === 'q8');
+  ok(q4.explain.includes('реконструкция') && q8.explain.includes('реконструкция') && !q8.explain.includes('цвет измерен'), 'colour: called a reconstruction in q4 and q8');
+  ok(row('F22').includes('not documented'), 'colour as reconstruction sourced in F22');
+  ok(s6.includes('латинскими буквами') && s6.includes('g. Dalmatov') && !s6.includes('каталог написан по-английски'), 'catalogue: the title is transliterated Russian');
+  ok(s5.includes('В 2019 году Государственный архив Венеции') && row('F12').includes('27 December 2019'), 'Venice Time Machine: the break of 2019, sourced in F12');
 }
 
 // --- D22: embedded fonts, renamed subsets of PT Serif / PT Sans under the OFL

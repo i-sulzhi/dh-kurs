@@ -410,3 +410,23 @@ findings were checked on the web before fixing.
   in the browser no "версия 2022" on the page, the chain, spine, timeline and hero caption
   name Frankhauser, page width equals the viewport (1009 px, was 1035), stages still sticky,
   0 console errors; test person removed.
+
+## D28. The author's choices on the rest of the review (2026-12-10)
+
+- **Metadata and paradata** (1.3): descriptive metadata describe the object; technical and
+  preservation metadata (PREMIS) record when and with what a file was made; paradata are wider
+  and include people's decisions. In task 1.5 the YIVO row (its split by the war is custodial
+  history, neither the object nor paradata) is replaced by the Photogrammar dates.
+- **Colour** (questions 4 and 8): the response of the filters and plates is not documented, so
+  any colour from the three frames is a reconstruction; question 8 keeps the contrast as a
+  reconstruction with data against a guess without any (F22, Public Domain Review in sources).
+- **Catalogue** (1.6 and the timeline of 1.3): the title is kept in the caption's language in
+  Latin letters, the translation and description are in English; finding it needs the
+  library's romanisation rules.
+- **Venice Time Machine** (1.5): the State Archive of Venice suspended (September 2019) and
+  ended (27 December 2019) its collaboration with EPFL over open data and unverified images
+  put online; EPFL went on with other partners (F12, Nature 2019 in sources).
+- Declined by the author: more critical DH literature, renaming 1.5 to "projects".
+- Verified: suites green (lecture-1 2072 checks, new D28 block); browser: all four changes on
+  the page, the YIVO row gone, page width equals the viewport, 0 console errors; test person
+  removed.

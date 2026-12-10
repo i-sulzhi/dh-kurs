@@ -26,6 +26,8 @@ export const SOURCES = [
     // data-sources/prokudin-gorsky/prok-00805/SOURCE.md
     { ref: 'Library of Congress, Prokudin-Gorskii Collection. Пластина prok.00805, Далматов, 1912.', url: 'https://hdl.loc.gov/loc.pnp/prok.00805', note: 'Скан пластины, машинная сборка и запись каталога.' },
     { ref: 'Library of Congress. Цветная версия Уолтера Франкхаузера, ppem.02346.', url: 'https://hdl.loc.gov/loc.pnp/ppem.02346' },
+    // D28: why any colour from the three frames is a reconstruction
+    { ref: 'In Search of True Color: Sergei Prokudin-Gorsky’s Flawed Images // The Public Domain Review.', url: 'https://publicdomainreview.org/essay/in-search-of-true-color/', note: 'Почему «настоящий» цвет снимков Прокудина-Горского тоже реконструкция.' },
     // F21: who made the rendering, the gift of 2021-2022 (D27)
     { ref: 'Library of Congress, Picture This blog. Unlocking the Color Photographs by Sergei M. Prokudin-Gorskii, 1909 to 1915. 2022.', url: 'https://blogs.loc.gov/picturethis/2022/08/unlocking-the-color-photographs-by-sergei-m-prokudin-gorskii-1909-to-1915/', note: 'Интервью с Уолтером Франкхаузером о том, как он делает цветные версии, и о его подарке библиотеке.' },
     // C13: the Tsar's support, the railroad car darkroom, permits (checked 2026-12-08)
@@ -39,6 +41,8 @@ export const SOURCES = [
     { ref: 'Beelen K. et al. Bias and representativeness in digitized newspaper collections: Introducing the environmental scan // Digital Scholarship in the Humanities. 2022.', note: 'Исследование Living with Machines о смещении оцифрованной прессы.' }, // F10
     { ref: 'University of Richmond, Distant Viewing Lab. Photogrammar.', url: 'https://photogrammar.org' }, // F11
     { ref: 'EPFL. Venice Time Machine.', url: 'https://epfl.ch/research/domains/venice-time-machine/en' }, // F12
+    // F12, D28: the break with the State Archive of Venice, 2019
+    { ref: 'Castelvecchi D. Venice “time machine” project suspended amid data row // Nature. 2019. Vol. 574. P. 607.', url: 'https://www.nature.com/articles/d41586-019-03240-w', note: 'Почему архив Венеции прервал сотрудничество с EPFL.' },
     { ref: 'Library of Congress. Artificial Intelligence at the Library of Congress (LC Labs).', url: 'https://labs.loc.gov' }, // F5
   ] },
   { group: 'Кто решает, что оцифровать', items: [
