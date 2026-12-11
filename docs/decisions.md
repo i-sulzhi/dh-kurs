@@ -430,3 +430,13 @@ findings were checked on the web before fixing.
 - Verified: suites green (lecture-1 2072 checks, new D28 block); browser: all four changes on
   the page, the YIVO row gone, page width equals the viewport, 0 console errors; test person
   removed.
+
+## D29. Latour and Lowe introduced with the Veronese facsimile (2026-12-11)
+
+The author asked who Latour and Lowe are: the lecture named them without a word on why they
+matter. 1.3 now calls them a sociologist and an artist and tells the case their essay builds
+on: Lowe's Factum Arte recorded Veronese's Wedding at Cana in the Louvre (taken from Venice by
+Napoleon's troops in 1797), and in 2007 the facsimile was hung in its old place in the
+refectory of San Giorgio Maggiore. Sourced in F23; Factum Arte's page added to the sources.
+Verified: suites green (lecture-1 2075 checks), the paragraph and source on the page, page
+width equals the viewport, 0 console errors; test person removed.

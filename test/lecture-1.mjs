@@ -391,6 +391,14 @@ ok(plate.facts.shift_display.length === 3 && readFileSync('src/lecture1/hero.js'
   ok(s5.includes('В 2019 году Государственный архив Венеции') && row('F12').includes('27 December 2019'), 'Venice Time Machine: the break of 2019, sourced in F12');
 }
 
+// --- D29: who Latour and Lowe are, and the facsimile they wrote about
+{
+  const row = landscape.split('\n').find((l) => l.startsWith('| F23 |')) || '';
+  const s3 = sectionsA.find((s) => s.id === 's3').text.join(' ');
+  ok(s3.includes('Социолог Бруно Латур и художник Адам Лоу') && s3.includes('Factum Arte') && s3.includes('«Брак в Кане»'), '1.3 introduces Latour and Lowe with the Veronese facsimile');
+  ok(s3.includes('1797') && s3.includes('2007') && row.includes('1797') && row.includes('11 September 2007'), 'Veronese dates sourced in F23');
+}
+
 // --- D22: embedded fonts, renamed subsets of PT Serif / PT Sans under the OFL
 {
   const fontsCss = readFileSync('src/lecture/fonts.css', 'utf8');

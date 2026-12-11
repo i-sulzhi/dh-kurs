@@ -21,6 +21,8 @@ export const SOURCES = [
     { ref: 'The London Charter for the Computer-based Visualisation of Cultural Heritage. Draft 2.1. 2009.', url: 'https://londoncharter.org', note: 'Хартия, которая ввела понятие paradata для наследия.' },
     { ref: 'Беньямин В. Произведение искусства в эпоху его технической воспроизводимости. 1936.', note: 'Эссе об ауре подлинника и копии.' },
     { ref: 'Latour B., Lowe A. The Migration of the Aura, or How to Explore the Original through Its Facsimiles // Switching Codes / ed. T. Bartscherer, R. Coover. Chicago: University of Chicago Press, 2011. P. 275–297.', url: 'https://www.bruno-latour.fr/node/151.html', note: 'Почему хорошая копия может унаследовать ауру.' },
+    // F23: the facsimile the essay builds on
+    { ref: 'Factum Arte. A facsimile of The Wedding at Cana by Paolo Veronese.', url: 'https://www.factum-arte.com/pag/38/a-facsimile-of-the-wedding-at-cana-by-paolo-veronese', note: 'Как делали копию картины Веронезе для Венеции.' },
   ] },
   { group: 'Коллекция лекции', items: [
     // data-sources/prokudin-gorsky/prok-00805/SOURCE.md
