@@ -16,6 +16,7 @@ const steps = [
   ['build', process.execPath, ['build.mjs']],
   ['figure 1.4 (a)', process.execPath, ['test/fig-1-4a.mjs']],
   ['lecture 1', process.execPath, ['test/lecture-1.mjs']],
+  ['lecture 2', process.execPath, ['test/lecture-2.mjs']],
   ['oracle 1.4 (a)', py, ['-I', '-X', 'utf8', 'test/oracle_plate.py']],
 ];
 for (const [name, cmd, args] of steps) {

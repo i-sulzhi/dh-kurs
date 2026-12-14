@@ -4,7 +4,8 @@
  *
  * The bundle must not contain Polish letters (a leak from the shared Polish engine) or any
  * request to the network; tools/build_single_file.mjs refuses the first, the check below the
- * second.
+ * second. Lecture 2 shows Polish and Lithuanian sentences on purpose (tokens), so it skips
+ * the first guard.
  *
  *   node build.mjs
  */
@@ -16,6 +17,8 @@ const PAGES = [
     title: 'Рисунок 1.4 (а). Соберите цвет из трёх кадров' },
   { entry: 'src/pages/lecture-1.js', css: ['src/figures/figure.css', 'src/lecture/lecture.css', 'src/lecture/theme.css', 'src/lecture/fonts.css', 'src/lecture/design.css'], out: 'dist/lecture-1.html',
     title: 'Лекция 1. Цифровые гуманитарные науки и ИИ' },
+  { entry: 'src/pages/lecture-2.js', css: ['src/figures/figure.css', 'src/lecture/lecture.css', 'src/lecture/theme.css', 'src/lecture/fonts.css', 'src/lecture/design.css', 'src/lecture2/lecture2.css'], out: 'dist/lecture-2.html',
+    title: 'Лекция 2. Большие языковые модели и культурное наследие', polishAllowed: true },
 ];
 const POLISH = '[\\u0104\\u0105\\u0106\\u0107\\u0118\\u0119\\u0141\\u0142\\u0143\\u0144\\u015A\\u015B\\u0179\\u017A\\u017B\\u017C]';
 
@@ -28,7 +31,7 @@ for (const p of PAGES) {
   }
   execFileSync(process.execPath, ['tools/build_single_file.mjs', '--root', '.', '--entry', p.entry,
     '--css', css, '--boot', 'App', '--title', p.title, '--lang', 'ru', '--out', p.out,
-    '--forbid', POLISH], { stdio: 'inherit' });
+    ...(p.polishAllowed ? [] : ['--forbid', POLISH])], { stdio: 'inherit' });
   if (css !== p.css) rmSync(css);
   const html = readFileSync(p.out, 'utf8');
   const net = html.match(/\b(?:https?:)?\/\/[a-z0-9.-]+\.[a-z]{2,}[^\s"'<)]*/i);

@@ -440,3 +440,30 @@ Napoleon's troops in 1797), and in 2007 the facsimile was hung in its old place 
 refectory of San Giorgio Maggiore. Sourced in F23; Factum Arte's page added to the sources.
 Verified: suites green (lecture-1 2075 checks), the paragraph and source on the page, page
 width equals the viewport, 0 console errors; test person removed.
+
+## D30. Lecture 2, part 1: first two sections as a draft page (2026-12-14)
+
+The author chose the next topic, "Большие языковые модели и культурное наследие", part 1 "what
+language models are and how they are trained", as a lecture like lecture 1 (180 minutes).
+Plan and sources: `docs/lecture-2-plan.md`, `docs/research-lecture-2.md` (82 sourced rows,
+L1-L82, from a research subagent; count checked, two surprising rows re-checked).
+
+- **2.1 Модель продолжает текст.** Everything on the stage comes from a saved run of a real
+  base model, Qwen/Qwen3-0.6B-Base (revision recorded), in WSL (torch does not run under Smart
+  App Control): the next-piece probabilities for «Археолог тщательно раскопал древнюю», the word
+  each piece grows into, the greedy chain of six steps, the probabilities at four temperatures
+  over the whole vocabulary, and 40 sampled answers per temperature. The page computes nothing.
+  `tools/wsl/setup_lm.sh` sets up the env (python3-venv installed as root in WSL);
+  `tools/wsl/next_token.py` writes `src/lecture2/lm-data.js`.
+- **2.2 Как модель видит текст.** One label about the plate in five languages, tokenised by
+  tiktoken (`tools/tokenize_samples.py`, `src/lecture2/tokens-data.js`) with the GPT-4 and
+  GPT-4o vocabularies; a letter split across tokens (ў, Š in GPT-4) is drawn once with ×2. The
+  ratios of Petrov et al. 2023 (L12) back the text. The Belarusian, Lithuanian and Polish
+  sentences are drafts for the author to check.
+- The build lets lecture 2 contain Polish letters (the guard against engine leaks stays for
+  the other pages).
+- Not yet: the name screen, questions and report (they come once the sections are agreed).
+- Verified: `node test/run-all.mjs` green (lecture-2 85 checks: the runs, every number in the
+  texts, the writing rules); browser at desktop and 375 px, no horizontal scroll, 0 errors after
+  the fix of the temperature keys; on a phone two states scroll inside the stage (10 bars in
+  2.1 shows 5 there, the five-language view of 2.2).
