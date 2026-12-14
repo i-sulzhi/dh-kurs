@@ -467,3 +467,26 @@ L1-L82, from a research subagent; count checked, two surprising rows re-checked)
   texts, the writing rules); browser at desktop and 375 px, no horizontal scroll, 0 errors after
   the fix of the temperature keys; on a phone two states scroll inside the stage (10 bars in
   2.1 shows 5 there, the five-language view of 2.2).
+
+## D31. Lecture 2, sections 2.3 and 2.4 (2026-12-14)
+
+- **2.3 Библиотека для обучения.** Sizes of training sets (Llama 3 about 15T tokens, Llama 4
+  more than 30T; L1, L4) made tangible with the Harvard collection of 983,004 volumes and 242
+  billion tokens (L58): about 250 thousand tokens a volume, so 15T is about 60 million books,
+  drawn as 61 squares. A scheme of how a crawl becomes a training set (L2, L5). Language shares
+  of the Common Crawl crawl CC-MAIN-2026-47 from its published statistics
+  (`data-sources/common-crawl/`, CSV with SOURCE.md and MANIFEST.tsv; `tools/language_shares.py`):
+  English 42.7%, Russian 5.9%, Polish 1.9%, Lithuanian 0.18%, Belarusian 0.014%. Who pays for
+  books (L53, L54, L57, L59) and models of the past (Ranke L61, Wieszcz-XIX L63).
+- **2.4 Угадать и поправить.** A tiny model trained in the page (`src/lecture2/tiny.js`): it reads
+  letters (35 signs), four letters of context, an embedding, one hidden layer of 64 and a
+  softmax, 5,249 parameters, plain gradient descent, seeded. It learns from the text of lecture 1
+  (about 16 thousand letters). The stage shows the model before training, one step on «плас» → «т»
+  on a copy with the share of one example in a training step (2.9% → 3.4%, "the step is small,
+  so thousands are needed"), then 5,000 steps with the curve of "how many letters it chooses
+  between" (35 → about 6) and samples at steps 0, 300, 1,000, 2,000 and 5,000. Training runs in
+  chunks with setTimeout (requestAnimationFrame stops in a hidden tab); about 12 seconds.
+- Verified: suites green (lecture-2 194 checks, among them the whole training run in Node, the
+  CSV values, every number of the texts against the research rows); browser at desktop and 375
+  px, training run to the end, no horizontal scroll, no new console errors; on a phone the cards
+  of "who pays" scroll a little inside the stage.
