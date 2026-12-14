@@ -25,6 +25,20 @@ Read this first in a new session or on the other machine.
   `node test/run-all.mjs`: manifests ok, 226 + 1069 checks, oracle ok; browser walk at desktop
   and 375 px, light and dark.
 
+## Lecture 2 on 2026-12-14 (in progress, written on the PC)
+
+- Topic "Большие языковые модели и культурное наследие", part 1 "Что такое языковые модели и
+  как они обучаются", 180 min, as lecture 1. Plan `docs/lecture-2-plan.md`, research rows
+  L1-L82 `docs/research-lecture-2.md`, decisions D30-D31.
+- Built: `dist/lecture-2.html`, draft without names screen, questions and report; sections 2.1
+  (Qwen3-0.6B next-token run), 2.2 (tiktoken), 2.3 (training library, Common Crawl languages),
+  2.4 (tiny model trained in the page). `test/lecture-2.mjs` checks every number.
+- Waiting for the Mac: `tools/wsl/lecture2_runs.py` and `tools/wsl/agent_run.py` (Qwen3-1.7B,
+  needs more memory than the PC's WSL has) write `src/lecture2/runs-data.js` and
+  `agent-data.js`. Steps are in the `to-mac` issue of `claude-config`. The Mac only runs them
+  and commits the two data files; the texts of 2.5-2.8 (stage code in
+  `src/lecture2/stages2.js`), questions and report are written from them afterwards.
+
 ## Open items
 
 1. **The author reads lecture 1 as a student** and gives the first review (texts, the AI
