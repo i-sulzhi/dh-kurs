@@ -30,14 +30,10 @@ Read this first in a new session or on the other machine.
 - Topic "Большие языковые модели и культурное наследие", part 1 "Что такое языковые модели и
   как они обучаются", 180 min, as lecture 1. Plan `docs/lecture-2-plan.md`, research rows
   L1-L82 `docs/research-lecture-2.md`, decisions D30-D31.
-- Built: `dist/lecture-2.html`, draft without names screen, questions and report; sections 2.1
-  (Qwen3-0.6B next-token run), 2.2 (tiktoken), 2.3 (training library, Common Crawl languages),
-  2.4 (tiny model trained in the page). `test/lecture-2.mjs` checks every number.
-- Waiting for the Mac: `tools/wsl/lecture2_runs.py` and `tools/wsl/agent_run.py` (Qwen3-1.7B,
-  needs more memory than the PC's WSL has) write `src/lecture2/runs-data.js` and
-  `agent-data.js`. Steps are in the `to-mac` issue of `claude-config`. The Mac only runs them
-  and commits the two data files; the texts of 2.5-2.8 (stage code in
-  `src/lecture2/stages2.js`), questions and report are written from them afterwards.
+- Built: `dist/lecture-2.html`, complete draft (D30-D32): names screen, sections 2.1-2.8,
+  sources, 10 checked and 2 open questions, report. Runs: `tools/wsl/next_token.py`,
+  `tools/wsl/lecture2_runs.py`, `tools/wsl/agent_run.py` (pick CUDA, MPS or the processor).
+  Not on the site yet: add it to `.github/workflows/pages.yml` when the author approves.
 
 ## Open items
 

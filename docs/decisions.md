@@ -490,3 +490,33 @@ L1-L82, from a research subagent; count checked, two surprising rows re-checked)
   CSV values, every number of the texts against the research rows); browser at desktop and 375
   px, training run to the end, no horizontal scroll, no new console errors; on a phone the cards
   of "who pays" scroll a little inside the stage.
+
+## D32. Lecture 2, part 1 complete: sections 2.5-2.8, questions, report (2026-12-14)
+
+- **Runs.** Qwen3-1.7B (base and chat). On the Mac (MPS, float16, commit 756d66d): attention in
+  the Corinth label, the answers of the base model, the assistant and the assistant with
+  thinking to one question on provenance, three references asked for, and agent run 1. On the
+  PC (WSL, bfloat16): the word points again, because the Mac's raw cosines were all about 1
+  (the first position and a few dimensions carry huge values); now each word sits in one carrier
+  phrase, the first positions are left out and every dimension is standardised; and agent run 2.
+  WSL with ~10 GB hung twice with float32 1.7B models; the scripts now pick CUDA, MPS or the
+  processor and save after every part.
+- **2.5** words as points (9 of 20 nearest neighbours in our group; the closest pair, архив and
+  археолог, share their first three tokens, a link to 2.2) and attention («Город» gives 61% to
+  «Коринфе» in layer 14 of 28; mean over 16 heads, first token left out). **2.6** base model,
+  assistant, reasoning, three stages of training. **2.7** two recorded agent runs on Wikidata and
+  Commons: run 1 writes all calls at once and makes up the item id (404); run 2, told to call one
+  tool at a time and not to invent ids, finds 1644, the file and 1912, then writes the
+  photographer as «Прохоров»; METR horizons with their intervals. **2.8** the three references
+  (none found by our web search; Kapitsa was born in 1928), SimpleQA (L41), fabricated references
+  in PubMed Central (L45), what a researcher checks.
+- 10 checked questions, 2 open ones, sources, report with check code and the teacher's panel, as
+  in lecture 1 (answers under the prefix l2.). Timing 150 min of sections, a break, 20 min of
+  questions.
+- Verified: `node test/run-all.mjs` green (lecture-2 715 checks: every number of the texts
+  against the runs and the research rows, data integrity, questions, writing rules on texts,
+  questions and captions); browser walk at desktop and 375 px, light and dark, no console
+  errors, no horizontal scroll; questions answered, report built and its code verified in the
+  teacher's panel. On a phone some stages scroll a little inside (at most about 60 px).
+- Not yet: lecture 2 is not in `.github/workflows/pages.yml`, so it is not on the site; the
+  author checks the be/lt/pl translations of 2.2.

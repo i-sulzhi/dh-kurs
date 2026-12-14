@@ -62,36 +62,46 @@ const bare = (w) => w.replace(/[.,]/g, '');
 export function stage25({ runs }) {
   const P = runs.points, A = runs.attention;
   // 0, 1: the map of words
-  const W = 320, H = 230, pad = 34;
+  const W = 320, H = 260, pad = 34;
   const xs = P.xy.map((p) => p[0]), ys = P.xy.map((p) => p[1]);
   const sx = (x) => pad + (W - 2 * pad) * (x - Math.min(...xs)) / (Math.max(...xs) - Math.min(...xs));
   const sy = (y) => pad / 2 + (H - pad) * (y - Math.min(...ys)) / (Math.max(...ys) - Math.min(...ys));
   const map = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'wmap', role: 'img', 'aria-label': 'Слова как точки, расставленные моделью' });
+  // labels that would overlap are moved down, one line at a time
+  const placed = [];
+  const labelDy = P.words.map((w, i) => ({ i, x: sx(P.xy[i][0]), y: sy(P.xy[i][1]), wd: 6 * w.length }))
+    .sort((p, q) => p.y - q.y).reduce((acc, p) => {
+      let dy = 4;
+      while (placed.some((q) => Math.abs(q.x - p.x) < Math.max(p.wd, q.wd) && Math.abs(q.ly - (p.y + dy)) < 10)) dy += 10;
+      placed.push({ x: p.x, ly: p.y + dy, wd: p.wd });
+      acc[p.i] = dy;
+      return acc;
+    }, []);
   const dots = P.words.map((w, i) => {
     const g = svg('g', { class: `wpt g${groupOf(w)}`, transform: `translate(${sx(P.xy[i][0]).toFixed(1)},${sy(P.xy[i][1]).toFixed(1)})` });
-    g.append(svg('circle', { r: 4 }), svg('text', { x: 6, y: 4 }, w));
+    g.append(svg('circle', { r: 4 }), svg('text', { x: 6, y: labelDy[i] }, w));
     map.append(g);
     return g;
   });
   const legend = el('p', { class: 'note wlegend' }, GROUPS.map((g, i) => el('span', {}, el('i', { class: `sw g${i}` }), ` ${g[0]}, ${g[1]}… `)));
-  const s0 = layer('0', title('Слова как точки'), map, legend,
-    el('p', { class: 'note', text: `Положение слов посчитала модель Qwen3, цвет групп задан нами. Точки показывают ${P.dims ? ru(P.dims) + '-мерное' : 'многомерное'} пространство, сжатое до двух осей, поэтому расстояния на рисунке приблизительны.` }));
 
   const nb = el('ol', { class: 'pbars nb' });
   const nbSay = el('p', { class: 'note', 'aria-live': 'polite' });
   const pickWord = (w) => {
     for (const b of chips.children) b.setAttribute('aria-pressed', String(b.textContent === w));
     dots.forEach((d, i) => d.classList.toggle('dim', P.words[i] !== w && !neighbours(P, w).some((n) => n.w === P.words[i])));
-    const list = neighbours(P, w, 4);
+    const list = neighbours(P, w, 3);
     fill(nb, list.map((x) => el('li', { class: groupOf(x.w) === groupOf(w) ? 'right' : '' },
-      el('span', { class: 'tok', text: x.w }), el('span', { class: 'bar' }, el('i', { style: `width:${Math.max(2, 100 * x.s).toFixed(1)}%` })),
+      el('span', { class: 'tok', text: x.w }), el('span', { class: 'bar' }, el('i', { style: `width:${Math.max(2, 100 * x.s / list[0].s).toFixed(1)}%` })),
       el('span', { class: 'p', text: ru(x.s, 2) }))));
     const same = list.filter((x) => groupOf(x.w) === groupOf(w)).length;
-    nbSay.textContent = `Из четырёх ближайших слов ${same} из той же группы, что и «${w}». Число справа показывает близость, 1 значит полное совпадение направлений.`;
+    nbSay.textContent = `Из трёх ближайших слов ${same} из той же группы, что и «${w}». Чем больше число справа, тем ближе слова.`;
   };
-  const chips = el('div', { class: 'chips' }, ['музей', 'рукопись', 'курган', 'икона', 'негатив'].map((w) =>
+  const chips = el('div', { class: 'chips' }, ['рукопись', 'икона', 'музей', 'курган', 'негатив'].map((w) =>
     el('button', { type: 'button', class: 'chip', text: w, onclick: () => pickWord(w) })));
-  const s1 = layer('1', title('Ближайшие слова'), chips, nb, nbSay);
+  const nbBox = el('div', { class: 'nb-box' }, chips, nb, nbSay);
+  const s0 = layer('0,1', title('Слова как точки'), map, legend, nbBox,
+    el('p', { class: 'note map-note', text: `Положение слов посчитала модель Qwen3 1,7B, цвета групп выбрали мы. Пространство из ${ru(P.dims)} осей сжато до двух.` }));
 
   // 2, 3: attention in the Corinth label
   const city = A.words.findIndex((w) => bare(w) === 'Город');
@@ -106,13 +116,13 @@ export function stage25({ runs }) {
   const draw = () => {
     const list = attentionOf(A, cur.L, cur.w);
     const max = list.length ? list[0].a : 1;
-    fill(sentence, A.words.map((w, j) => {
+    fill(sentence, A.words.flatMap((w, j) => {
       const a = j < cur.w ? A.layers[cur.L][cur.w][j] : 0;
       const b = el('button', { type: 'button', class: `aw${j === cur.w ? ' me' : ''}${j > cur.w ? ' later' : ''}`, text: w,
         style: j < cur.w ? `--a:${(a / max).toFixed(3)}` : null, onclick: () => { if (j > 0) { cur.w = j; draw(); } } });
       return [b, ' '];
     }));
-    fill(att, list.slice(0, 4).map((x) => el('li', {}, el('span', { class: 'tok', text: bare(x.w) }),
+    fill(att, list.slice(0, 3).map((x) => el('li', {}, el('span', { class: 'tok', text: bare(x.w) }),
       el('span', { class: 'bar' }, el('i', { style: `width:${(100 * x.a / max).toFixed(1)}%` })),
       el('span', { class: 'p', text: `${Math.round(100 * x.a)}%` }))));
     layerOut.textContent = ` слой ${cur.L + 1} из ${A.layers.length}`;
@@ -121,13 +131,14 @@ export function stage25({ runs }) {
   slider.addEventListener('input', () => { cur.L = Number(slider.value) - 1; draw(); });
   draw();
   const s2 = layer('2,3', title('Внимание в подписи к сосуду'), sentence,
-    el('div', { class: 'att-ctl', 'data-only': '3' }, slider, layerOut), att, attSay);
+    el('div', { class: 'att-ctl' }, slider, layerOut), att, attSay,
+    el('p', { class: 'note', text: `Нажмите на слово, чтобы увидеть, куда оно смотрит. Внимание показано средним по ${A.heads} головам слоя, первый токен подписи не учитывается.` }));
 
   return {
-    node: el('div', { class: 'stage', role: 'img', 'aria-label': 'Слова как точки и внимание модели' }, s0, s1, s2),
+    node: el('div', { class: 'stage', role: 'img', 'aria-label': 'Слова как точки и внимание модели' }, s0, s2),
     show(i) {
-      if (i === 1 && !chips.querySelector('[aria-pressed="true"]')) pickWord('музей');
-      if (i === 0) dots.forEach((d) => d.classList.remove('dim'));
+      if (i === 1 && !chips.querySelector('[aria-pressed="true"]')) pickWord('рукопись');
+      if (i === 0) { dots.forEach((d) => d.classList.remove('dim')); for (const b of chips.children) b.setAttribute('aria-pressed', 'false'); }
       if (i === 2) { cur = { L: best, w: city }; slider.value = String(best + 1); draw(); }
     },
   };
@@ -152,7 +163,7 @@ export function stage26({ runs }) {
   const s0 = layer('0', title('Базовая модель продолжает текст'), q(), box('base', 'Qwen3 1,7B, базовая', firstSentences(plain(Ans.base.text), 5)),
     el('p', { class: 'note', text: 'Базовая модель не знает, что её спросили. Она продолжает документ, в котором встретился такой вопрос.' }));
   const s1 = layer('1', title('Ассистент отвечает'), q(), box('chat', 'Qwen3 1,7B, ассистент', firstSentences(plain(Ans.chat.text), 6)),
-    el('p', { class: 'note', text: 'Та же модель после дообучения на диалогах. Ответ построен как ответ, а не как продолжение.' }));
+    el('p', { class: 'note', text: 'Та же модель после дообучения на диалогах. Ответ построен как ответ, с определением и списком.' }));
   const thinkWords = Ans.think.thinking.split(/\s+/).filter(Boolean).length;
   const s2 = layer('2', title('Модель рассуждает перед ответом'), q(),
     el('details', { class: 'chat-a think' }, el('summary', { text: `Рассуждение, ${thinkWords} ${plural(thinkWords, 'слово', 'слова', 'слов')}` }), el('p', { text: plain(Ans.think.thinking) })),
@@ -188,7 +199,7 @@ export const HORIZON = [
   { model: 'GPT-6 Astra', date: 2026.88, h: 40, lo: 13, hi: 2645 },
 ];
 
-export function stage27({ agent }) {
+export function stage27({ agent, agentOne }) {
   // 0: the loop
   const loop = el('ol', { class: 'loop' },
     el('li', {}, el('strong', { text: 'Модель' }), el('span', { text: 'читает задачу и всё, что уже произошло, и пишет следующий шаг' })),
@@ -198,27 +209,35 @@ export function stage27({ agent }) {
   const tools = el('ul', { class: 'tools-l' }, agent.tools.map((t) => el('li', {}, el('code', { text: t.name }), ` ${t.description}`)));
   const s0 = layer('0', title('Агент это модель, инструменты и цикл'), loop, el('p', { class: 'q', text: 'Инструменты в этом запуске' }), tools);
 
-  // 1, 2: the recorded steps
-  const steps = agent.steps;
-  let k = 0;
-  const pos = el('span', { class: 'note' });
-  const body = el('div', { class: 'agent-step' });
-  const draw = () => {
-    const s = steps[k];
-    pos.textContent = `Шаг ${k + 1} из ${steps.length}, ${ru(s.seconds)} с`;
-    fill(body,
-      s.thinking ? el('details', { class: 'think' }, el('summary', { text: 'Рассуждение модели' }), el('p', { text: s.thinking })) : null,
-      s.calls.map((c) => [el('p', { class: 'call' }, el('span', { class: 'who', text: 'Вызов' }), el('code', { text: callText(c) })),
-        el('pre', { class: 'result', text: resultText(c.result) })]),
-      s.text && !s.calls.length ? el('div', { class: 'chat-a chat' }, el('span', { class: 'who', text: 'Ответ агента' }), el('p', { text: plain(s.text) })) : null);
-    prev.disabled = k === 0;
-    next.disabled = k === steps.length - 1;
+  // 1, 2: two recorded runs, step by step
+  const runView = (run, label) => {
+    const steps = run.steps;
+    let k = 0;
+    const pos = el('span', { class: 'note' });
+    const body = el('div', { class: 'agent-step' });
+    const prev = el('button', { type: 'button', class: 'step-btn', text: '‹', 'aria-label': 'Предыдущий шаг' });
+    const next = el('button', { type: 'button', class: 'step-btn', text: '›', 'aria-label': 'Следующий шаг' });
+    const draw = () => {
+      const s = steps[k];
+      pos.textContent = `Шаг ${k + 1} из ${steps.length}`;
+      fill(body,
+        s.thinking ? el('details', { class: 'think' }, el('summary', { text: 'Рассуждение модели (по-английски)' }), el('p', { text: s.thinking })) : null,
+        s.calls.flatMap((c) => [el('p', { class: 'call' }, el('span', { class: 'who', text: 'Вызов' }), el('code', { text: callText(c) })),
+          el('pre', { class: `result${c.result && c.result.error ? ' err' : ''}`, text: resultText(c.result) })]),
+        s.text && !s.calls.length ? el('div', { class: 'chat-a chat' }, el('span', { class: 'who', text: 'Ответ агента' }), el('p', { text: plain(s.text) })) : null);
+      prev.disabled = k === 0;
+      next.disabled = k === steps.length - 1;
+    };
+    prev.addEventListener('click', () => { k = Math.max(0, k - 1); draw(); });
+    next.addEventListener('click', () => { k = Math.min(steps.length - 1, k + 1); draw(); });
+    draw();
+    return { node: [title(label), el('div', { class: 'stepper' }, prev, pos, next), body], reset() { k = 0; draw(); } };
   };
-  const prev = el('button', { type: 'button', class: 'step-btn', text: '‹', 'aria-label': 'Предыдущий шаг', onclick: () => { k = Math.max(0, k - 1); draw(); } });
-  const next = el('button', { type: 'button', class: 'step-btn', text: '›', 'aria-label': 'Следующий шаг', onclick: () => { k = Math.min(steps.length - 1, k + 1); draw(); } });
-  draw();
-  const s1 = layer('1,2', title('Запись настоящего запуска'), el('p', { class: 'task-l' }, el('span', { class: 'who', text: 'Задача' }), agent.task),
-    el('div', { class: 'stepper' }, prev, pos, next), body);
+  const RA = runView(agent, 'Запуск 1. Все вызовы сразу');
+  const RB = runView(agentOne, 'Запуск 2. По одному вызову');
+  const task = el('p', { class: 'task-l' }, el('span', { class: 'who', text: 'Задача' }), agent.task);
+  const s1 = layer('1', task.cloneNode(true), RA.node);
+  const s2 = layer('2', task, RB.node);
 
   // 3: time horizons on a log scale
   const W = 320, H = 200, L = 46, B = 26;
@@ -238,7 +257,7 @@ export function stage27({ agent }) {
   });
   const s3 = layer('3', title('Насколько длинные задачи решают агенты'), ch,
     el('p', { class: 'note', text: 'Длина задачи измерена временем, которое на неё тратит специалист. Точка показывает задачи, которые агент решает в половине случаев, вертикальная линия диапазон, в котором METR уверен на 95%.' }));
-  return { node: el('div', { class: 'stage', role: 'img', 'aria-label': 'Агент, запись его работы и рост длины задач' }, s0, s1, s3), show(i) { if (i === 1) { k = 0; draw(); } if (i === 2) { k = steps.length - 1; draw(); } } };
+  return { node: el('div', { class: 'stage', role: 'img', 'aria-label': 'Агент, запись его работы и рост длины задач' }, s0, s1, s2, s3), show(i) { if (i === 1) RA.reset(); if (i === 2) RB.reset(); } };
 }
 
 // ---------------------------------------------------------------- 2.8
@@ -252,30 +271,31 @@ export const SIMPLEQA = [
 export const FABRICATED = [{ year: '2023', n: 2828 }, { year: '2025', n: 458 }, { year: '2026', n: 277 }];
 
 export function stage28({ runs, refsChecked }) {
-  const s0 = layer('0', title('Модель называет статьи'),
+  const s0 = layer('0,1', title('Модель называет статьи'),
     el('p', { class: 'chat-q' }, el('span', { class: 'who', text: 'Вопрос' }), runs.refs.prompt),
     el('ol', { class: 'refs' }, refsChecked.map((r) => el('li', { class: r.found ? 'ok' : 'no' },
       el('p', { text: r.text }), el('p', { class: 'verdict', text: r.verdict })))),
-    el('p', { class: 'note', text: 'Ответ модели Qwen3 1,7B. Каждую ссылку мы искали в каталогах и поисковиках по названию и авторам.' }));
+    el('p', { class: 'note', text: 'Ответ модели Qwen3 1,7B. Каждую ссылку мы искали в интернете по названию, автору и журналу.' }));
   const seg = (p) => el('div', { class: 'sqa' }, el('span', { class: 'tok', text: p.model }),
     el('span', { class: 'sqa-bar' }, el('i', { class: 'right', style: `width:${p.right}%` }), el('i', { class: 'wrong', style: `width:${p.wrong}%` }), el('i', { class: 'abstain', style: `width:${p.abstain}%` })),
     el('span', { class: 'p', text: `${p.right} / ${p.wrong} / ${p.abstain}` }));
-  const s1 = layer('1', title('Угадывать выгоднее, чем молчать'), SIMPLEQA.map(seg),
+  const s1 = layer('2', title('Угадывать выгоднее, чем молчать'), SIMPLEQA.map(seg),
     el('p', { class: 'note wlegend' }, el('span', {}, el('i', { class: 'sw right' }), ' верно '), el('span', {}, el('i', { class: 'sw wrong' }), ' неверно '), el('span', {}, el('i', { class: 'sw abstain' }), ' «не знаю»')),
     el('p', { class: 'note', text: 'Ответы двух моделей OpenAI на вопросы о фактах, проценты. Если считать только верные ответы, первая модель выглядит чуть лучше, хотя ошибается втрое чаще.' }));
-  const maxR = 1 / FABRICATED[2].n;
-  const s2 = layer('2', title('Выдуманные ссылки в медицинских статьях'),
-    el('ol', { class: 'pbars fab' }, FABRICATED.map((f) => el('li', {}, el('span', { class: 'tok', text: f.year }),
-      el('span', { class: 'bar' }, el('i', { style: `width:${(100 * (1 / f.n) / maxR).toFixed(1)}%` })),
-      el('span', { class: 'p', text: `1 из ${ru(f.n)}` })))),
-    el('p', { class: 'note', text: 'Доля статей в PubMed Central, где есть хотя бы одна ссылка на несуществующую работу. 2026 год это первые семь недель.' }));
   const checks = [
-    ['Ссылка', 'Найдите работу в каталоге по названию, а не по ссылке из ответа.'],
+    ['Ссылка', 'Найдите работу в каталоге сами, по названию и автору.'],
     ['Цитата', 'Откройте источник и найдите эти слова.'],
-    ['Число и дата', 'Сверьте с первоисточником, у модели они правдоподобны чаще, чем верны.'],
+    ['Число и дата', 'Сверьте с первоисточником. Правдоподобное число у модели не обязательно верное.'],
     ['Редкий факт', 'Чем реже о нём писали, тем вероятнее, что модель его угадала.'],
     ['Повтор', 'Спросите ещё раз. Если ответ меняется, модель не знает.'],
   ];
-  const s3 = layer('3', title('Что проверяет исследователь'), el('ul', { class: 'checks' }, checks.map(([h, t]) => el('li', {}, el('strong', { text: h }), el('span', { text: t })))));
-  return { node: el('div', { class: 'stage', role: 'img', 'aria-label': 'Ошибки моделей и их проверка' }, s0, s1, s2, s3) };
+  const CHECKS_BOX = el('div', { class: 'checks-box' }, el('p', { class: 's-title', text: 'Что проверяет исследователь' }), el('ul', { class: 'checks' }, checks.map(([h, t]) => el('li', {}, el('strong', { text: h }), el('span', { text: t })))));
+  const maxR = 1 / FABRICATED[2].n;
+  const s2 = layer('3', title('Выдуманные ссылки в медицинских статьях'),
+    el('ol', { class: 'pbars fab' }, FABRICATED.map((f) => el('li', {}, el('span', { class: 'tok', text: f.year }),
+      el('span', { class: 'bar' }, el('i', { style: `width:${(100 * (1 / f.n) / maxR).toFixed(1)}%` })),
+      el('span', { class: 'p', text: `1 из ${ru(f.n)}` })))),
+    el('p', { class: 'note', text: 'Доля статей в PubMed Central, где есть хотя бы одна ссылка на несуществующую работу. 2026 год это первые семь недель.' }),
+    CHECKS_BOX);
+  return { node: el('div', { class: 'stage', role: 'img', 'aria-label': 'Ошибки моделей и их проверка' }, s0, s1, s2) };
 }

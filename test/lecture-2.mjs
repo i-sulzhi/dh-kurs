@@ -13,6 +13,13 @@ import { ending, showTok, LIBRARY, volumesFor, TRAIN_STEPS, CHECKPOINTS } from '
 import { LANGS } from '../src/lecture2/languages-data.js';
 import { TinyModel, ALPHABET } from '../src/lecture2/tiny.js';
 import { LECTURE1_TEXT } from '../src/pages/lecture-2.js';
+import { RUNS } from '../src/lecture2/runs-data.js';
+import { AGENT } from '../src/lecture2/agent-data.js';
+import { AGENT as AGENT_ONE } from '../src/lecture2/agent-one-data.js';
+import { REFS_CHECKED } from '../src/lecture2/refs-check.js';
+import { questions, openQuestions } from '../src/lecture2/questions.js';
+import { SOURCES } from '../src/lecture2/sources.js';
+import { GROUPS, groupOf, neighbours, sameGroupShare, attentionOf, strongestLayer, firstSentences, plain, callText, resultText, HORIZON, SIMPLEQA, FABRICATED } from '../src/lecture2/stages2.js';
 
 let passed = 0;
 const failed = [];
@@ -101,16 +108,106 @@ ok(CHECKPOINTS.at(-1) === TRAIN_STEPS && s0 !== tm.sample('цифровая ко
 const t2b = new TinyModel(LECTURE1_TEXT);
 ok(t2b.sample('цифровая копия', 50) === s0, '2.4: the run is seeded, the same every time');
 
+// --- 2.5: points and attention (runs-data.js)
+const t5 = text('s5');
+const PT = RUNS.points, AT = RUNS.attention;
+ok(RUNS.base.model === 'Qwen/Qwen3-1.7B-Base' && /^[0-9a-f]{40}$/.test(RUNS.base.revision), '2.5: base model and revision recorded');
+ok(PT.words.length === 20 && GROUPS.flat().length === 20 && PT.words.every((w) => groupOf(w) >= 0), '2.5: twenty words, each in one of our groups');
+ok(PT.sim.every((r, i) => r.length === 20 && Math.abs(r[i] - 1) < 1e-3 && r.every((v, j) => Math.abs(v - PT.sim[j][i]) < 1e-3 && Number.isFinite(v))), '2.5: similarities square, symmetric, 1 on the diagonal');
+ok(PT.sim.flat().filter((v) => v > 0.99).length === 20, '2.5: no two different words have similarity 1 (the degenerate run is gone)');
+ok(PT.dims === 2048 && t5.includes('2048 чисел') && t5.includes('2048 осями'), '2.5: 2048 dimensions');
+const sg = sameGroupShare(PT);
+ok(sg.hits === 9 && sg.of === 20 && t5.includes('У 9 слов из 20'), `2.5: 9 of 20 nearest neighbours in the same group (${sg.hits})`);
+const top = PT.words.flatMap((w, i) => PT.words.map((v, j) => ({ w, v, s: PT.sim[i][j] })).filter((x) => x.w < x.v)).sort((a, b) => b.s - a.s)[0];
+ok([top.w, top.v].sort().join() === 'археолог,архив' && t5.includes('ближе всех друг к другу архив и археолог'), '2.5: the closest pair is archive and archaeologist');
+for (const [a, b] of [['рукопись', 'летопись'], ['икона', 'фреска'], ['галерея', 'выставка'], ['фотография', 'снимок']]) {
+  ok(neighbours(PT, a, 1)[0].w === b && t5.includes(`${a} и ${b}`), `2.5: ${a} is nearest to ${b}`);
+}
+ok(AT.layers.length === 28 && AT.heads === 16 && t5.includes('Слоёв у модели 28') && t5.includes('16 голов'), '2.5: 28 layers, 16 heads');
+const city = AT.words.indexOf('Город'), kor = AT.words.indexOf('Коринфе.');
+const bestL = strongestLayer(AT, city, kor);
+ok(bestL === 13 && t5.includes('В 14-м слое из 28'), '2.5: «Город» looks most at «Коринфе» in layer 14');
+ok(attentionOf(AT, bestL, city)[0].w === 'Коринфе.' && Math.round(100 * AT.layers[bestL][city][kor]) === 61 && t5.includes('61% внимания'), '2.5: 61% of the attention');
+ok(AT.layers.every((L) => L.every((r, i) => i === 0 || Math.abs(r.reduce((a, b) => a + b, 0) - 1) < 0.02)), '2.5: attention of each word sums to 1');
+ok(row('L50').includes('quarter of the prompts') && t5.includes('примерно в четверти'), '2.5: a quarter of the prompts (L50)');
+
+// --- 2.6: three kinds of model (runs-data.js)
+const t6 = text('s6');
+ok(RUNS.chat.model === 'Qwen/Qwen3-1.7B' && t6.includes(RUNS.question.replace('?', '')), '2.6: chat model and the question');
+ok(/^\s*Какие/.test(RUNS.answers.base.text) && (RUNS.answers.base.text.split('?').length > 3), '2.6: the base model first writes more questions');
+ok(/документ/.test(RUNS.answers.chat.text) && /музыкальн/.test(RUNS.answers.chat.text) && t6.includes('«музыкальном»'), '2.6: the assistant calls provenance a document and writes «музыкальн»');
+const thinkWords = RUNS.answers.think.thinking.split(/\s+/).filter(Boolean).length;
+ok(thinkWords === 228 && t6.includes('228 слов'), `2.6: 228 words of thinking (${thinkWords})`);
+ok(/1920/.test(RUNS.answers.think.text) && t6.includes('1920 года'), '2.6: the made-up example of 1920');
+ok(row('L16').includes('InstructGPT') && row('L17').includes('principles') && row('L20').includes('12 Sept 2024') && row('L21').includes('22 Jan 2025'), '2.6: InstructGPT, principles, o1 2024, R1 2025 (L16, L17, L20, L21)');
+ok(row('L49').includes('36+59') && t6.includes('на сложение'), '2.6: the addition example (L49)');
+ok(firstSentences('А. Б. В.', 2) === 'А. Б. …' && plain('**x**\n### y') === 'x\ny', '2.6: answer helpers');
+
+// --- 2.7: the agent runs (agent-data.js from the Mac, agent-one-data.js from the PC)
+const t7 = text('s7');
+ok(AGENT.model === 'Qwen/Qwen3-1.7B' && AGENT_ONE.model === AGENT.model && AGENT.task === AGENT_ONE.task, '2.7: both runs use the same model and task');
+const callsA = AGENT.steps.flatMap((s) => s.calls);
+ok(AGENT.steps[0].calls.length === 3 && callsA[0].result[0].id === 'Q4154193', '2.7: run 1 writes three calls at once and finds Q4154193');
+ok(callsA[1].arguments.id !== 'Q4154193' && /404/.test(callsA[1].result.error) && t7.includes('придумала его'), '2.7: run 1 makes up the id and gets an error');
+const callsB = AGENT_ONE.steps.flatMap((s) => s.calls);
+ok(AGENT_ONE.system && AGENT_ONE.steps.every((s) => s.calls.length <= 1) && AGENT_ONE.finished, '2.7: run 2 makes one call per step and finishes');
+const item = callsB.find((c) => c.name === 'wikidata_item').result, file = callsB.find((c) => c.name === 'commons_file').result;
+ok(item['дата основания'] === '1644' && item['изображение'] === 'Gorskii 04658u.jpg' && file.date === '1912' && /Prokudin-Gorskii/.test(file.author), '2.7: the tools return 1644, the file name and 1912');
+ok(t7.includes('год основания 1644') && t7.includes('в 1912 году'), '2.7: the text states 1644 and 1912');
+const answerB = AGENT_ONE.steps.at(-1).text;
+ok(/Прохоров/.test(answerB) && !/Прокудин/.test(answerB) && t7.includes('«Прохоров»'), '2.7: the final answer garbles the name');
+ok(callText({ name: 'f', arguments: { id: 'Q1' } }) === 'f("Q1")' && !resultText({ a: 1 }).includes('{'), '2.7: call and result helpers');
+ok(row('L26').includes('25 Nov 2024') && t7.includes('С 2024 года') && t7.includes('MCP'), '2.7: MCP 2024 (L26)');
+ok(row('L30').includes('about 50 minutes') && t7.includes('около 50 минут'), '2.7: 50 minutes (L30)');
+ok(row('L32').includes('40 h') && row('L32').includes('3.6 months') && row('L32').includes('16 h') && t7.includes('около 40 часов')
+  && t7.includes('три с половиной месяца') && t7.includes('выше 16 часов'), '2.7: 40 h, 3.6 months, 16 h (L32)');
+ok(row('L32').includes('12-1253') && row('L32').includes('13-2645') && t7.includes('от 12 часов до тысяч часов')
+  && HORIZON.find((h) => h.model === 'Claude Opus 5.5').lo === 12 && HORIZON.find((h) => h.model === 'GPT-6 Astra').hi === 2645, '2.7: the intervals (L32)');
+ok(row('L31').includes('170-729') && HORIZON[1].h * 60 === 320, '2.7: Opus 4.5 at 320 min (L31)');
+
+// --- 2.8: errors (runs-data.js refs, refs-check.js, L40-L45)
+const t8 = text('s8');
+ok(REFS_CHECKED.length === 3 && REFS_CHECKED.every((r) => !r.found), '2.8: three references, none found');
+for (const [name, year] of [['Капица', '1930'], ['Михайлов', '1945'], ['Смирнов', '1957']]) {
+  ok(RUNS.refs.text.includes(name) && RUNS.refs.text.includes(year) && REFS_CHECKED.some((r) => r.text.includes(name) && r.text.includes(year)), `2.8: the checked list has ${name}, ${year} as the model wrote`);
+}
+ok(t8.includes('С. А. Капица в 1930 году') && t8.includes('родился в 1928 году'), '2.8: Kapitsa 1930 and 1928');
+ok(row('L41').includes('abstains 52%, accurate 22%, wrong 26%') && row('L41').includes('abstains 1%, accurate 24%, wrong 75%')
+  && SIMPLEQA[0].right === 24 && SIMPLEQA[0].wrong === 75 && SIMPLEQA[1].right === 22 && SIMPLEQA[1].wrong === 26 && SIMPLEQA[1].abstain === 52
+  && t8.includes('верно в 24% вопросов и ошибалась в 75%') && t8.includes('верно в 22% вопросов, ошибалась в 26%'), '2.8: SimpleQA numbers (L41)');
+ok(SIMPLEQA.every((p) => p.right + p.wrong + p.abstain === 100) && Math.round(75 / 26) === 3 && t8.includes('втрое чаще'), '2.8: three times as many errors');
+ok(row('L45').includes('1 in 2,828') && row('L45').includes('1 in 277') && FABRICATED[0].n === 2828 && FABRICATED[2].n === 277
+  && t8.includes('одна медицинская статья из 2828') && t8.includes('одна из 277'), '2.8: fabricated references (L45)');
+ok(row('L45').includes('1 in 458') && FABRICATED[1].n === 458, '2.8: 2025 (L45)');
+ok(row('L42').includes('over 60%') && t8.includes('больше чем в 60% запросов'), '2.8: AI search 60% (L42)');
+
+// --- questions and sources
+ok(questions.length === 10 && openQuestions.length === 2 && new Set(questions.map((q) => q.id)).size === 10, 'ten checked questions, two open, unique ids');
+for (const q of questions) {
+  if (q.kind === 'single') ok(q.options.filter((o) => o.right).length === 1 && q.options.every((o) => o.why), `question ${q.num}: one right option, every option explained`);
+  if (q.kind === 'multi') ok(q.options.some((o) => o.right) && q.options.every((o) => o.why), `question ${q.num}: options explained`);
+  if (q.kind === 'match') ok(q.pairs.every((p) => p.to >= 0 && p.to < q.to.length), `question ${q.num}: pairs point to columns`);
+  if (q.kind === 'order') ok(q.items.length >= 3, `question ${q.num}: order has items`);
+  ok(q.explain && q.prompt, `question ${q.num}: prompt and explanation`);
+}
+ok(questions[1].options[1].why.includes('29 токенов против 10') && TOKENS.samples.find((x) => x.id === 'be').pieces.cl100k_base.count === 29
+  && TOKENS.samples.find((x) => x.id === 'en').pieces.cl100k_base.count === 10, 'question 2: 29 against 10 tokens');
+ok(questions[2].options[0].why.includes('0,014%') && questions[2].options[0].why.includes('42,7%'), 'question 3: language shares');
+ok(questions[7].options[1].why.includes('от 12 до более чем 1000 часов'), 'question 8: the interval');
+ok(SOURCES.flatMap((g) => g.items).every((it) => it.ref && (!it.url || /^https:\/\//.test(it.url))), 'sources: every item has a reference, links are https');
+
 // --- writing rules (D14)
-const prose = [lecture.idea, ...sections.flatMap((s) => s.text)];
+const prose = [lecture.idea, ...sections.flatMap((s) => s.text),
+  ...questions.flatMap((q) => [q.prompt, q.explain, ...(q.options || []).flatMap((o) => [o.text, o.why]), ...(q.pairs || []).map((p) => p.text), ...(q.items || []).map((i) => i.text)]),
+  ...openQuestions.map((q) => q.prompt)];
 for (const s of prose) {
   ok(!s.includes('—'), `no em dash: ${s.slice(0, 50)}`);
   ok(!/[а-яё»)]: (?!«)/i.test(s), `no colon in prose: ${s.slice(0, 50)}`);
   ok(!/, а не /.test(s), `no "а не" contrast: ${s.slice(0, 50)}`);
 }
-for (const m of readFileSync('src/lecture2/stages.js', 'utf8').matchAll(/'([^'\n]*[а-яё][^'\n]*)'|`([^`\n]*[а-яё][^`\n]*)`/gi)) {
+for (const m of ['src/lecture2/stages.js', 'src/lecture2/stages2.js', 'src/lecture2/refs-check.js'].map((f) => readFileSync(f, 'utf8')).join('\n').matchAll(/'([^'\n]*[а-яё][^'\n]*)'|`([^`\n]*[а-яё][^`\n]*)`/gi)) {
   const c = m[1] || m[2];
-  ok(!c.includes('—') && !/[а-яё]: /i.test(c), `stage caption follows the rules: ${c.slice(0, 50)}`);
+  ok(!c.includes('—') && !/[а-яё]: /i.test(c) && !/, а не /.test(c), `stage caption follows the rules: ${c.slice(0, 50)}`);
 }
 
 console.log(`lecture-2: ${passed} checks passed${failed.length ? `, ${failed.length} FAILED:` : ''}`);
