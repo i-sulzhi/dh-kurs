@@ -193,8 +193,8 @@ export class TaskView {
       return el('ol', { class: 'order' }, a.map((id, i) => el('li', { class: off && id === s.items[i].id ? 'right' : '' },
         el('span', { class: 'order-text', text: byId[id].text }),
         el('span', { class: 'order-btns' },
-          el('button', { type: 'button', class: 'step', 'aria-label': `${T.up}: ${byId[id].text}`, text: '↑', disabled: off || i === 0, onclick: () => move(i, -1) }),
-          el('button', { type: 'button', class: 'step', 'aria-label': `${T.down}: ${byId[id].text}`, text: '↓', disabled: off || i === a.length - 1, onclick: () => move(i, 1) })))));
+          el('button', { type: 'button', class: 'ord-btn', 'aria-label': `${T.up}: ${byId[id].text}`, text: '↑', disabled: off || i === 0, onclick: () => move(i, -1) }),
+          el('button', { type: 'button', class: 'ord-btn', 'aria-label': `${T.down}: ${byId[id].text}`, text: '↓', disabled: off || i === a.length - 1, onclick: () => move(i, 1) })))));
     }
     if (s.kind === 'match') {
       return el('div', { class: 'match' }, s.pairs.map((p, i) => {
@@ -214,7 +214,7 @@ export class TaskView {
     }
     if (s.kind === 'open') {
       const count = el('small', { class: 'note words', 'aria-live': 'polite' });
-      const showCount = (v) => { const n = wordCount(v); count.textContent = `${n} ${plural(n, 'слово', 'слова', 'слов')}. ${T.saved}`; };
+      const showCount = (v) => { const n = wordCount(v); const short = s.minWords && n > 0 && n < s.minWords ? ` Нужно хотя бы ${s.minWords} ${plural(s.minWords, 'слово', 'слова', 'слов')}.` : ''; count.textContent = `${n} ${plural(n, 'слово', 'слова', 'слов')}.${short} ${T.saved}`; };
       const area = el('textarea', { rows: 8, 'aria-label': s.prompt,
         oninput: (e) => { this.saved = { ...this.saved, answer: e.target.value }; this.io.set(this.saved); this.onChange(this); showCount(e.target.value); } });
       area.value = a || '';

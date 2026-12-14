@@ -62,24 +62,32 @@ const bare = (w) => w.replace(/[.,]/g, '');
 export function stage25({ runs }) {
   const P = runs.points, A = runs.attention;
   // 0, 1: the map of words
-  const W = 320, H = 260, pad = 34;
+  const W = 320, H = 290, pad = 34;
+  const yMax = H - 44; // room below for labels pushed down
   const xs = P.xy.map((p) => p[0]), ys = P.xy.map((p) => p[1]);
   const sx = (x) => pad + (W - 2 * pad) * (x - Math.min(...xs)) / (Math.max(...xs) - Math.min(...xs));
-  const sy = (y) => pad / 2 + (H - pad) * (y - Math.min(...ys)) / (Math.max(...ys) - Math.min(...ys));
+  const sy = (y) => pad / 2 + (yMax - pad / 2) * (y - Math.min(...ys)) / (Math.max(...ys) - Math.min(...ys));
   const map = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'wmap', role: 'img', 'aria-label': 'Слова как точки, расставленные моделью' });
   // labels that would overlap are moved down, one line at a time
   const placed = [];
-  const labelDy = P.words.map((w, i) => ({ i, x: sx(P.xy[i][0]), y: sy(P.xy[i][1]), wd: 6 * w.length }))
-    .sort((p, q) => p.y - q.y).reduce((acc, p) => {
-      let dy = 4;
-      while (placed.some((q) => Math.abs(q.x - p.x) < Math.max(p.wd, q.wd) && Math.abs(q.ly - (p.y + dy)) < 10)) dy += 10;
-      placed.push({ x: p.x, ly: p.y + dy, wd: p.wd });
-      acc[p.i] = dy;
-      return acc;
-    }, []);
+  // each label is a box [left, right] beside its dot (to the left near the right edge)
+  const boxes = P.words.map((w, i) => {
+    const x = sx(P.xy[i][0]), wd = 6.6 * w.length + 4, end = x + 6 + wd > W;
+    return { i, x, y: sy(P.xy[i][1]), end, l: end ? x - 6 - wd : x + 6, r: end ? x - 6 : x + 6 + wd };
+  });
+  const labelDy = boxes.slice().sort((p, q) => p.y - q.y).reduce((acc, p) => {
+    let dy = 4;
+    while (placed.some((q) => p.l < q.r && q.l < p.r && Math.abs(q.ly - (p.y + dy)) < 13)) dy += 13;
+    placed.push({ l: p.l, r: p.r, ly: p.y + dy });
+    acc[p.i] = dy;
+    return acc;
+  }, []);
   const dots = P.words.map((w, i) => {
-    const g = svg('g', { class: `wpt g${groupOf(w)}`, transform: `translate(${sx(P.xy[i][0]).toFixed(1)},${sy(P.xy[i][1]).toFixed(1)})` });
-    g.append(svg('circle', { r: 4 }), svg('text', { x: 6, y: labelDy[i] }, w));
+    const g = svg('g', { class: `wpt g${groupOf(w)}`, transform: `translate(${sx(P.xy[i][0]).toFixed(1)},${sy(P.xy[i][1]).toFixed(1)})`, tabindex: '0', role: 'button', 'aria-label': w });
+    if (labelDy[i] !== 4) g.append(svg('line', { x1: 0, y1: 0, x2: boxes[i].end ? -6 : 6, y2: labelDy[i] - 4, class: 'lead' }));
+    g.append(svg('circle', { r: 4 }), svg('text', { x: boxes[i].end ? -6 : 6, y: labelDy[i], 'text-anchor': boxes[i].end ? 'end' : 'start' }, w));
+    g.addEventListener('click', () => pickWord(w));
+    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickWord(w); } });
     map.append(g);
     return g;
   });
@@ -95,11 +103,11 @@ export function stage25({ runs }) {
       el('span', { class: 'tok', text: x.w }), el('span', { class: 'bar' }, el('i', { style: `width:${Math.max(2, 100 * x.s / list[0].s).toFixed(1)}%` })),
       el('span', { class: 'p', text: ru(x.s, 2) }))));
     const same = list.filter((x) => groupOf(x.w) === groupOf(w)).length;
-    nbSay.textContent = `Из трёх ближайших слов ${same} из той же группы, что и «${w}». Чем больше число справа, тем ближе слова.`;
+    nbSay.textContent = `Из трёх ближайших слов ${same} из той же группы, что и «${w}». Сходство меряется от −1 до 1. У этой модели оно и у близких слов невелико, поэтому смотрите на порядок соседей.`;
   };
   const chips = el('div', { class: 'chips' }, ['рукопись', 'икона', 'музей', 'курган', 'негатив'].map((w) =>
     el('button', { type: 'button', class: 'chip', text: w, onclick: () => pickWord(w) })));
-  const nbBox = el('div', { class: 'nb-box' }, chips, nb, nbSay);
+  const nbBox = el('div', { class: 'nb-box' }, el('p', { class: 'note', text: 'Нажмите на любое слово на карте или на кнопку.' }), chips, nb, nbSay);
   const s0 = layer('0,1', title('Слова как точки'), map, legend, nbBox,
     el('p', { class: 'note map-note', text: `Положение слов посчитала модель Qwen3 1,7B, цвета групп выбрали мы. Пространство из ${ru(P.dims)} осей сжато до двух.` }));
 
@@ -132,7 +140,7 @@ export function stage25({ runs }) {
   draw();
   const s2 = layer('2,3', title('Внимание в подписи к сосуду'), sentence,
     el('div', { class: 'att-ctl' }, slider, layerOut), att, attSay,
-    el('p', { class: 'note', text: `Нажмите на слово, чтобы увидеть, куда оно смотрит. Внимание показано средним по ${A.heads} головам слоя, первый токен подписи не учитывается.` }));
+    el('p', { class: 'note', text: `Нажмите на слово, чтобы увидеть, куда оно смотрит. Внимание показано средним по ${A.heads} головам слоя. Первый токен любого текста получает большую долю внимания почти независимо от смысла, поэтому мы его не учитываем и считаем доли без него.` }));
 
   return {
     node: el('div', { class: 'stage', role: 'img', 'aria-label': 'Слова как точки и внимание модели' }, s0, s2),
@@ -159,15 +167,16 @@ export const plain = (s) => s.replace(/\*\*|__|`/g, '').replace(/^#+\s*/gm, '').
 export function stage26({ runs }) {
   const Q = runs.question, Ans = runs.answers;
   const q = () => el('p', { class: 'chat-q' }, el('span', { class: 'who', text: 'Вопрос' }), Q);
-  const box = (cls, who, text) => el('div', { class: `chat-a ${cls}` }, el('span', { class: 'who', text: who }), el('p', { text }));
+  const box = (cls, who, text, full) => el('div', { class: `chat-a ${cls}` }, el('span', { class: 'who', text: who }), el('p', { text }),
+    full && full !== text ? el('details', { class: 'full' }, el('summary', { text: 'Весь ответ' }), el('p', { text: full })) : null);
   const s0 = layer('0', title('Базовая модель продолжает текст'), q(), box('base', 'Qwen3 1,7B, базовая', firstSentences(plain(Ans.base.text), 5)),
     el('p', { class: 'note', text: 'Базовая модель не знает, что её спросили. Она продолжает документ, в котором встретился такой вопрос.' }));
-  const s1 = layer('1', title('Ассистент отвечает'), q(), box('chat', 'Qwen3 1,7B, ассистент', firstSentences(plain(Ans.chat.text), 6)),
+  const s1 = layer('1', title('Ассистент отвечает'), q(), box('chat', 'Qwen3 1,7B, ассистент', firstSentences(plain(Ans.chat.text), 6), plain(Ans.chat.text)),
     el('p', { class: 'note', text: 'Та же модель после дообучения на диалогах. Ответ построен как ответ, с определением и списком.' }));
   const thinkWords = Ans.think.thinking.split(/\s+/).filter(Boolean).length;
   const s2 = layer('2', title('Модель рассуждает перед ответом'), q(),
     el('details', { class: 'chat-a think' }, el('summary', { text: `Рассуждение, ${thinkWords} ${plural(thinkWords, 'слово', 'слова', 'слов')}` }), el('p', { text: plain(Ans.think.thinking) })),
-    box('chat', 'Ответ после рассуждения', firstSentences(plain(Ans.think.text), 6)),
+    box('chat', 'Ответ после рассуждения', firstSentences(plain(Ans.think.text), 6), plain(Ans.think.text)),
     el('p', { class: 'note', text: 'Рассуждение тоже текст, который модель пишет по кускам. Его можно прочитать, но это не отчёт о том, как модель на самом деле считала.' }));
   const stages = [
     ['Предобучение', 'Угадывать следующий кусок на триллионах токенов', 'базовая модель'],
@@ -188,7 +197,8 @@ export const callText = (c) => `${c.name}(${Object.values(c.arguments).map((v) =
 /** The result of a call, shortened for the stage. */
 export function resultText(r) {
   const s = JSON.stringify(r, null, 1).replace(/^\[|\]$|^\{|\}$/g, '').replace(/[{}[\]"]/g, '').replace(/\n\s*\n/g, '\n');
-  return s.split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 9).join('\n');
+  // one paragraph, every field kept: the student must see what the tool returned
+  return s.split('\n').map((x) => x.trim().replace(/,$/, '')).filter(Boolean).join('; ');
 }
 
 /** METR 50% time horizons with 95% intervals, in hours (research rows L30-L32). */
@@ -233,8 +243,8 @@ export function stage27({ agent, agentOne }) {
     draw();
     return { node: [title(label), el('div', { class: 'stepper' }, prev, pos, next), body], reset() { k = 0; draw(); } };
   };
-  const RA = runView(agent, 'Запуск 1. Все вызовы сразу');
-  const RB = runView(agentOne, 'Запуск 2. По одному вызову');
+  const RA = runView(agent, 'Запуск 1. Без дополнительной просьбы');
+  const RB = runView(agentOne, 'Запуск 2. С просьбой вызывать по одному');
   const task = el('p', { class: 'task-l' }, el('span', { class: 'who', text: 'Задача' }), agent.task);
   const s1 = layer('1', task.cloneNode(true), RA.node);
   const s2 = layer('2', task, RB.node);
@@ -244,11 +254,11 @@ export function stage27({ agent, agentOne }) {
   const yH = (h) => H - B - (H - B - 8) * (Math.log10(h) - Math.log10(0.25)) / (Math.log10(3000) - Math.log10(0.25));
   const xD = (d) => L + (W - L - 10) * (d - 2025) / 2;
   const ch = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'horizon', role: 'img', 'aria-label': 'Длина задач, которые агенты решают в половине случаев' });
-  for (const [h, t] of [[1, '1 ч'], [8, '8 ч'], [40, '40 ч'], [160, '4 нед'], [2000, '1 год']]) {
+  for (const [h, t] of [[1, '1 ч'], [16, '16 ч'], [40, '40 ч'], [160, '4 нед'], [2000, '1 год']]) {
     ch.append(svg('line', { x1: L, x2: W - 6, y1: yH(h), y2: yH(h), class: 'grid' }), svg('text', { x: L - 4, y: yH(h) + 3, 'text-anchor': 'end' }, t));
   }
   ch.append(svg('rect', { x: L, y: 8, width: W - L - 6, height: yH(16) - 8, class: 'unsure' }),
-    svg('text', { x: W - 8, y: 20, 'text-anchor': 'end', class: 'unsure-t' }, 'выше 16 ч METR не доверяет замеру'));
+    svg('text', { x: L + 6, y: 20, class: 'unsure-t' }, 'выше 16 ч METR не доверяет замеру'));
   for (const [d, t] of [[2025, '2025'], [2026, '2026'], [2027, '2027']]) ch.append(svg('text', { x: xD(d), y: H - 8, 'text-anchor': 'middle' }, t));
   HORIZON.forEach((p, i) => {
     const x = xD(p.date) + (i === 3 ? 7 : 0);
@@ -256,7 +266,7 @@ export function stage27({ agent, agentOne }) {
     ch.append(svg('circle', { cx: x, cy: yH(p.h), r: 4, class: 'pt' }));
   });
   const s3 = layer('3', title('Насколько длинные задачи решают агенты'), ch,
-    el('p', { class: 'note', text: 'Длина задачи измерена временем, которое на неё тратит специалист. Точка показывает задачи, которые агент решает в половине случаев, вертикальная линия диапазон, в котором METR уверен на 95%.' }));
+    el('p', { class: 'note', text: 'Длина задачи измерена временем, которое на неё тратит специалист. Точка показывает задачи, которые агент решает в половине случаев, вертикальная линия диапазон, в котором METR уверен на 95%. Шкала логарифмическая, каждое деление больше предыдущего в несколько раз. Две точки справа это Claude Opus 5.5 и GPT-6 Astra.' }));
   return { node: el('div', { class: 'stage', role: 'img', 'aria-label': 'Агент, запись его работы и рост длины задач' }, s0, s1, s2, s3), show(i) { if (i === 1) RA.reset(); if (i === 2) RB.reset(); } };
 }
 
@@ -270,12 +280,13 @@ export const SIMPLEQA = [
 /** Papers with at least one fabricated reference, one in N (research row L45). */
 export const FABRICATED = [{ year: '2023', n: 2828 }, { year: '2025', n: 458 }, { year: '2026', n: 277 }];
 
-export function stage28({ runs, refsChecked }) {
+export function stage28({ runs, refsChecked, refsIntro }) {
   const s0 = layer('0,1', title('Модель называет статьи'),
     el('p', { class: 'chat-q' }, el('span', { class: 'who', text: 'Вопрос' }), runs.refs.prompt),
+    el('div', { class: 'refs-intro' }, el('p', { text: refsIntro.text }), el('p', { class: 'verdict', text: refsIntro.verdict })),
     el('ol', { class: 'refs' }, refsChecked.map((r) => el('li', { class: r.found ? 'ok' : 'no' },
       el('p', { text: r.text }), el('p', { class: 'verdict', text: r.verdict })))),
-    el('p', { class: 'note', text: 'Ответ модели Qwen3 1,7B. Каждую ссылку мы искали в интернете по названию, автору и журналу.' }));
+    el('p', { class: 'note', text: 'Ответ модели Qwen3 1,7B, начало и три ссылки без сокращений. Каждую ссылку мы искали в интернете по названию и автору.' }));
   const seg = (p) => el('div', { class: 'sqa' }, el('span', { class: 'tok', text: p.model }),
     el('span', { class: 'sqa-bar' }, el('i', { class: 'right', style: `width:${p.right}%` }), el('i', { class: 'wrong', style: `width:${p.wrong}%` }), el('i', { class: 'abstain', style: `width:${p.abstain}%` })),
     el('span', { class: 'p', text: `${p.right} / ${p.wrong} / ${p.abstain}` }));

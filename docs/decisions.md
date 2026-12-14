@@ -520,3 +520,34 @@ L1-L82, from a research subagent; count checked, two surprising rows re-checked)
   teacher's panel. On a phone some stages scroll a little inside (at most about 60 px).
 - Not yet: lecture 2 is not in `.github/workflows/pages.yml`, so it is not on the site; the
   author checks the be/lt/pl translations of 2.2.
+
+## D33. Lecture 2 revised after an expert read and a student test (2026-12-14)
+
+- **Europe and Lithuania, no present-day Russia** (the author: students of EHU). The agent task
+  is now Pažaislis monastery in Kaunas (was Dalmatovo); 2.8 asks for articles by the Belarusian
+  philosopher Vladimir Fours (Furs, 1963-2009, Topos board) instead of Prokudin-Gorsky; 2.3 adds
+  the Munich ruling against OpenAI (L56), Lithuanian models of Neurotechnology (L68) and EuroLLM
+  (L70); the sources list gains these.
+- **Agent runs again, on one machine (PC, bfloat16, no thinking), differing only in the system
+  prompt.** Run 1: three calls at once, a made-up id, 404, no answer. Run 2 (asked to call one
+  tool at a time): still three calls in step 1, then search, item (Kaunas, 1667, the photo),
+  Commons (author, 2023, CC BY-SA 4.0), then the same three steps again for no reason; the answer
+  writes «Кайнас» and names no sources. 1667 in Wikidata is the start of building (L84).
+- **Fours run:** the model renamed him «Фурсов, российский философ» and gave three articles, none
+  found; one is dated 2012, after his death in 2009 (L85). The page quotes the model's titles,
+  journals and years exactly (tested against runs-data.js).
+- **Fixed from the student test (Mac session):** question 4 (its buttons had the class `step` of
+  the scrolly; renamed `ord-btn`); Kapitsa argument removed (the physicist was S. P.); «пример
+  1920 года придумала» removed (a conditional example in the reasoning); agent results shown in
+  full; 2.4 readout at step 0, slower training, "train again"; one scale for all temperatures;
+  all five Ranke cutoffs; «983 004 тома»; clickable word map without label overlaps; METR chart
+  with a 16 h tick, a note on the log scale and on the two right-hand points; readable verdicts in
+  dark mode; open answers warn below 150 words.
+- **Fixed from the expert read:** context window (2.2), both model sizes named, layers and the
+  first token explained, attention is not an explanation, the US rulings are first-instance and
+  disagree (L53, L55), ChatGPT named, METR tasks are mostly software (L83), «верно/неверно» in 2.8
+  no longer contradicts 2.4, one run per figure, a closing pointer to grounding in sources.
+- Verified: `node test/run-all.mjs` green (lecture-2 729 checks); browser at 1366x768 with no
+  inner overflow in any stage state or agent step, no console errors, no horizontal scroll at
+  375 px; dark mode checked on 2.8. On a phone the stages scroll inside as designed (largest
+  2.3 state 3, about 330 px).

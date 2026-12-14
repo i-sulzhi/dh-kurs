@@ -197,3 +197,43 @@
 }
 .checks-box { margin-top: 12px; }
 .checks-box .checks li { padding: 3px 8px; }
+
+/* order task (question 4) */
+.order { padding-left: 1.6em; margin: 8px 0; }
+.order li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line, #ccc); }
+.order-btns { display: flex; gap: 6px; flex: none; }
+.ord-btn { min-width: 40px; min-height: 36px; padding: 4px 10px; font-size: 18px; }
+.ord-btn:disabled { opacity: .3; }
+.tok-compare td { white-space: nowrap; }
+.tok-compare td + td { display: flex; align-items: center; }
+.tok-compare .hbar { flex: none; max-width: calc(100% - 3em); }
+.tl-track.cuts { position: relative; }
+.tl-track.cuts b { position: absolute; top: -2px; bottom: -2px; width: 3px; background: var(--accent); }
+.tl-track.cuts b span { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); font: 600 10.5px var(--font-ui); color: var(--muted); white-space: nowrap; }
+.tl-track.cuts b:nth-child(even) span { top: auto; bottom: 100%; }
+.tl-row:has(.cuts) { margin: 16px 0; }
+.refs .verdict { font-weight: 600; }
+@media (prefers-color-scheme: dark) { .refs .verdict { color: #ff8a80; } }
+.wpt { cursor: pointer; }
+.wpt:focus-visible circle { stroke: var(--ink); stroke-width: 2; }
+.wpt .lead { stroke: var(--muted); stroke-width: .6; }
+.chat-a details.full { margin-top: 6px; font-size: 13px; }
+.chat-a details.full p { white-space: pre-line; }
+.refs-intro { font: 13.5px/1.35 var(--font-ui); margin: 0 0 8px; }
+.refs-intro p { margin: 0; }
+.refs-intro .verdict { color: #b0413e; font-weight: 600; font-size: 12.5px; margin-top: 2px; }
+@media (prefers-color-scheme: dark) { .refs-intro .verdict { color: #ff8a80; } }
+/* on a wide screen a bar sits on the line of its label (lists of ten fit the stage) */
+@media (min-width: 900px) {
+  .pbars li { grid-template-columns: minmax(7em, 44%) minmax(0, 1fr) 4.2em; line-height: 1.3; }
+  .pbars .bar { grid-column: auto; }
+}
+/* the map shrinks while the neighbours are shown; legend and note return in state 0 */
+.stage[data-state="1"] .wlegend, .stage[data-state="1"] .map-note { display: none; }
+.stage[data-state="1"] .wmap { max-height: 230px; }
+.result { max-height: 7.5em; }
+.agent-step .call { display: flex; gap: 8px; align-items: baseline; font: 12.5px/1.3 var(--font-ui); margin: 0 0 3px; }
+.agent-step .call .who { display: inline; margin: 0; flex: none; }
+.layer-s .task-l { font-size: 13.5px; line-height: 1.35; }
+.stage[data-state="0"] .wmap { max-height: 270px; }
+.result { max-height: none; overflow: visible; white-space: normal; }

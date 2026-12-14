@@ -33,7 +33,8 @@ Read this first in a new session or on the other machine.
 - Built: `dist/lecture-2.html`, complete draft (D30-D32): names screen, sections 2.1-2.8,
   sources, 10 checked and 2 open questions, report. Runs: `tools/wsl/next_token.py`,
   `tools/wsl/lecture2_runs.py`, `tools/wsl/agent_run.py` (pick CUDA, MPS or the processor).
-  Not on the site yet: add it to `.github/workflows/pages.yml` when the author approves.
+  Published as lecture-2.html (D32); revised after expert and student reviews (D33): examples
+  from Europe and Lithuania only, no present-day Russia.
 
 ## Open items
 

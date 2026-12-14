@@ -25,7 +25,13 @@ export const SOURCES = [
     { ref: 'Pleias. Common Corpus. 2024–2025.', url: 'https://huggingface.co/blog/Pclanglais/common-corpus', note: 'Открытый набор текстов без авторских прав или под открытыми лицензиями.' },
     // L53, L54, L59
     { ref: 'Bartz v. Anthropic, No. 3:24-cv-05417 (N.D. Cal.). Решение судьи У. Олсапа от 23 июня 2025 года и мировое соглашение 2026 года.', note: 'Можно ли обучать модели на книгах.' },
+    { ref: 'Kadrey v. Meta Platforms, 788 F. Supp. 3d 1026 (N.D. Cal. 2025). Решение судьи В. Чабрии от 25 июня 2025 года.', url: 'https://www.copyright.gov/fair-use/summaries/Kadrey-v-Meta-Platforms-Inc-788-F-Supp-3d-1028-ND-Cal-2025.pdf', note: 'Другой судья, другие доводы. Краткое изложение Бюро авторского права США.' },
+    { ref: 'GEMA v. OpenAI. Земельный суд Мюнхена I, 11 ноября 2025 года, 42 O 14139/24.', url: 'https://merlin.obs.coe.int/article/10428', note: 'Первое решение в Европе о том, что модель нарушила авторское право, запомнив тексты песен.' },
     { ref: 'Nasjonalbiblioteket, Kopinor. Agreement on the use of copyright-protected material in the training of Norwegian language models. 2025.', url: 'https://kopinor.no/wp-content/uploads/2026/02/Agreement-on-the-use-of-copyright-protected-material-in-the-training-of-Norwegian-language-models.pdf', note: 'Договор национальной библиотеки с правообладателями.' },
+  ] },
+  { group: 'Модели для своих языков', items: [
+    { ref: 'Nakvosas A., Daniušis P., Mulevičius V. Open Llama2 Model for the Lithuanian Language. arXiv 2408.12963, 2024.', url: 'https://arxiv.org/abs/2408.12963', note: 'Открытые литовские модели компании Neurotechnology.' },
+    { ref: 'Moura Ramos M., Alves D. M., Gisserot-Boukhlef H. et al. EuroLLM-22B. Technical Report. arXiv 2602.05879, 2026.', url: 'https://arxiv.org/abs/2602.05879', note: 'Открытая модель для всех 24 официальных языков Евросоюза.' },
   ] },
   { group: 'Модели прошлого', items: [
     // L61, L62, L63

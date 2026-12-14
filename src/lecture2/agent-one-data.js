@@ -2,7 +2,7 @@
 export const AGENT = {
  "model": "Qwen/Qwen3-1.7B",
  "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
- "task": "Найди в Викиданных Далматовский Успенский монастырь. Где он находится и когда основан? Какая фотография стоит в его карточке, кто и когда её сделал? Ответь коротко и для каждого факта назови, откуда он взят.",
+ "task": "Найди в Викиданных Пажайслисский монастырь. Где он находится и когда основан? Какая фотография стоит в его карточке, кто и когда её сделал и под какой лицензией? Ответь коротко и для каждого факта назови, откуда он взят.",
  "tools": [
   {
    "name": "wikidata_search",
@@ -55,19 +55,58 @@ export const AGENT = {
   {
    "thinking": "",
    "text": "",
-   "tokens": 34,
-   "seconds": 69.5,
+   "tokens": 91,
+   "seconds": 90.9,
    "calls": [
     {
      "name": "wikidata_search",
      "arguments": {
-      "query": "Далматовский Успенский монастырь"
+      "query": "Пажайслисский монастырь"
      },
      "result": [
       {
-       "id": "Q4154193",
-       "label": "Далматовский Успенский монастырь",
-       "description": "православный монастырь Шадринской епархии РПЦ"
+       "id": "Q1775811",
+       "label": "Пажайслисский монастырь",
+       "description": "крупнейший монастырский комплекс в Литве"
+      }
+     ]
+    },
+    {
+     "name": "wikidata_item",
+     "arguments": {
+      "id": "Q123456789"
+     },
+     "result": {
+      "error": "HTTP Error 404: Not Found"
+     }
+    },
+    {
+     "name": "commons_file",
+     "arguments": {
+      "name": "Пажайслисский монастырь"
+     },
+     "result": {
+      "error": "файл не найден"
+     }
+    }
+   ]
+  },
+  {
+   "thinking": "",
+   "text": "",
+   "tokens": 31,
+   "seconds": 96.7,
+   "calls": [
+    {
+     "name": "wikidata_search",
+     "arguments": {
+      "query": "Пажайслисский монастырь"
+     },
+     "result": [
+      {
+       "id": "Q1775811",
+       "label": "Пажайслисский монастырь",
+       "description": "крупнейший монастырский комплекс в Литве"
       }
      ]
     }
@@ -77,33 +116,25 @@ export const AGENT = {
    "thinking": "",
    "text": "",
    "tokens": 28,
-   "seconds": 73.5,
+   "seconds": 104.5,
    "calls": [
     {
      "name": "wikidata_item",
      "arguments": {
-      "id": "Q4154193"
+      "id": "Q1775811"
      },
      "result": {
-      "id": "Q4154193",
-      "label": "Далматовский Успенский монастырь",
-      "description": "православный монастырь Шадринской епархии РПЦ",
-      "это": [
-       "православный монастырь",
-       "памятник архитектуры"
-      ],
-      "страна": [
-       "Россия",
-       "Российская империя",
-       "СССР",
-       "Русское царство"
-      ],
-      "административная единица": "Далматово",
-      "координаты": "56.2568, 62.9407",
-      "дата основания": "1644",
-      "изображение": "Gorskii 04658u.jpg",
-      "религия": "православие",
-      "категория на Викискладе": "Dalmatovsky Monastery"
+      "id": "Q1775811",
+      "label": "Пажайслисский монастырь",
+      "description": "крупнейший монастырский комплекс в Литве",
+      "это": "монастырь",
+      "страна": "Литва",
+      "административная единица": "Каунас",
+      "координаты": "54.8760, 24.0220",
+      "дата основания": "1667",
+      "изображение": "Pazaislis by Augustas Didzgalvis.jpg",
+      "религия": "католицизм",
+      "категория на Викискладе": "Pažaislis monastery"
      }
     }
    ]
@@ -111,22 +142,43 @@ export const AGENT = {
   {
    "thinking": "",
    "text": "",
-   "tokens": 30,
-   "seconds": 104.2,
+   "tokens": 31,
+   "seconds": 124.6,
    "calls": [
     {
      "name": "commons_file",
      "arguments": {
-      "name": "Gorskii 04658u.jpg"
+      "name": "Pazaislis by Augustas Didzgalvis.jpg"
      },
      "result": {
-      "file": "Gorskii 04658u.jpg",
-      "description": "Original Description: Assumption Cathedral in the Dalmatov Monastery.",
-      "date": "1912",
-      "author": "Sergei Mikhailovich Prokudin-Gorskii, digital rendering for the Library of Congress by Walter Frankhauser / WalterStudio",
-      "source": "This image  is available from the United States Library of Congress's Prints and Photographs division under the digital ID ppmsc.04658.This tag does not indicate the copyright status of the attached work. A normal copyright tag is still required. See Commons:Licensing.",
-      "license": "Public domain"
+      "file": "Pazaislis by Augustas Didzgalvis.jpg",
+      "description": "Aerial photo of Pažaislis Monastery in Kaunas, Lithuania.",
+      "date": "2023-04-22",
+      "author": "Augustas Didžgalvis",
+      "source": "Own work",
+      "license": "CC BY-SA 4.0"
      }
+    }
+   ]
+  },
+  {
+   "thinking": "",
+   "text": "",
+   "tokens": 31,
+   "seconds": 142.8,
+   "calls": [
+    {
+     "name": "wikidata_search",
+     "arguments": {
+      "query": "Пажайслисский монастырь"
+     },
+     "result": [
+      {
+       "id": "Q1775811",
+       "label": "Пажайслисский монастырь",
+       "description": "крупнейший монастырский комплекс в Литве"
+      }
+     ]
     }
    ]
   },
@@ -134,46 +186,60 @@ export const AGENT = {
    "thinking": "",
    "text": "",
    "tokens": 28,
-   "seconds": 124.8,
+   "seconds": 106.0,
    "calls": [
     {
      "name": "wikidata_item",
      "arguments": {
-      "id": "Q4154193"
+      "id": "Q1775811"
      },
      "result": {
-      "id": "Q4154193",
-      "label": "Далматовский Успенский монастырь",
-      "description": "православный монастырь Шадринской епархии РПЦ",
-      "это": [
-       "православный монастырь",
-       "памятник архитектуры"
-      ],
-      "страна": [
-       "Россия",
-       "Российская империя",
-       "СССР",
-       "Русское царство"
-      ],
-      "административная единица": "Далматово",
-      "координаты": "56.2568, 62.9407",
-      "дата основания": "1644",
-      "изображение": "Gorskii 04658u.jpg",
-      "религия": "православие",
-      "категория на Викискладе": "Dalmatovsky Monastery"
+      "id": "Q1775811",
+      "label": "Пажайслисский монастырь",
+      "description": "крупнейший монастырский комплекс в Литве",
+      "это": "монастырь",
+      "страна": "Литва",
+      "административная единица": "Каунас",
+      "координаты": "54.8760, 24.0220",
+      "дата основания": "1667",
+      "изображение": "Pazaislis by Augustas Didzgalvis.jpg",
+      "религия": "католицизм",
+      "категория на Викискладе": "Pažaislis monastery"
      }
     }
    ]
   },
   {
    "thinking": "",
-   "text": "Далматовский Успенский монастырь находится в административной единице Далматово, Россия. Он основан в 1644 году. Фотография в его карточке — \"Gorskii 04658u.jpg\", сделана в 1912 году автором Сергеем Михайловичем Прохоровым.",
-   "tokens": 89,
-   "seconds": 185.6,
+   "text": "",
+   "tokens": 31,
+   "seconds": 95.1,
+   "calls": [
+    {
+     "name": "commons_file",
+     "arguments": {
+      "name": "Pazaislis by Augustas Didzgalvis.jpg"
+     },
+     "result": {
+      "file": "Pazaislis by Augustas Didzgalvis.jpg",
+      "description": "Aerial photo of Pažaislis Monastery in Kaunas, Lithuania.",
+      "date": "2023-04-22",
+      "author": "Augustas Didžgalvis",
+      "source": "Own work",
+      "license": "CC BY-SA 4.0"
+     }
+    }
+   ]
+  },
+  {
+   "thinking": "",
+   "text": "Пажайслисский монастырь находится в Литве, в административной единице Кайнас. Он был основан в 1667 году. Фотография в его карточке сделана в 2023 году, автором является Augustas Didžgalvis, и она лицензирована под лицензией CC BY-SA 4.0.",
+   "tokens": 91,
+   "seconds": 118.0,
    "calls": []
   }
  ],
- "seconds": 567,
+ "seconds": 884,
  "date": "2026-12-14",
  "finished": true,
  "device": "cpu",

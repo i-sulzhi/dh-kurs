@@ -44,8 +44,8 @@ UA = "dh-kurs-lecture/1.0 (teaching example; https://github.com/i-sulzhi/dh-kurs
 MAX_STEPS = 8
 SEED = 1912
 
-TASK = ("Найди в Викиданных Далматовский Успенский монастырь. Где он находится и когда основан? "
-        "Какая фотография стоит в его карточке, кто и когда её сделал? "
+TASK = ("Найди в Викиданных Пажайслисский монастырь. Где он находится и когда основан? "
+        "Какая фотография стоит в его карточке, кто и когда её сделал и под какой лицензией? "
         "Ответь коротко и для каждого факта назови, откуда он взят.")
 
 
@@ -136,7 +136,7 @@ def main():
         ids = tok(text, return_tensors="pt").input_ids.to(DEVICE)
         t0 = time.time()
         out = model.generate(ids, attention_mask=torch.ones_like(ids), do_sample=True, temperature=0.6, top_p=0.95, top_k=20,
-                             max_new_tokens=900, pad_token_id=tok.eos_token_id)
+                             max_new_tokens=1500 if THINK else 400, pad_token_id=tok.eos_token_id)
         raw = tok.decode(out[0][ids.shape[1]:], skip_special_tokens=True)
         gen_s = round(time.time() - t0, 1)
         thinking, rest = "", raw

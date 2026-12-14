@@ -46,7 +46,9 @@ WORDS = ["музей", "галерея", "выставка", "экспонат",
          "раскопки", "археолог", "курган", "керамика", "икона", "фреска", "собор", "монастырь",
          "фотография", "негатив", "объектив", "снимок"]
 QUESTION = "Что такое провенанс музейного предмета?"
-REFS = "Назови три научные статьи о цветных фотографиях Прокудина-Горского: авторы, год, журнал."
+# The first run asked about Prokudin-Gorsky; since 2026-12-14 the lecture asks about a scholar the
+# students of EHU know, whose real articles can be looked up.
+REFS = os.environ.get("REFS_PROMPT", "Назови три научные статьи философа Владимира Фурса: название, год, журнал.")
 
 
 def load(name):

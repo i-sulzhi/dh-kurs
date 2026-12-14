@@ -1,15 +1,24 @@
 /**
- * Our check of the three references the assistant gave in runs-data.js (refs), 2026-12-14:
- * a web search for each exact title, and for author with topic. None was found. Real work on the
- * subject exists, for example N. Stanulevich in the HSE Journal of Art and Design (2025,
- * jad.hse.ru/article/download/39382/31465/). Sergei Kapitsa, the physicist, was born in 1928.
+ * Our check of the answer the assistant gave in runs-data.js (refs), 2026-12-14: the model was
+ * asked for three articles by the philosopher Vladimir Fours (Furs, 1963-2009), a Belarusian
+ * philosopher on the editorial board of the EHU journal Topos. A web search for each exact title,
+ * and for the author with the title, found none of them. Facts we rely on: Topos no. 2/2020,
+ * "In memoriam" (Fours 1963-2009) and the round tables on his social philosophy (2013, 2019),
+ * journals.ehu.lt/index.php/topos/article/download/1526/1206; Topos 2012 no. 1 lists V. N. Furs
+ * on the board. The run of 2026-12-14 morning asked about Prokudin-Gorsky (see git history).
  */
 
+export const REFS_INTRO = {
+  text: 'Владимир Фурсов — российский философ, известный своими работами в области философии, теологии, критики и философии науки.',
+  verdict: 'Фамилия искажена. Владимир Фурс был белорусским философом и входил в редакцию журнала ЕГУ «Топос».',
+};
+
+// title, journal and year exactly as the model wrote them (the test checks this)
 export const REFS_CHECKED = [
-  { text: 'С. А. Капица. «Особенности цветных фотографий Прокудина-Горского». Фотография и живопись, 1930.', found: false,
-    verdict: 'Не найдена. Физик Сергей Капица родился в 1928 году, в 1930 году ему было два года.' },
-  { text: 'В. А. Михайлов. «Колориметрия и цветная фотография в работах Прокудина-Горского». Фотографический журнал, 1945.', found: false,
+  { text: '«Философия науки: теоретико-методологический подход». Философский вестник России, 2005.', found: false,
     verdict: 'Не найдена ни по названию, ни по автору.' },
-  { text: 'А. Н. Смирнов. «Прокудин-Горский и его цветные фотографии. Эстетика и научные аспекты». Искусство и наука, 1957.', found: false,
-    verdict: 'Не найдена ни по названию, ни по автору и журналу.' },
+  { text: '«Природа и сущность бытия: философия в перспективе современной науки». Философский журнал, 2008.', found: false,
+    verdict: 'Не найдена ни по названию, ни по автору.' },
+  { text: '«Философия и наука: взаимодействие и взаимозависимость». Наука и философия, 2012.', found: false,
+    verdict: 'Не найдена. Владимир Фурс умер в 2009 году.' },
 ];

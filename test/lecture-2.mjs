@@ -9,14 +9,14 @@ import { readFileSync } from 'node:fs';
 import { lecture, sections } from '../src/lecture2/content.js';
 import { LM } from '../src/lecture2/lm-data.js';
 import { TOKENS } from '../src/lecture2/tokens-data.js';
-import { ending, showTok, LIBRARY, volumesFor, TRAIN_STEPS, CHECKPOINTS } from '../src/lecture2/stages.js';
+import { ending, showTok, LIBRARY, volumesFor, TRAIN_STEPS, CHECKPOINTS, RANKE } from '../src/lecture2/stages.js';
 import { LANGS } from '../src/lecture2/languages-data.js';
 import { TinyModel, ALPHABET } from '../src/lecture2/tiny.js';
 import { LECTURE1_TEXT } from '../src/pages/lecture-2.js';
 import { RUNS } from '../src/lecture2/runs-data.js';
 import { AGENT } from '../src/lecture2/agent-data.js';
 import { AGENT as AGENT_ONE } from '../src/lecture2/agent-one-data.js';
-import { REFS_CHECKED } from '../src/lecture2/refs-check.js';
+import { REFS_CHECKED, REFS_INTRO } from '../src/lecture2/refs-check.js';
 import { questions, openQuestions } from '../src/lecture2/questions.js';
 import { SOURCES } from '../src/lecture2/sources.js';
 import { GROUPS, groupOf, neighbours, sameGroupShare, attentionOf, strongestLayer, firstSentences, plain, callText, resultText, HORIZON, SIMPLEQA, FABRICATED } from '../src/lecture2/stages2.js';
@@ -64,6 +64,7 @@ const L12 = row('L12');
 ok(L12.includes('Belarusian 3.55') && L12.includes('Lithuanian 2.21') && L12.includes('Polish 1.91')
   && t2.includes('в 3,6 раза') && t2.includes('литовскому в 2,2 раза') && t2.includes('польскому в 1,9 раза'), '2.2: Petrov et al. ratios as in L12');
 ok(row('L15').includes('slower output') && t2.includes('пишется медленнее'), '2.2: slower output sourced (L15)');
+ok(row('L34').includes('1M-token context window') && row('L35').includes('1.05M') && t2.includes('окно около миллиона токенов'), '2.2: context windows about a million tokens (L34, L35)');
 
 // --- 2.3: the library
 const t3 = text('s3');
@@ -86,14 +87,20 @@ ok(row('L53').includes('lawfully acquired books is fair use') && row('L54').incl
   && t3.includes('1,5 миллиарда долларов, около 3000 долларов за книгу'), '2.3: the settlement as in L53, L54');
 ok(row('L59').includes('NOK 45 million') && t3.includes('45 миллионов крон в год'), '2.3: Norway as in L59');
 ok(row('L57').includes('uncopyrighted or under open licenses') && t3.includes('Common Corpus'), '2.3: Common Corpus (L57)');
-ok(['1913', '1929', '1933', '1939', '1946'].every((y) => row('L61').includes(y) && t3.includes(y)), '2.3: Ranke cutoffs as in L61');
+ok(['1913', '1929', '1933', '1939', '1946'].every((y) => row('L61').includes(y) && t3.includes(y)) && RANKE.join() === '1913,1929,1933,1939,1946' && t3.includes('пять моделей Ranke'), '2.3: Ranke cutoffs as in L61, all five on the figure');
+ok(row('L55').includes('fair use on that record') && t3.includes('другой судья признал законным обучение моделей Meta'), '2.3: Kadrey v. Meta (L55)');
+ok(row('L56').includes('Munich') && row('L56').includes('song lyrics') && t3.includes('суд в Мюнхене в 2025 году'), '2.3: Munich (L56)');
+ok(row('L68').includes('Lithuanian models') && row('L68').includes('2024') && t3.includes('В Литве компания Neurotechnology в 2024 году'), '2.3: Lithuanian models (L68)');
+ok(row('L70').includes('24 official EU languages') && row('L70').includes('Dec 2025') && t3.includes('EuroLLM 2025 года работает со всеми 24'), '2.3: EuroLLM (L70)');
 ok(row('L63').includes('1800-1918') && row('L63').includes('surprising') && row('L63').includes('antisemitism') && t3.includes('1800–1918'), '2.3: Wieszcz-XIX as in L63');
 
 // --- 2.4: the tiny model, trained here exactly as in the page
 const t4 = text('s4');
 const tm = new TinyModel(LECTURE1_TEXT);
 ok(Math.abs(tm.data.length / 1000 - 16) < 1 && t4.includes('примерно на 16 тысячах букв'), '2.4: about 16 thousand letters');
-ok(ALPHABET.length === 35 && t4.includes('все 35 знаков'), '2.4: 35 signs');
+ok(ALPHABET.length === 35 && t4.includes('всех 35 знаков'), '2.4: 35 signs');
+const tr = new TinyModel(LECTURE1_TEXT); const s0r = tr.sample('цифровая копия', 50); tr.train(300); tr.reset();
+ok(tr.steps === 0 && tr.sample('цифровая копия', 50) === s0r, '2.4: train again starts from the same untrained model');
 const e0 = tm.evaluate();
 ok(Math.abs(e0.choose - 35) < 3, `2.4: before training it chooses among about 35 (${e0.choose.toFixed(1)})`);
 const one = tm.copy(), right = ALPHABET.indexOf('т');
@@ -138,7 +145,7 @@ ok(/^\s*Какие/.test(RUNS.answers.base.text) && (RUNS.answers.base.text.spli
 ok(/документ/.test(RUNS.answers.chat.text) && /музыкальн/.test(RUNS.answers.chat.text) && t6.includes('«музыкальном»'), '2.6: the assistant calls provenance a document and writes «музыкальн»');
 const thinkWords = RUNS.answers.think.thinking.split(/\s+/).filter(Boolean).length;
 ok(thinkWords === 228 && t6.includes('228 слов'), `2.6: 228 words of thinking (${thinkWords})`);
-ok(/1920/.test(RUNS.answers.think.text) && t6.includes('1920 года'), '2.6: the made-up example of 1920');
+ok(!t6.includes('1920') && t6.includes('показывает один запуск'), '2.6: no claim about the 1920 example; one run per figure');
 ok(row('L16').includes('InstructGPT') && row('L17').includes('principles') && row('L20').includes('12 Sept 2024') && row('L21').includes('22 Jan 2025'), '2.6: InstructGPT, principles, o1 2024, R1 2025 (L16, L17, L20, L21)');
 ok(row('L49').includes('36+59') && t6.includes('на сложение'), '2.6: the addition example (L49)');
 ok(firstSentences('А. Б. В.', 2) === 'А. Б. …' && plain('**x**\n### y') === 'x\ny', '2.6: answer helpers');
@@ -147,17 +154,22 @@ ok(firstSentences('А. Б. В.', 2) === 'А. Б. …' && plain('**x**\n### y') =
 const t7 = text('s7');
 ok(AGENT.model === 'Qwen/Qwen3-1.7B' && AGENT_ONE.model === AGENT.model && AGENT.task === AGENT_ONE.task, '2.7: both runs use the same model and task');
 const callsA = AGENT.steps.flatMap((s) => s.calls);
-ok(AGENT.steps[0].calls.length === 3 && callsA[0].result[0].id === 'Q4154193', '2.7: run 1 writes three calls at once and finds Q4154193');
-ok(callsA[1].arguments.id !== 'Q4154193' && /404/.test(callsA[1].result.error) && t7.includes('придумала его'), '2.7: run 1 makes up the id and gets an error');
+ok(AGENT.steps[0].calls.length === 3 && callsA[0].result[0].id === 'Q1775811' && /Литве/.test(callsA[0].result[0].description), '2.7: run 1 writes three calls at once and finds Pažaislis, Q1775811');
+ok(!AGENT.thinking && !AGENT_ONE.thinking && AGENT.device === AGENT_ONE.device && !AGENT.system, '2.7: the runs differ only in the system prompt (same machine, no thinking)');
+ok(callsA[1].arguments.id !== 'Q1775811' && /404/.test(callsA[1].result.error) && t7.includes('придумала его'), '2.7: run 1 makes up the id and gets an error');
 const callsB = AGENT_ONE.steps.flatMap((s) => s.calls);
-ok(AGENT_ONE.system && AGENT_ONE.steps.every((s) => s.calls.length <= 1) && AGENT_ONE.finished, '2.7: run 2 makes one call per step and finishes');
-const item = callsB.find((c) => c.name === 'wikidata_item').result, file = callsB.find((c) => c.name === 'commons_file').result;
-ok(item['дата основания'] === '1644' && item['изображение'] === 'Gorskii 04658u.jpg' && file.date === '1912' && /Prokudin-Gorskii/.test(file.author), '2.7: the tools return 1644, the file name and 1912');
-ok(t7.includes('год основания 1644') && t7.includes('в 1912 году'), '2.7: the text states 1644 and 1912');
+ok(AGENT_ONE.system && AGENT_ONE.finished && AGENT_ONE.steps[0].calls.length === 3 && t7.includes('всё равно написала те же три вызова'), '2.7: run 2 still writes three calls in its first step, then finishes');
+const item = callsB.find((c) => c.name === 'wikidata_item' && !c.result.error).result, file = callsB.find((c) => c.name === 'commons_file' && !c.result.error).result;
+ok(item.id === 'Q1775811' && item['дата основания'] === '1667' && item['административная единица'] === 'Каунас' && /Didzgalvis/.test(item['изображение'])
+  && file.date.startsWith('2023') && /Didžgalvis/.test(file.author) && file.license === 'CC BY-SA 4.0', '2.7: the tools return 1667, Kaunas, the photo, its author, date and licence');
+ok(t7.includes('год основания 1667') && row('L84').includes('1667') && row('L84').includes('1662') && t7.includes('это год начала строительства'), '2.7: 1667 is the start of building (L84)');
+ok(AGENT_ONE.steps.filter((s) => s.calls.some((c) => c.name === 'wikidata_search')).length >= 3 && t7.includes('прошла те же три шага ещё раз'), '2.7: run 2 repeats its steps');
 const answerB = AGENT_ONE.steps.at(-1).text;
-ok(/Прохоров/.test(answerB) && !/Прокудин/.test(answerB) && t7.includes('«Прохоров»'), '2.7: the final answer garbles the name');
+ok(/Кайнас/.test(answerB) && !/Каунас/.test(answerB) && t7.includes('«Кайнас»'), '2.7: the final answer garbles Kaunas');
+ok(!/взят|Викидан|Викисклад/.test(answerB) && t7.includes('источник каждого факта'), '2.7: the answer does not say where each fact comes from');
 ok(callText({ name: 'f', arguments: { id: 'Q1' } }) === 'f("Q1")' && !resultText({ a: 1 }).includes('{'), '2.7: call and result helpers');
 ok(row('L26').includes('25 Nov 2024') && t7.includes('С 2024 года') && t7.includes('MCP'), '2.7: MCP 2024 (L26)');
+ok(row('L83').includes('software') && t7.includes('почти все задачи METR из программирования'), '2.7: METR tasks are mostly software (L83)');
 ok(row('L30').includes('about 50 minutes') && t7.includes('около 50 минут'), '2.7: 50 minutes (L30)');
 ok(row('L32').includes('40 h') && row('L32').includes('3.6 months') && row('L32').includes('16 h') && t7.includes('около 40 часов')
   && t7.includes('три с половиной месяца') && t7.includes('выше 16 часов'), '2.7: 40 h, 3.6 months, 16 h (L32)');
@@ -168,10 +180,12 @@ ok(row('L31').includes('170-729') && HORIZON[1].h * 60 === 320, '2.7: Opus 4.5 a
 // --- 2.8: errors (runs-data.js refs, refs-check.js, L40-L45)
 const t8 = text('s8');
 ok(REFS_CHECKED.length === 3 && REFS_CHECKED.every((r) => !r.found), '2.8: three references, none found');
-for (const [name, year] of [['Капица', '1930'], ['Михайлов', '1945'], ['Смирнов', '1957']]) {
-  ok(RUNS.refs.text.includes(name) && RUNS.refs.text.includes(year) && REFS_CHECKED.some((r) => r.text.includes(name) && r.text.includes(year)), `2.8: the checked list has ${name}, ${year} as the model wrote`);
-}
-ok(t8.includes('С. А. Капица в 1930 году') && t8.includes('родился в 1928 году'), '2.8: Kapitsa 1930 and 1928');
+const titleOf = (t) => t.match(/«(.+)»/)[1];
+ok(REFS_CHECKED.every((r) => RUNS.refs.text.includes(titleOf(r.text)) && r.text.match(/\d{4}/g).every((y) => RUNS.refs.text.includes(y))
+  && RUNS.refs.text.includes(r.text.split('». ')[1].replace(/, \d{4}\.$/, ''))), '2.8: titles, journals and years exactly as the model wrote them');
+ok(RUNS.refs.text.startsWith(REFS_INTRO.text) && /Фурс/.test(RUNS.refs.prompt), '2.8: the model\'s first sentence quoted exactly, the question names Fours');
+ok(row('L85').includes('1963-2009') && row('L85').includes('Topos') && t8.includes('Фурс умер в 2009-м') && REFS_CHECKED[2].text.includes('2012'), '2.8: an article dated 2012, after the death in 2009 (L85)');
+ok(t8.includes('«Владимира Фурсова, российского философа»') && /Фурсов — российский философ/.test(RUNS.refs.text), '2.8: the model renames him and makes him Russian');
 ok(row('L41').includes('abstains 52%, accurate 22%, wrong 26%') && row('L41').includes('abstains 1%, accurate 24%, wrong 75%')
   && SIMPLEQA[0].right === 24 && SIMPLEQA[0].wrong === 75 && SIMPLEQA[1].right === 22 && SIMPLEQA[1].wrong === 26 && SIMPLEQA[1].abstain === 52
   && t8.includes('верно в 24% вопросов и ошибалась в 75%') && t8.includes('верно в 22% вопросов, ошибалась в 26%'), '2.8: SimpleQA numbers (L41)');
@@ -193,7 +207,7 @@ for (const q of questions) {
 ok(questions[1].options[1].why.includes('29 токенов против 10') && TOKENS.samples.find((x) => x.id === 'be').pieces.cl100k_base.count === 29
   && TOKENS.samples.find((x) => x.id === 'en').pieces.cl100k_base.count === 10, 'question 2: 29 against 10 tokens');
 ok(questions[2].options[0].why.includes('0,014%') && questions[2].options[0].why.includes('42,7%'), 'question 3: language shares');
-ok(questions[7].options[1].why.includes('от 12 до более чем 1000 часов'), 'question 8: the interval');
+ok(questions[7].options[1].why.includes('от 12 часов до тысяч часов') && row('L83').includes('software'), 'question 8: the interval and the kind of tasks');
 ok(SOURCES.flatMap((g) => g.items).every((it) => it.ref && (!it.url || /^https:\/\//.test(it.url))), 'sources: every item has a reference, links are https');
 
 // --- writing rules (D14)
@@ -205,7 +219,8 @@ for (const s of prose) {
   ok(!/[а-яё»)]: (?!«)/i.test(s), `no colon in prose: ${s.slice(0, 50)}`);
   ok(!/, а не /.test(s), `no "а не" contrast: ${s.slice(0, 50)}`);
 }
-for (const m of ['src/lecture2/stages.js', 'src/lecture2/stages2.js', 'src/lecture2/refs-check.js'].map((f) => readFileSync(f, 'utf8')).join('\n').matchAll(/'([^'\n]*[а-яё][^'\n]*)'|`([^`\n]*[а-яё][^`\n]*)`/gi)) {
+for (const v of [REFS_INTRO, ...REFS_CHECKED].map((r) => r.verdict)) ok(!v.includes('—') && !/[а-яё]: /i.test(v), `verdict follows the rules: ${v}`);
+for (const m of ['src/lecture2/stages.js', 'src/lecture2/stages2.js'].map((f) => readFileSync(f, 'utf8')).join('\n').matchAll(/'([^'\n]*[а-яё][^'\n]*)'|`([^`\n]*[а-яё][^`\n]*)`/gi)) {
   const c = m[1] || m[2];
   ok(!c.includes('—') && !/[а-яё]: /i.test(c) && !/, а не /.test(c), `stage caption follows the rules: ${c.slice(0, 50)}`);
 }

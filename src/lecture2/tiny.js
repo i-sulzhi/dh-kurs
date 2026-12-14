@@ -43,7 +43,11 @@ export class TinyModel {
     this.W2 = g(HID * this.V, 1 / Math.sqrt(HID));
     this.b2 = new Float64Array(this.V);
     this.steps = 0;
+    this.origin = [text, seed];
   }
+
+  /** Back to the untrained model of the same seed (the page's "train again"). */
+  reset() { Object.assign(this, new TinyModel(...this.origin)); }
 
   get alphabet() { return ALPHABET; }
 

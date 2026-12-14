@@ -17,9 +17,9 @@ const pct = (p) => (p >= 0.1 ? `${Math.round(p * 100)}%` : p >= 0.001 ? `${(p * 
 /** A token as the page shows it: a leading space is drawn as a dot, so that it is visible. */
 export const showTok = (t) => t.replace(/^ /, '·').replace(/\n/g, '⏎');
 
-function bars(list, n = 10) {
+function bars(list, n = 10, scale) {
   const top = list.slice(0, n);
-  const max = Math.max(...top.map((x) => x.p));
+  const max = scale || Math.max(...top.map((x) => x.p));
   return el('ol', { class: 'pbars' }, top.map((x) => el('li', {},
     el('span', { class: 'tok' }, showTok(x.tok), x.word && x.word !== x.tok ? el('span', { class: 'word', text: ` → ${x.word.trim()}` }) : null),
     el('span', { class: 'bar' }, el('i', { style: `width:${(100 * x.p / max).toFixed(1)}%` })),
@@ -34,7 +34,10 @@ export function stage21({ lm }) {
   const yours = el('p', { class: 'note', 'aria-live': 'polite', text: 'Выберите своё продолжение.' });
   const pick = (g, b) => {
     for (const x of b.parentNode.children) x.setAttribute('aria-pressed', String(x === b));
-    yours.textContent = `Ваше продолжение «${g}». На следующем шаге сравните его с выбором модели.`;
+    const hit = P.next.slice(0, 10).find((x) => x.word && x.word.trim() === g);
+    yours.textContent = hit
+      ? `Ваше продолжение «${g}». Модель тоже его предлагает, с вероятностью ${pct(hit.p)}. Её выбор на следующем шаге.`
+      : `Ваше продолжение «${g}». Среди 10 самых вероятных продолжений модели его нет. Её выбор на следующем шаге.`;
   };
   const sentence = (extra) => el('p', { class: 'lm-prompt' }, P.text, ' ', extra || el('span', { class: 'gap', text: '…' }));
 
@@ -61,11 +64,12 @@ export function stage21({ lm }) {
   // temperature: bars from the saved scores, and continuations the model really sampled
   const temps = Object.keys(P.samples); // as saved, "0.3" ... "1.5"
   let t = temps.find((x) => Number(x) === 1), k = 0;
+  const tMax = Math.max(...temps.map((v) => P.next[0].pT[v])); // one scale for every temperature
   const tBars = el('div');
   const sample = el('p', { class: 'lm-sample', 'aria-live': 'polite' });
   const tBtns = el('div', { class: 'seg', role: 'group', 'aria-label': 'Температура' });
   const draw = () => {
-    fill(tBars, bars(P.next.map((x) => ({ tok: x.tok, word: x.word, p: x.pT[t] })), 4));
+    fill(tBars, bars(P.next.map((x) => ({ tok: x.tok, word: x.word, p: x.pT[t] })), 4, tMax));
     const list = P.samples[t];
     sample.replaceChildren(el('span', { class: 'pre', text: P.text }), el('strong', { text: ending(list[k % list.length]) }));
     for (const b of tBtns.children) b.setAttribute('aria-pressed', String(b.dataset.t === t));
@@ -75,17 +79,12 @@ export function stage21({ lm }) {
   }
   const again = el('button', { type: 'button', class: 'primary', text: 'Ещё ответ', onclick: () => { k += 1; draw(); } });
   draw();
-  const s3 = layer('3', title('Жребий и температура'),
+  const s3 = layer('3,4', title('Жребий и температура'),
     el('div', { class: 'temp-row' }, el('span', { text: 'Температура' }), tBtns),
     tBars, sample, again,
-    el('p', { class: 'note', text: `Каждый ответ модель действительно написала. Для каждой температуры сохранено ${P.samples[temps[0]].length} ответов.` }));
+    el('p', { class: 'note', text: `Длина полос в одном масштабе для всех температур. Каждый ответ модель действительно написала, для каждой температуры сохранено ${P.samples[temps[0]].length} ответов. Нажимайте «Ещё ответ» и сравните их.` }));
 
-  const three = P.samples[temps.find((x) => Number(x) === 1)].slice(0, 3);
-  const s4 = layer('4', title('Три ответа на один запрос, температура 1'),
-    el('ol', { class: 'lm-three' }, three.map((s) => el('li', {}, el('span', { class: 'pre', text: P.text }), el('strong', { text: ending(s) })))),
-    el('p', { class: 'note', text: 'Каждый ответ звучит правдоподобно. Какой из них верен, по ним самим сказать нельзя.' }));
-
-  return { node: el('div', { class: 'stage', role: 'img', 'aria-label': 'Как модель продолжает фразу' }, s0, s1, s2, s3, s4) };
+  return { node: el('div', { class: 'stage', role: 'img', 'aria-label': 'Как модель продолжает фразу' }, s0, s1, s2, s3) };
 }
 
 // ---------------------------------------------------------------- 2.2
@@ -133,7 +132,7 @@ export function stage22({ tokens }) {
       el('p', { class: 'note', text: 'Каждый цветной кусок один токен. Точка означает пробел. Справа число токенов.' })),
     layer('1', title('Одна подпись на двух языках'), b1),
     layer('2', title('Пять языков'), el('div', { class: 'temp-row' }, el('span', { text: 'Словарь' }), encBtns), b2,
-      el('p', { class: 'note', text: 'Знак ×2 значит, что одна буква занимает два токена.' })),
+      el('p', { class: 'note', text: 'Буква в красной рамке занимает два токена.' })),
     layer('3', title('Сколько токенов в двух словарях'), compare,
       el('p', { class: 'note', text: 'Английской фразе в обоих словарях нужно 10 токенов. Остальным языкам новый словарь помог по-разному.' })));
   const show = (i) => setEnc(i === 2 ? 'cl100k_base' : 'o200k_base');
@@ -153,7 +152,7 @@ export function stage23({ langs }) {
   const n = Math.round(volumesFor(LIBRARY.llama3) / LIBRARY.volumes);
   const squares = el('div', { class: 'vol-grid', 'aria-hidden': 'true' }, Array.from({ length: n }, (_, i) => el('i', { class: i === 0 ? 'one' : '' })));
   const s0 = layer('0', title('15 триллионов токенов в книгах'), squares,
-    el('p', { class: 'note' }, el('span', { class: 'sw one' }), ` Один квадрат это гарвардское собрание, ${ru(LIBRARY.volumes)} томов. Обучающий набор Llama 3 по объёму равен ${n} таким собраниям.`));
+    el('p', { class: 'note' }, el('span', { class: 'sw one' }), ` Один квадрат это гарвардское собрание, ${ru(LIBRARY.volumes)} ${plural(LIBRARY.volumes, 'том', 'тома', 'томов')}. Обучающий набор Llama 3 по объёму равен ${n} таким собраниям.`));
 
   // 1. from the crawl to a training set (a scheme of the steps in research rows L2, L5)
   const steps = [
@@ -171,18 +170,19 @@ export function stage23({ langs }) {
   // 2. language shares of one crawl (data-sources/common-crawl)
   const max = Math.max(...langs.langs.map((l) => l.pct));
   const share = (p) => (p >= 1 ? ru(p, 1) : p >= 0.1 ? ru(p, 2) : ru(p, 3));
-  const s2 = layer('2', title(`Доля страниц по языкам, обход ${langs.crawl}`),
+  const s2 = layer('2', title('Доля страниц по языкам, Common Crawl, ноябрь 2026'),
     el('ol', { class: 'pbars langs' }, langs.langs.map((l) => el('li', {},
       el('span', { class: 'tok', text: l.name }),
       el('span', { class: 'bar' }, el('i', { style: `width:${Math.max(0.15, 100 * l.pct / max).toFixed(2)}%` })),
       el('span', { class: 'p', text: `${share(l.pct)}%` })))),
-    el('p', { class: 'note', text: `Язык страницы определяет программа CLD2. Английских страниц в ${ru(Math.round(langs.langs[0].pct / langs.langs.find((l) => l.id === 'bel').pct / 100) * 100)} раз больше, чем белорусских.` }));
+    el('p', { class: 'note', text: `Язык каждой страницы определили автоматически. Английских страниц в ${ru(Math.round(langs.langs[0].pct / langs.langs.find((l) => l.id === 'bel').pct / 100) * 100)} раз больше, чем белорусских.` }));
 
   // 3. who pays for books (research L53, L54, L57, L59)
   const card = (h, ...t) => el('div', { class: 's-card' }, el('h3', { text: h }), t.map((x) => el('p', { class: 'q', text: x })));
   const s3 = layer('3', title('Кто платит за книги'), el('div', { class: 's-grid2' },
-    card('Суд в США, 2025', 'Обучать на купленных книгах законно.', 'Собирать библиотеку из пиратских копий нет.'),
-    card('Anthropic и авторы, 2026', '1,5 миллиарда долларов.', 'Около 3000 долларов за книгу.'),
+    card('Судья в США, дело Anthropic, 2025', 'Обучать на купленных книгах законно.', 'Собирать библиотеку из пиратских копий нет.'),
+    card('Суд в Мюнхене, 2025', 'Модель OpenAI запомнила тексты песен и выдавала их.', 'Это нарушение авторского права.'),
+    card('Мировое соглашение Anthropic с авторами', '1,5 миллиарда долларов.', 'Около 3000 долларов за книгу.'),
     card('Национальная библиотека Норвегии', '45 миллионов крон в год правообладателям.', 'Модели можно раздавать, сами тексты нет.'),
     card('Открытые собрания', 'Common Corpus, около 2 триллионов токенов без авторских прав или под открытыми лицензиями.')));
 
@@ -194,11 +194,10 @@ export function stage23({ langs }) {
   const s4 = layer('4', title('Модели прошлого и годы их текстов'),
     el('div', { class: 'timeline-m' },
       span(1800, 1918, 'Wieszcz-XIX'),
-      span(1800, 1913, 'Ranke, до 1913'),
-      span(1800, 1929, 'Ranke, до 1929'),
-      span(1800, 1946, 'Ranke, до 1946'),
+      el('div', { class: 'tl-row' }, el('span', { class: 'tl-label', text: 'Ranke, пять моделей' }),
+        el('span', { class: 'tl-track cuts' }, RANKE.map((y) => el('b', { style: `left:${x(y)}`, title: `до ${y}` }, el('span', { text: String(y) }))))),
       el('div', { class: 'tl-axis' }, [1800, 1850, 1900, 1950].map((y) => el('span', { style: `left:${x(y)}`, text: String(y) })))),
-    el('p', { class: 'note', text: 'Модель, которая читала тексты только до 1913 года, ничего не знает о Первой мировой войне. Насколько полно она знает свою эпоху, зависит от того, какие тексты оцифровали.' }));
+    el('p', { class: 'note', text: 'У Wieszcz-XIX показаны годы её текстов, у моделей Ranke только год, до которого изданы их тексты. Модель, которая читала тексты только до 1913 года, ничего не знает о Первой мировой войне. Насколько полно она знает свою эпоху, зависит от того, какие тексты оцифровали.' }));
 
   return { node: el('div', { class: 'stage', role: 'img', 'aria-label': 'Из чего состоит библиотека модели' }, s0, s1, s2, s3, s4) };
 }
@@ -206,6 +205,8 @@ export function stage23({ langs }) {
 // ---------------------------------------------------------------- 2.4
 
 export const TRAIN_STEPS = 5000;
+/** Knowledge cutoffs of the Ranke models (research L61). */
+export const RANKE = [1913, 1929, 1933, 1939, 1946];
 export const CHECKPOINTS = [0, 300, 1000, 2000, 5000];
 const START = 'цифровая копия';
 
@@ -257,7 +258,9 @@ export function stage24({ makeModel }) {
     const e = model.evaluate();
     pts.push([model.steps, e.choose]);
     line.setAttribute('points', pts.map(([s, c]) => `${(W * s / TRAIN_STEPS).toFixed(1)},${yOf(c).toFixed(1)}`).join(' '));
-    readout.textContent = `Шаг ${ru(model.steps)} из ${ru(TRAIN_STEPS)}. Модель выбирает примерно из ${Math.round(e.choose)} букв.`;
+    readout.textContent = model.steps === 0
+      ? `Шаг 0 из ${ru(TRAIN_STEPS)}. Модель гадает наугад, почти из всех ${ALPH.length} знаков.`
+      : `Шаг ${ru(model.steps)} из ${ru(TRAIN_STEPS)}. Модель выбирает примерно из ${Math.round(e.choose)} ${plural(Math.round(e.choose), 'буквы', 'букв', 'букв')}.`;
     if (CHECKPOINTS.includes(model.steps)) {
       samples.append(el('li', {}, el('span', { class: 'pw', text: `шаг ${ru(model.steps)}` }), ' ',
         el('span', { class: 'pre', text: START }), model.sample(START, 50).slice(START.length)));
@@ -272,10 +275,11 @@ export function stage24({ makeModel }) {
     const stop = CHECKPOINTS.find((c) => c > model.steps && c <= next) || next;
     model.train(stop - model.steps);
     addPoint();
-    if (model.steps >= TRAIN_STEPS) { running = false; btn.textContent = 'Обучение закончено'; btn.disabled = true; finish(); return; }
-    setTimeout(tick, 0);
+    if (model.steps >= TRAIN_STEPS) { running = false; btn.textContent = 'Учить заново'; finish(); return; }
+    setTimeout(tick, 150); // slow enough to follow the line, about 10 seconds in all
   };
   btn.addEventListener('click', () => {
+    if (!running && model.steps >= TRAIN_STEPS) { model.reset(); pts.length = 0; samples.replaceChildren(); addPoint(); }
     running = !running;
     btn.textContent = running ? 'Пауза' : 'Учить дальше';
     if (running) setTimeout(tick, 0);

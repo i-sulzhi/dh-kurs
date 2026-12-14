@@ -22,7 +22,7 @@ import { LANGS } from '../lecture2/languages-data.js';
 import { RUNS } from '../lecture2/runs-data.js';
 import { AGENT } from '../lecture2/agent-data.js';
 import { AGENT as AGENT_ONE } from '../lecture2/agent-one-data.js';
-import { REFS_CHECKED } from '../lecture2/refs-check.js';
+import { REFS_CHECKED, REFS_INTRO } from '../lecture2/refs-check.js';
 import { TinyModel } from '../lecture2/tiny.js';
 import { sectionsA } from '../lecture1/content-a.js';
 import { sectionsB } from '../lecture1/content-b.js';
@@ -103,7 +103,7 @@ export class App {
     const onChange = () => this.updateStatus();
     const ctx = {
       lm: { ...LM, name: modelName(LM) }, tokens: TOKENS, langs: LANGS, runs: RUNS,
-      agent: AGENT, agentOne: AGENT_ONE, refsChecked: REFS_CHECKED,
+      agent: AGENT, agentOne: AGENT_ONE, refsChecked: REFS_CHECKED, refsIntro: REFS_INTRO,
       makeModel: () => new TinyModel(LECTURE1_TEXT),
     };
     const BREAK_AFTER = 's4';
