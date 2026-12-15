@@ -7,7 +7,7 @@
 import { el } from '../lecture/ui.js';
 import { Store, cleanName } from '../lecture/store.js';
 import { TaskView } from '../lecture/tasks.js';
-import { buildReport, verifyReports, packState, unpackState } from '../lecture/report.js';
+import { buildReport, verifyReports, packState, unpackState, reportFileName, downloadText } from '../lecture/report.js';
 import { pointsText } from '../lecture/scoring.js';
 import { plural } from '../i18n/ru.js';
 import { scrolly, regHeading } from '../lecture/scrolly.js';
@@ -141,12 +141,13 @@ export class App {
     this.statusEl = el('p', { class: 'status' });
     this.reportBox = el('textarea', { class: 'report-text', rows: 14, readonly: true, 'aria-label': 'Текст отчёта', hidden: true });
     this.copyBtn = el('button', { type: 'button', text: 'Копировать', hidden: true, onclick: () => this.copy() });
+    this.saveBtn = el('button', { type: 'button', text: 'Скачать файл', hidden: true, onclick: () => this.save() });
     this.copyMsg = el('span', { class: 'note', 'aria-live': 'polite' });
     const report = el('section', { class: 'lsection report', id: 'report' },
       el('h2', { text: 'Отчёт' }),
-      el('p', { text: 'Когда закончите, соберите отчёт, скопируйте его и отправьте преподавателю в Moodle, письмом или в чат, как он попросил. По контрольному коду в конце отчёта видно, правили ли текст вручную. Отчёт помогает и продолжить работу на другом компьютере. Откройте там лекцию и вставьте отчёт на первом экране, ответы вернутся.' }),
+      el('p', { text: 'Когда закончите, соберите отчёт, скопируйте его или скачайте файлом и отправьте преподавателю в Moodle, письмом или в чат, как он попросил. По контрольному коду в конце отчёта видно, правили ли текст вручную. Отчёт помогает и продолжить работу на другом компьютере. Откройте там лекцию и вставьте отчёт на первом экране, ответы вернутся.' }),
       this.statusEl,
-      el('div', { class: 'actions' }, el('button', { type: 'button', class: 'primary', text: 'Собрать отчёт', onclick: () => this.makeReport() }), this.copyBtn, this.copyMsg),
+      el('div', { class: 'actions' }, el('button', { type: 'button', class: 'primary', text: 'Собрать отчёт', onclick: () => this.makeReport() }), this.copyBtn, this.saveBtn, this.copyMsg),
       this.reportBox,
       this.teacherPanel());
 
@@ -202,7 +203,15 @@ export class App {
     this.reportBox.value = await this.reportText();
     this.reportBox.hidden = false;
     this.copyBtn.hidden = false;
+    this.saveBtn.hidden = false;
     this.copyMsg.textContent = '';
+  }
+
+  save() {
+    const file = reportFileName(lecture.number, this.store.person.name);
+    this.copyMsg.textContent = downloadText(file, this.reportBox.value)
+      ? `Файл «${file}» скачан. Обычно он лежит в папке «Загрузки».`
+      : 'Браузер не дал скачать файл. Скопируйте текст отчёта.';
   }
 
   async copy() {

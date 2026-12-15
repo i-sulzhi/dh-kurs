@@ -97,6 +97,7 @@ function hash(text) {
 
 /** What pasting may change, undone: the check sees words, not layout. */
 export const normalise = (text) => String(text)
+  .replace(/\ufeff/g, '')
   .replace(/\r\n?/g, '\n')
   .replace(/[   \t]/g, ' ')
   .split('\n')
@@ -198,4 +199,36 @@ export function verifyReports(text) {
     out.push({ ok: false, reason: 'noCode', name: after(rest.slice(Math.max(start, 0)), R.person) });
   }
   return out;
+}
+
+/**
+ * File name for a downloaded report: "Отчёт_лекция_1_Анна_Ковальчик_2026-12-15.txt".
+ * Characters that Windows forbids in file names and spaces become "_".
+ */
+export function reportFileName(lectureNumber, name, now = Date.now()) {
+  const d = new Date(now);
+  const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const who = String(name || '').trim().replace(/[\\/:*?"<>|\s.]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60) || 'без_имени';
+  return `Отчёт_лекция_${lectureNumber}_${who}_${day}.txt`;
+}
+
+/** The bytes of a downloaded report: UTF-8 with a byte-order mark and Windows line ends, so Notepad shows Cyrillic. */
+export const reportFileText = (text) => `﻿${String(text).replace(/\r?\n/g, '\r\n')}`;
+
+/** Save text as a file through the browser, no server needed. Returns false if the browser refused. */
+export function downloadText(fileName, text, doc = globalThis.document) {
+  try {
+    const url = URL.createObjectURL(new Blob([reportFileText(text)], { type: 'text/plain;charset=utf-8' }));
+    const a = doc.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.hidden = true;
+    doc.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    return true;
+  } catch {
+    return false;
+  }
 }

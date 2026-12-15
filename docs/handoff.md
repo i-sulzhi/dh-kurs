@@ -41,6 +41,7 @@ Read this first in a new session or on the other machine.
   "scroll the figure" cue, terms explained before use.
 - D36 (2026-12-15): lecture 1 notes under full-height figures fit the stage; stage height and
   scroll cue shared by both lectures (design.css).
+- D37 (2026-12-15): "Скачать файл" saves the report as a .txt next to "Копировать" in both lectures.
 
 ## Open items
 

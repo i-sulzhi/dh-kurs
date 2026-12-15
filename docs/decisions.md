@@ -672,3 +672,19 @@ outer nodes stick out a few pixels by design.
   their buttons: nothing below the stage edge at 1280x860 and 1366x768, no horizontal overflow at
   375 px, no console errors; lecture 2 re-walked at 1280x860 (82 states, nothing below the
   edge); test data removed.
+
+## D37. Report as a downloaded file (2026-12-15)
+
+Next to "Копировать" both lectures now have "Скачать файл" (shown once the report is built).
+The browser builds the file itself, no server: `Отчёт_лекция_1_Анна_Ковальчик_2026-12-15.txt`
+(characters Windows forbids and spaces become "_"), UTF-8 with a byte-order mark and Windows
+line ends, so Notepad shows Cyrillic. The text is the report box word for word, check code
+included; `normalise` drops a byte-order mark, so the whole file pasted into the teacher's
+panel still verifies. If the browser refuses (a sandboxed frame), the page says to copy the
+text instead. This was planned in docs/analysis.md and never built until now.
+
+- Verified: `node test/run-all.mjs` green (lecture-1 2081 checks, six new: file name, forbidden
+  characters, empty name, BOM and CRLF, the file passes verifyReports, the link is clicked with
+  the file name); browser on both lectures with the link click intercepted: the button appears
+  after "Собрать отчёт", the file is named as above, starts with EF BB BF, and equals the report
+  box; test data removed. A real download to the Downloads folder was not triggered.

@@ -8,7 +8,7 @@
 import { readFileSync } from 'node:fs';
 import { emptyTask, attempt, explored, pointsText } from '../src/lecture/scoring.js';
 import { judge, tryTask, freshSaved, rightAnswer, shuffled, parseNumber, wordCount } from '../src/lecture/tasks.js';
-import { buildReport, verifyReports, normalise, packState, unpackState, R as REP } from '../src/lecture/report.js';
+import { buildReport, verifyReports, normalise, packState, unpackState, R as REP, reportFileName, reportFileText, downloadText } from '../src/lecture/report.js';
 import { Store } from '../src/lecture/store.js';
 import { questions, openQuestions } from '../src/lecture1/questions.js';
 import { lecture, sectionsA } from '../src/lecture1/content-a.js';
@@ -431,6 +431,23 @@ const html = readFileSync('dist/lecture-1.html', 'utf8');
 ok(!/<(script|link|img)[^>]+(src|href)=["']https?:/i.test(html), 'built lecture loads nothing from the network');
 ok(!/fetch\(|XMLHttpRequest/.test(html), 'built lecture makes no requests');
 ok(html.includes('lang="ru"'), 'page language ru');
+
+// --- report as a downloaded file
+{
+  const when = new Date(2026, 11, 15, 10, 30).getTime();
+  ok(reportFileName(1, '  Анна  Ковальчик ', when) === 'Отчёт_лекция_1_Анна_Ковальчик_2026-12-15.txt', 'file name: lecture, name with underscores, local date');
+  ok(reportFileName(2, 'A/B: c*d?', when) === 'Отчёт_лекция_2_A_B_c_d_2026-12-15.txt', 'file name: characters Windows forbids are replaced');
+  ok(reportFileName(1, '   ', when) === 'Отчёт_лекция_1_без_имени_2026-12-15.txt', 'file name: empty name');
+  const rep = buildReport({ course: 'К', lecture: '1. Т', name: 'Анна Ковальчик', items: [{ label: 'В1', task: { done: true, points: 1, tries: 1 } }], open: [{ label: 'О', text: 'Ответ\nв две строки' }], now: when });
+  const file = reportFileText(rep);
+  ok(file.startsWith('﻿') && !/[^\r]\n/.test(file.slice(1)), 'file text: BOM and Windows line ends');
+  const back = verifyReports(file);
+  ok(back.length === 1 && back[0].ok && back[0].name === 'Анна Ковальчик', 'the downloaded file, pasted whole, still passes the check code');
+  let clicked = null;
+  const fakeDoc = { createElement: () => ({ click() { clicked = this; }, remove() {} }), body: { append() {} } };
+  const saved = downloadText('x.txt', rep, fakeDoc);
+  ok(saved === true && clicked && clicked.download === 'x.txt' && String(clicked.href).startsWith('blob:'), 'download: a link with the file name is clicked');
+}
 
 console.log(`lecture-1: ${passed} checks passed${failed.length ? `, ${failed.length} FAILED:\n  ${failed.join('\n  ')}` : ''}`);
 process.exit(failed.length ? 1 : 0);
