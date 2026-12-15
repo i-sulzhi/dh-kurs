@@ -656,3 +656,19 @@ fixing.
   paragraph, button and step arrow): nothing below the stage edge at 1280x860; at 1366x768 one
   state (2.6 reasoning, 43 px) scrolls and shows the cue; 375 px dark: no horizontal overflow;
   no console errors; test data removed.
+
+## D36. Lecture 1: notes no longer hidden below the stage (2026-12-15)
+
+In lecture 1 on desktop some layers were taller than the stage and, unlike lecture 2, did not
+scroll, so the note under the figure could not be reached (sections 1 and 6: the decision chain,
+the three archives, the timeline, the press list, the metrics). Text blocks that fill the stage
+(.s-grid3, .dchain, .timeline, .translit, .lanes, .press, .descr, .metrica) now share the stage
+height with the title and the note in a flex column instead of taking 100% of it. The taller
+desktop stage, the scrolling layer and the "прокрутите рисунок" cue of D35 moved from
+lecture2.css to the shared design.css; the orbit layer of 1.1 keeps `overflow: visible`, its
+outer nodes stick out a few pixels by design.
+
+- Verified: `node test/run-all.mjs` green; browser walk of all 42 lecture 1 stage states with
+  their buttons: nothing below the stage edge at 1280x860 and 1366x768, no horizontal overflow at
+  375 px, no console errors; lecture 2 re-walked at 1280x860 (82 states, nothing below the
+  edge); test data removed.

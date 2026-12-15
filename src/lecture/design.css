@@ -91,6 +91,24 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 .step.active { opacity: 1; }
 /* The stage is a print laid on the table, sized to its content; no grey box around empty space. */
 .stage { top: 5vh; height: min(78vh, 680px); min-height: 400px; background: transparent; border-radius: 0; overflow: clip; overflow-clip-margin: 28px; }
+/* desktop: the stage takes nearly the whole screen height, so long figures fit without scrolling */
+@media (min-width: 901px) { .stage { top: 3vh; height: 94vh; max-height: 980px; } }
+@media (min-width: 901px) and (max-height: 820px) { .stage { top: 2vh; height: 96vh; } }
+/* a stage whose layer goes on below its edge: a fade and a word at the bottom */
+.stage.more::after {
+  content: "ниже ещё, прокрутите рисунок ↓"; position: absolute; left: 0; right: 0; bottom: 0; z-index: 6;
+  padding: 28px 14px 6px; text-align: right; font: 600 12.5px var(--font-ui); color: var(--accent);
+  background: linear-gradient(to bottom, transparent, var(--bg) 70%); pointer-events: none;
+}
+/* a layer taller than the stage scrolls instead of being clipped */
+.layer-s { overflow-y: auto; overscroll-behavior: contain; }
+/* the orbit's outer nodes stick out a few pixels on purpose; that layer never needs to scroll */
+.layer-s:has(.orbit) { overflow: visible; }
+/* text blocks that fill the stage: they take the room left by the title and the note under
+   them, so the note stays inside the stage; they still grow with their text */
+.layer-s:has(> :is(.s-grid3, .dchain, .timeline, .translit, .lanes, .press, .descr, .metrica)) { display: flex; flex-direction: column; }
+.layer-s:has(> :is(.s-grid3, .dchain, .timeline, .translit, .lanes, .press, .descr, .metrica)) > * { flex: 0 0 auto; }
+.layer-s > :is(.s-grid3, .dchain, .timeline, .translit, .lanes, .press, .descr, .metrica) { height: auto; flex: 1 0 auto; }
 /* the full-bleed hero is 100vw wide, which includes a desktop scrollbar: clip, so sticky stages still work */
 html, body { overflow-x: clip; }
 .layer-s { padding: 0; }
