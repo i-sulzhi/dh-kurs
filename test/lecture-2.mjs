@@ -251,6 +251,14 @@ for (const m of ['src/lecture2/stages.js', 'src/lecture2/stages2.js'].map((f) =>
 ok(AGENT_FACTS.find((f) => f.what === 'Основан').mark === 'wrong' && t7.includes('хотя это год начала строительства'), '2.7: 1667 marked wrong as in the text');
 ok(t6.includes('одна и та же Qwen3 1,7B') && readFileSync('tools/wsl/lecture2_runs.py', 'utf8').includes('chat=True, think=True') && t6.includes('на ответах больших моделей Qwen3') && row('L86').toLowerCase().includes('distill'), '2.6: distillation stated with the 228 words (L86)');
 
+// --- second student walk-through (D35)
+const q2x = questions.find((q) => q.id === 'q2').explain;
+ok(q2x.includes(`${S.be.pieces.o200k_base.count} токенов вместо ${S.be.pieces.cl100k_base.count}`) && S.be.pieces.o200k_base.count / S.en.pieces.o200k_base.count > 1.8, 'q2: the Belarusian phrase in the new dictionary, from the tokenizer run');
+const run1 = AGENT.steps;
+ok(st2.includes('Первый инструмент уже нашёл запись Q1775811') && JSON.stringify(run1[0].calls[0].result).includes('Q1775811') && run1[0].calls.filter((c) => c.result && c.result.error).length === 2 && !run1[run1.length - 1].calls.length, '2.7: run 1 note matches the record (found the item, two errors, then gave up)');
+ok(text('s1').includes('Qwen3 0,6B') && text('s1').includes('Qwen3 1,7B') && LM.model.includes('0.6B'), '2.1: both model sizes named');
+ok(text('s5').indexOf('слоями') > -1 && text('s5').indexOf('слоями') < text('s5').indexOf('14-м слое') && text('s5').indexOf('головами') < text('s5').indexOf('головам внимания'), '2.5: layers and heads explained before use');
+
 console.log(`lecture-2: ${passed} checks passed${failed.length ? `, ${failed.length} FAILED:` : ''}`);
 for (const f of failed) console.log(`  ${f}`);
 if (failed.length) process.exit(1);

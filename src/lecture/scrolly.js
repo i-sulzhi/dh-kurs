@@ -27,7 +27,21 @@ export function scrolly(paragraphs, stage) {
     steps.forEach((s, j) => s.classList.toggle('active', j === i));
     layerStates(stage.node, i);
     if (stage.show) stage.show(i);
+    later(markMore);
   };
+  // A layer taller than the stage scrolls inside it; a fade and a word at the bottom say so.
+  const later = (f) => setTimeout(f, 30);
+  const markMore = () => {
+    const l = stage.node.querySelector && stage.node.querySelector('.layer-s.on');
+    const more = !!l && l.scrollHeight - l.clientHeight - l.scrollTop > 4;
+    stage.node.classList.toggle('more', more);
+  };
+  if (stage.node.addEventListener) {
+    stage.node.addEventListener('scroll', markMore, true);
+    stage.node.addEventListener('click', () => setTimeout(markMore, 60));
+    stage.node.addEventListener('input', () => setTimeout(markMore, 60));
+  }
+  if (typeof ResizeObserver === 'function') new ResizeObserver(() => markMore()).observe(stage.node);
   steps.forEach((s, i) => s.addEventListener('click', () => activate(i)));
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) if (e.isIntersecting) activate(Number(e.target.dataset.step));

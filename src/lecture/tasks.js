@@ -189,6 +189,12 @@ export class TaskView {
         const next = [...a];
         [next[i], next[i + d]] = [next[i + d], next[i]];
         this.setAnswer(next);
+        // keyboard focus follows the moved row (its button in the same direction, else the other one)
+        const row = this.root.querySelectorAll && this.root.querySelectorAll('.order li')[i + d];
+        const btns = row ? [...row.querySelectorAll('.ord-btn')] : [];
+        const b = (d < 0 ? btns[0] : btns[1]);
+        const target = b && !b.disabled ? b : btns.find((x) => !x.disabled);
+        if (target && target.focus) target.focus();
       };
       return el('ol', { class: 'order' }, a.map((id, i) => el('li', { class: off && id === s.items[i].id ? 'right' : '' },
         el('span', { class: 'order-text', text: byId[id].text }),

@@ -621,3 +621,38 @@ everything that can be shown to be shown, with only theses left as text.
   the 2.1 grid goes to the second line of forty answers first; two wording fixes.
 - Verified: `node test/run-all.mjs` green (lecture-2 863 checks, stages 72); browser at 375,
   1024 and 1366 px with no horizontal overflow in any stage state and no console errors.
+
+## D35. Lecture 2: second student walk-through (2026-12-15)
+
+The Mac session walked the live page again as a cultural-heritage master's student with no
+programming background (1280x860, test name "Студент Тест 2"): 10 of 10 on the checked
+questions, clarity 80/100, about 1 h 50 min. Every point was checked against the page before
+fixing.
+
+- Vertical clipping, the main finding. A stage layer taller than the stage scrolled inside it
+  with no sign, so notes at the bottom looked cut off (2.2 GPT-4 note, 2.6 reasoning answer,
+  2.7 run 2 last step). On desktop the lecture 2 stage is now 94vh (96vh below 820 px of height,
+  at most 980 px) instead of min(78vh, 680px). `scrolly.js` marks a stage `more` when its
+  layer goes on below the edge, and lecture2.css shows a fade with "ниже ещё, прокрутите
+  рисунок". Lecture 1 gets the class but no style, its layout is unchanged.
+- Terms before use: 2.1 names Qwen3 0,6B and 1,7B and what the B number means; 2.2 says every
+  model has its own dictionary; 2.5 explains layers before "14-м слое", heads before "головам",
+  and why the first piece of text is left out; 2.6 says how the small Qwen3 learned from the
+  large ones; 2.7 glosses MCP.
+- Figures: 2.1 hollow squares of the 40-answer grid took no clicks (`fill: none`), now they do;
+  the chosen square is outlined in red; punctuation candidates read «знак «,»»; the chain says
+  it was stopped on purpose. 2.3 zoom explains the cut bars. 2.5 map labels no longer overlap;
+  the map note no longer speaks of numbers the map does not show. 2.7 run 1 says its last step
+  is the agent's answer and that the item had been found. 2.8 the score bars name the zero
+  line; METR labels sit left of both interval lines.
+- Questions: q2 explanation uses the Belarusian phrase (19 instead of 29 tokens, from the
+  tokenizer run); q9 explanation says why models guess; q6 list is wide enough for the long
+  stage name; in q4 keyboard focus follows the moved row (shared tasks.js).
+- Left as is: the report counts an open answer as given even under 150 words, the page warns
+  and the teacher grades it. Lecture 1 has the same hidden-bottom problem in sections 1 and 6
+  (full-height blocks plus a note), not touched here.
+- Verified: `node test/run-all.mjs` green (lecture-2 871 checks with four new ones, one
+  mutation-checked; stages 72; lecture-1 2075); browser walk of all 82 stage states (every
+  paragraph, button and step arrow): nothing below the stage edge at 1280x860; at 1366x768 one
+  state (2.6 reasoning, 43 px) scrolls and shows the cue; 375 px dark: no horizontal overflow;
+  no console errors; test data removed.

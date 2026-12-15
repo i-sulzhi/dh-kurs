@@ -30,10 +30,10 @@ import { sectionsB } from '../lecture1/content-b.js';
 /** The tiny model of 2.4 learns from the text of lecture 1. */
 export const LECTURE1_TEXT = [...sectionsA, ...sectionsB].flatMap((s) => s.text).join(' ');
 
-/** "Qwen3 (0,6 млрд параметров)" from the saved run. */
+/** "Qwen3 0,6B" from the saved run. */
 export function modelName(lm) {
   const b = (lm.params / 1e9).toFixed(1).replace('.', ',');
-  return `${lm.model.split('/')[1].split('-')[0]} (${b} млрд параметров)`;
+  return `${lm.model.split('/')[1].split('-')[0]} ${b}B`;
 }
 
 const S = { ...S1, ...S2 };

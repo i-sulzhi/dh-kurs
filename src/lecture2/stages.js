@@ -75,12 +75,12 @@ export function stage21({ lm }) {
     grown.replaceChildren(...P.chain.slice(0, k2).map((c, i) => el('span', { class: `gt${i === k2 - 1 ? ' new' : ''}`, text: c[0].tok })));
     if (k2 < P.chain.length) {
       const c = P.chain[k2];
-      fill(cand, c.map((x, i) => el('li', { class: i === 0 ? 'right' : '' }, el('span', { class: 'tok', text: showTok(x.tok) }),
+      fill(cand, c.map((x, i) => el('li', { class: i === 0 ? 'right' : '' }, el('span', { class: 'tok', text: /^\p{P}+$/u.test(x.tok) ? `знак «${x.tok}»` : showTok(x.tok) }),
         el('span', { class: 'bar' }, el('i', { style: `width:${(100 * x.p).toFixed(1)}%` })), el('span', { class: 'p', text: pct(x.p) }))));
       stepInfo.textContent = `Шаг ${k2 + 1} из ${P.chain.length}. Четыре самых вероятных куска, модель берёт верхний.`;
     } else {
       fill(cand);
-      stepInfo.textContent = `Готово, ${P.chain.length} ${plural(P.chain.length, 'шаг', 'шага', 'шагов')}. Полосы на каждом шаге в одном масштабе, от 0 до 100%.`;
+      stepInfo.textContent = `Готово, ${P.chain.length} ${plural(P.chain.length, 'шаг', 'шага', 'шагов')}. Дальше мы модель не запускали, поэтому фраза обрывается. Полосы на каждом шаге в одном масштабе, от 0 до 100%.`;
     }
     stepBtn.disabled = k2 >= P.chain.length;
   };
@@ -304,15 +304,16 @@ export function stage23({ langs }) {
   const share = (p) => (p >= 1 ? ru(p, 1) : p >= 0.1 ? ru(p, 2) : ru(p, 3));
   let zoom = 1;
   const list = el('ol', { class: 'pbars langs' });
-  const drawLangs = () => fill(list, langs.langs.map((l) => {
+  const zoomNote = el('p', { class: 'note', 'aria-live': 'polite' });
+  const drawLangs = () => { zoomNote.textContent = zoom > 1 ? 'В увеличенном виде полосы с разрывом длиннее рисунка и обрезаны. Сравнивайте проценты справа.' : ''; fill(list, langs.langs.map((l) => {
     const w = 100 * zoom * l.pct / max;
     return el('li', { class: w > 100 ? 'cut' : '' }, el('span', { class: 'tok', text: l.name }),
       el('span', { class: 'bar' }, el('i', { style: `width:${Math.min(100, w).toFixed(3)}%` })), el('span', { class: 'p', text: `${share(l.pct)}%` }));
-  }));
+  })) };
   const zoomBtn = el('button', { type: 'button', text: 'Увеличить в 100 раз', 'aria-pressed': 'false', onclick: () => { zoom = zoom === 1 ? 100 : 1; zoomBtn.setAttribute('aria-pressed', String(zoom > 1)); zoomBtn.textContent = zoom > 1 ? 'Обычный масштаб' : 'Увеличить в 100 раз'; drawLangs(); } });
   drawLangs();
   const ratio = Math.round(langs.langs[0].pct / langs.langs.find((l) => l.id === 'bel').pct / 100) * 100;
-  const s2 = layer('2', title('Доля страниц по языкам, Common Crawl, ноябрь 2026'), el('div', { class: 'train-row' }, zoomBtn), list,
+  const s2 = layer('2', title('Доля страниц по языкам, Common Crawl, ноябрь 2026'), el('div', { class: 'train-row' }, zoomBtn), list, zoomNote,
     el('p', { class: 'note', text: `Английских страниц в ${ru(ratio)} раз больше, чем белорусских. Язык страниц определён автоматически.` }),
     el('p', { class: 's-title', text: 'Модели для своих языков' }),
     el('ul', { class: 'nat' }, NATIONAL.map((m) => el('li', {}, el('strong', { text: String(m.year) }), ` ${m.name}`))));

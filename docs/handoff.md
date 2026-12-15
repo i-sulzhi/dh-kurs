@@ -37,6 +37,9 @@ Read this first in a new session or on the other machine.
   from Europe and Lithuania only, no present-day Russia.
 - D34 (2026-12-15): text cut to theses, figures carry the explanations; second expert review;
   `node test/lecture-2-stages.mjs` builds every stage on a minimal DOM and presses every control.
+- D35 (2026-12-15): second student walk-through (10/10, clarity 80); taller desktop stage and a
+  "scroll the figure" cue, terms explained before use. Open: lecture 1 sections 1 and 6 hide
+  notes below the stage edge.
 
 ## Open items
 

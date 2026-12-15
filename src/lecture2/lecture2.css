@@ -418,3 +418,20 @@ mark.err sup { font: 700 10px var(--font-ui); color: #c62828; margin-left: 1px; 
   .s-grid2 .pbars .bar { grid-column: 1 / -1; }
 }
 .ckpts li { overflow-wrap: anywhere; min-width: 0; }
+@media (min-width: 901px) and (max-height: 820px) { .chat-a p { max-height: 180px; } .result { max-height: 6em; } }
+/* question 6: the stage names are long, give the list room */
+.match-row { grid-template-columns: minmax(0, 1fr) minmax(0, 420px); }
+@media (max-width: 900px) { .match-row { grid-template-columns: minmax(0, 1fr); } }
+/* 2.1 grid: hollow squares must take clicks too; the chosen square stands out; the focus ring clears the labels */
+.divgrid .dv { pointer-events: all; }
+.divgrid .dv.cur { stroke: var(--off); stroke-width: 2.5; }
+.divgrid:focus-visible { outline-offset: 6px; }
+/* desktop: the stage takes nearly the whole screen height, so long figures fit without scrolling */
+@media (min-width: 901px) { .stage { top: 3vh; height: 94vh; max-height: 980px; } }
+@media (min-width: 901px) and (max-height: 820px) { .stage { top: 2vh; height: 96vh; } }
+/* a stage whose layer goes on below its edge: a fade and a word at the bottom */
+.stage.more::after {
+  content: "ниже ещё, прокрутите рисунок ↓"; position: absolute; left: 0; right: 0; bottom: 0; z-index: 6;
+  padding: 28px 14px 6px; text-align: right; font: 600 12.5px var(--font-ui); color: var(--accent);
+  background: linear-gradient(to bottom, transparent, var(--bg) 70%); pointer-events: none;
+}

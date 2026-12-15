@@ -78,12 +78,12 @@ export function stage25({ runs }) {
   map.append(links);
   const placed = [];
   const boxes = P.words.map((w, i) => {
-    const x = sx(P.xy[i][0]), wd = 6.6 * w.length + 4, end = x + 6 + wd > W;
+    const x = sx(P.xy[i][0]), wd = 6.9 * w.length + 4, end = x + 6 + wd > W;
     return { i, x, y: sy(P.xy[i][1]), end, l: end ? x - 6 - wd : x + 6, r: end ? x - 6 : x + 6 + wd };
   });
   const labelDy = boxes.slice().sort((p, q) => p.y - q.y).reduce((acc, p) => {
     let dy = 4;
-    while (placed.some((q) => p.l < q.r && q.l < p.r && Math.abs(q.ly - (p.y + dy)) < 13)) dy += 13;
+    while (placed.some((q) => p.l < q.r && q.l < p.r && Math.abs(q.ly - (p.y + dy)) < 14)) dy += 14;
     placed.push({ l: p.l, r: p.r, ly: p.y + dy });
     acc[p.i] = dy;
     return acc;
@@ -107,7 +107,7 @@ export function stage25({ runs }) {
     mapSay.textContent = `Ближе всего к слову «${w}» ${list.map((x) => `«${x.w}»`).join(', ')}. Из своей группы ${same} из 3.`;
   };
   const s0 = layer('0', title('Двадцать слов внутри модели'), map, legend, mapSay,
-    el('p', { class: 'note map-note', text: `Состояние слова в ${P.layer}-м слое модели Qwen3 1,7B, ${ru(P.dims)} осей сжаты до двух. Каждое слово мы ставили в одну фразу «В тексте встретилось слово …» и усредняли по его кускам. Числа сравнивают слова только между собой, 0 значит обычная пара из этих двадцати. Группы и цвета выбрали мы.` }));
+    el('p', { class: 'note map-note', text: `Состояние слова в ${P.layer}-м слое модели Qwen3 1,7B, ${ru(P.dims)} осей сжаты до двух. Каждое слово мы ставили в одну фразу «В тексте встретилось слово …» и усредняли по его кускам. Сходство слов на следующем рисунке тоже считается только внутри этих двадцати слов, 0 там значит обычная для них пара. Группы и цвета выбрали мы.` }));
 
   // 1: every pair at once, words in the order of the groups
   const order = GROUPS.flat(), ix = order.map((w) => P.words.indexOf(w));
@@ -396,7 +396,7 @@ export function stage27({ agent, agentOne }) {
   const factTable = el('div', {}, el('table', { class: 'facts' }, el('thead', {}, el('tr', {}, el('th', { text: '' }), el('th', { text: 'Агент' }), el('th', { text: 'На самом деле' }))),
     el('tbody', {}, AGENT_FACTS.map((f) => el('tr', { class: f.mark }, el('th', { text: f.what }), el('td', { text: f.said }), el('td', { text: f.truth }))))),
     el('p', { class: 'note', text: 'Поле Викиданных с 1667 годом наш инструмент сам назвал «дата основания». Так ошибка инструмента стала ошибкой ответа.' }));
-  const RA = runView(agent, 'Запуск 1. Без дополнительной просьбы');
+  const RA = runView(agent, 'Запуск 1. Без дополнительной просьбы', el('p', { class: 'note', text: 'Это итоговый ответ агента пользователю. Первый инструмент уже нашёл запись Q1775811, но после двух ошибок модель не стала пробовать снова и вместо сведений о монастыре сообщила об ошибке.' }));
   const RB = runView(agentOne, 'Запуск 2. С просьбой вызывать по одному', factTable);
   const legend = el('p', { class: 'note wlegend' }, el('span', {}, el('b', { class: 'v', text: '✓' }), ' инструмент ответил '), el('span', {}, el('b', { class: 'x', text: '✗' }), ' ошибка '), el('span', {}, el('i', { class: 'sw again' }), ' те же вызовы ещё раз '));
   const task = el('p', { class: 'task-l' }, el('span', { class: 'who', text: 'Задача' }), agent.task);
@@ -419,7 +419,7 @@ export function stage27({ agent, agentOne }) {
     if (p.lo) ch.append(svg('line', { x1: x, x2: x, y1: yH(p.hi), y2: yH(p.lo), class: 'ci' }));
     ch.append(svg('circle', { cx: x, cy: yH(p.h), r: 4, class: 'pt' }));
     const name = p.model.replace('Claude ', ''), hrs = p.h < 1 ? `${Math.round(p.h * 60)} мин` : `${ru(p.h, p.h < 10 ? 1 : 0)} ч`;
-    ch.append(svg('text', { x: i >= 2 ? x - 8 : x + 7, y: yH(p.h) + (i === 2 ? -2 : i === 3 ? 12 : 4), 'text-anchor': i >= 2 ? 'end' : 'start', class: 'pl' }, `${name}, ${hrs}`));
+    ch.append(svg('text', { x: i >= 2 ? xD(p.date) - 8 : x + 7, y: yH(p.h) + (i === 2 ? -5 : i === 3 ? 15 : 4), 'text-anchor': i >= 2 ? 'end' : 'start', class: 'pl' }, `${name}, ${hrs}`));
   });
   const s3 = layer('3', title('Насколько длинные задачи решают агенты'), ch,
     el('p', { class: 'note', text: 'Длина задачи это время специалиста. Точка показывает задачи, которые агент решает в половине случаев, линия диапазон, в котором METR уверен на 95%. Шкала логарифмическая. Точки измерены на трёх разных наборах задач METR, для Claude 3.7 Sonnet диапазон мы не приводим.' }));
@@ -498,7 +498,7 @@ export function stage28({ runs, refsChecked, refsIntro, lm }) {
   drawScore();
   const s2 = layer('2', title('Угадывать выгоднее, чем молчать'), [A, B].map(seg),
     el('p', { class: 'note wlegend' }, el('span', {}, el('i', { class: 'sw right' }), ' верно '), el('span', {}, el('i', { class: 'sw wrong' }), ' неверно '), el('span', {}, el('i', { class: 'sw abstain' }), ' «не знаю», % вопросов')),
-    el('p', { class: 's-title', text: 'Счёт, верные ответы минус штраф за ошибки' }), el('div', { class: 'att-ctl' }, k, kOut), scores, verdict);
+    el('p', { class: 's-title', text: 'Счёт, верные ответы минус штраф за ошибки' }), el('div', { class: 'att-ctl' }, k, kOut), scores, el('p', { class: 'note', text: 'Тонкая линия посередине полосы это ноль. Полоса влево от неё значит счёт ниже нуля.' }), verdict);
 
   // 3: fabricated references and what a researcher checks
   const checks = [
