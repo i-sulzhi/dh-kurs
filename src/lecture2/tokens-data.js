@@ -3,7 +3,7 @@ export const TOKENS = {
  "encodings": [
   {
    "id": "cl100k_base",
-   "label": "GPT-4 (2023)",
+   "label": "GPT-4 и ChatGPT (2022)",
    "vocab": 100277
   },
   {

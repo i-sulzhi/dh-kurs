@@ -37,6 +37,7 @@ jobs:
           node test/fig-1-4a.mjs
           node test/lecture-1.mjs
           node test/lecture-2.mjs
+          node test/lecture-2-stages.mjs
       - name: Assemble site
         run: |
           mkdir -p _site

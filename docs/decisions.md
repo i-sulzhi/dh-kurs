@@ -551,3 +551,73 @@ L1-L82, from a research subagent; count checked, two surprising rows re-checked)
   inner overflow in any stage state or agent step, no console errors, no horizontal scroll at
   375 px; dark mode checked on 2.8. On a phone the stages scroll inside as designed (largest
   2.3 state 3, about 330 px).
+
+## D34. Lecture 2: figures instead of prose, and a second expert review (2026-12-15)
+
+The author asked for a bug and expert-error hunt until the page scores at least 90/100, and for
+everything that can be shown to be shown, with only theses left as text.
+
+- **Text cut to theses.** 34 paragraphs, about 100 sentences (was about 200). Every number the
+  text still states stays a tested fact; numbers that moved into figures are tested there
+  (constants exported from the stage modules: PREMIUM, WINDOW, COURTS, NATIONAL, SCALE,
+  AGENT_FACTS, MARKS, FOURS, TOKENIZED, score/breakEven).
+- **New figures.** 2.1 the answer built step by step (four candidates per step) and forty saved
+  answers per temperature grouped by first word; 2.2 the 2.1 phrase in Qwen3 tokens, Petrov et al.
+  premiums, old vs new dictionary as one row per language, how many captions fit in a
+  1M-token window; 2.3 Llama 3 / Llama 4 toggle, a numbered pipeline with language
+  identification, a x100 zoom of language shares, national models, a vertical timeline of rulings
+  (Meta added), Wieszcz-XIX and five Ranke cutoffs with what each cannot know; 2.4 a scale ladder
+  (our model against real ones, log bars, rows L1, L4, L16, L57, L58, L61, L63); 2.5 map with
+  lines to the three nearest words, a 20x20 similarity heatmap ordered by our groups with the
+  tokenization of архив/археолог (L88), attention of one word in all 28 layers; 2.6 the base
+  model's appended questions highlighted, errors marked in both answers, token counts, the three
+  training stages as a pipeline; 2.7 the loop as a ring, each run as a strip of steps (width =
+  seconds, ✓/✗ per call, hatched repeats), a fact table for the final answer, METR points named;
+  2.8 Fours's life line with the article years, "rule and choice" from the 2.1 chain, a penalty
+  slider that shows when the newer OpenAI model wins (k > 2/49), fabricated references.
+- **Expert fixes (review 1, score 72).** Rest of vocabulary counted from the ten pieces shown
+  (53%, was 41%); the guess in 2.1 is compared by its first piece; 2.2 claims about be/lt/pl hold
+  for the dictionary on screen; FineWeb pipeline as in its paper (language filter, rules, no
+  classifier; L5); Kadrey v. Meta does not make training lawful (L55, quote added); the word map
+  described as our layer-14 states, chance level given (about 3 of 20 against 9), the shared
+  pieces of архив/археолог shown; the reasoning answer's «документ» marked too; small Qwen3
+  models learned reasoning by distillation (L86); rare facts "learned poorly and often guessed";
+  METR interval 13 h for the 40 h model; Common Crawl shares and Qwen3 architecture got rows (L86,
+  L87); Bartz source dated and linked; Kadrey page number dropped (sources disagree); Lancet
+  letter cited without an invented title; cl100k labelled «GPT-4 и ChatGPT (2022)».
+- **Bugs fixed.** Stages were `role="img"` and hid their controls from screen readers (now
+  `role="group"`); stage layers scroll instead of being clipped; double click on «Учить» started
+  two loops; the curve started above the "random" line; one scale before and after a training
+  step; CSS left from the old 2.5 hid the legends of every stage in state 1 and the slider in
+  state 2.
+- **New test.** `test/lecture-2-stages.mjs` builds every stage on a minimal DOM
+  (`test/dom-shim.mjs`), shows every state, presses every control and checks for thrown errors,
+  undefined/NaN, empty drawings and empty labels; a mutation (SVG children dropped) fails it.
+  Added to run-all and to CI.
+- **Review 2 (score 84) and fixes.** The attention example was a previous-word artefact
+  («Город» right after «Коринфе»; in layer 14 the previous word is the top target for 12 of 17
+  words). Now «славился» in layer 9: 40% to «Коринфе», more than to its left neighbour «Город»
+  (19%); the stage notes the left-neighbour pattern and q5 asks about «славился». The 2.6 length
+  bars say that the first two answers were cut at 160 and 400 tokens (the run's caps). The GPT-4
+  premium chart says the order of languages differs in the new dictionary. The word map thesis is
+  "the order exists but is weak"; the heatmap scale is clipped at the 95th percentile so one pair
+  does not set it; the carrier phrase and the averaging over pieces are stated. Smaller: provenance
+  vs attribution, «не знаю» is taught in fine-tuning, the 1667 sentence, Harvard books digitised
+  by Google, Common Corpus also under open licences, a note that 40 samples vary, METR points come
+  from three task suites, the scale ladder counts our text in letters. The 2.1 answer grid and the
+  2.5 table are one tab stop each with arrow keys (tested); run steps have spoken labels.
+- **Review 3 (score 88) and fixes.** «Город» is the subject of «славился» and names the same
+  place: the text now says the word looks at both, «Коринфе» gets 40% in layer 9 "if the first word
+  is not counted", «Город» gets more in 14 of 28 layers; the stage says the rest is renormalised to
+  100% (as `lecture2_runs.py` does). 2.6 says our small Qwen3 learned reasoning from the large ones
+  in the paragraph itself. Captions true in dark mode («гуще цвет»), the Fours answer is
+  "shortened", 1667 is marked wrong as in the text, keyboard edge cases fixed and tested. A stage
+  at laptop width (1024 px, 301 px wide) overflowed in 2.4 and 2.6: container queries give it the
+  phone layout of its figures. No horizontal overflow at 375, 1024 and 1366 px.
+- **Review 4 (score 91) and fixes.** The assistant and the reasoning answer in 2.6 come from the
+  same Qwen3 1.7B with thinking off and on; the text says so, and the note says small Qwen3 models
+  got stages 2 and 3 from the large ones (L86). "First piece of text" instead of "first word" (the
+  generator drops the first token); the bars do not show attention to the word itself; Down in
+  the 2.1 grid goes to the second line of forty answers first; two wording fixes.
+- Verified: `node test/run-all.mjs` green (lecture-2 863 checks, stages 72); browser at 375,
+  1024 and 1366 px with no horizontal overflow in any stage state and no console errors.

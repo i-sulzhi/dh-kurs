@@ -29,12 +29,14 @@ Read this first in a new session or on the other machine.
 
 - Topic "Большие языковые модели и культурное наследие", part 1 "Что такое языковые модели и
   как они обучаются", 180 min, as lecture 1. Plan `docs/lecture-2-plan.md`, research rows
-  L1-L82 `docs/research-lecture-2.md`, decisions D30-D31.
+  L1-L88 `docs/research-lecture-2.md`, decisions D30-D31.
 - Built: `dist/lecture-2.html`, complete draft (D30-D32): names screen, sections 2.1-2.8,
   sources, 10 checked and 2 open questions, report. Runs: `tools/wsl/next_token.py`,
   `tools/wsl/lecture2_runs.py`, `tools/wsl/agent_run.py` (pick CUDA, MPS or the processor).
   Published as lecture-2.html (D32); revised after expert and student reviews (D33): examples
   from Europe and Lithuania only, no present-day Russia.
+- D34 (2026-12-15): text cut to theses, figures carry the explanations; second expert review;
+  `node test/lecture-2-stages.mjs` builds every stage on a minimal DOM and presses every control.
 
 ## Open items
 
