@@ -227,6 +227,14 @@ textarea, input[type=text], input[type=search] { border: 2px solid var(--line); 
 
 /* pass 2 */
 .hero { background: #0f1416; }
-.hero canvas { top: 38%; height: 66%; }
+.hero canvas { top: 50%; height: 88%; }
+/* the title and caption sit under the picture, never over it (D38) */
+.hero-stage { height: min(56vh, 560px); min-height: 300px; }
+.hero-text { position: static; background: none; padding: 22px max(calc(50vw - 620px + 48px), 20px) 30px; }
+@media (max-width: 900px) {
+  .hero-stage { height: auto; min-height: 0; aspect-ratio: 1200 / 1040; }
+  .hero canvas { height: auto; width: 94%; top: 50%; }
+  .hero-text { padding: 16px 18px 22px; }
+}
 .toc { list-style: none; padding-left: 0; }
 .toc .pause { margin-left: 0; }

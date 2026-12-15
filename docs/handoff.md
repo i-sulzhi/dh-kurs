@@ -65,3 +65,4 @@ Read this first in a new session or on the other machine.
   `python tools/manifest.py verify` after adding or changing raw files.
 - Sites that answer with a bot check (the Library of Congress does) are not passed by Claude;
   the author downloads from them.
+- D38: lecture 1 hero text moved under the picture (it overlapped the title).

@@ -688,3 +688,13 @@ text instead. This was planned in docs/analysis.md and never built until now.
   the file name); browser on both lectures with the link click intercepted: the button appears
   after "Собрать отчёт", the file is named as above, starts with EF BB BF, and equals the report
   box; test data removed. A real download to the Downloads folder was not triggered.
+
+## D38. Lecture 1: the title no longer lies over the opening picture (2026-12-15)
+
+The author found the opening of lecture 1 unreadable: the kicker, title and caption were placed
+over the bottom of the hero picture, so on a laptop (1366x768) the coloured frame edges ran
+through the title, and on a phone the three frames covered the kicker. The text block now sits
+under the picture on the dark band (`.hero-text` is static). The picture area is
+`min(56vh, 560px)` on desktop and keeps the canvas proportions (1200 / 1040) on phones.
+Verified: at 1366x768 the picture ends at 430 px and the kicker starts at 452 px; at 375 px the
+picture ends at 325 px and the kicker starts at 341 px, no horizontal scroll; all suites pass.
