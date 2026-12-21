@@ -10,3 +10,4 @@ data-sources/**/*.tiff
 
 # mockup screenshots: made again by the mockup shot script
 design/mockups/shots/
+src/lecture3/runs/

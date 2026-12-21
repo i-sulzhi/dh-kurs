@@ -698,3 +698,33 @@ under the picture on the dark band (`.hero-text` is static). The picture area is
 `min(56vh, 560px)` on desktop and keeps the canvas proportions (1200 / 1040) on phones.
 Verified: at 1366x768 the picture ends at 430 px and the kicker starts at 452 px; at 375 px the
 picture ends at 325 px and the kicker starts at 341 px, no horizontal scroll; all suites pass.
+
+## D39. Lecture 3: from a raw model to an agent (2026-12-21)
+
+The author asked for a lecture in the same format on post-training, reasoning models, agents,
+subagents, orchestration and MCP. Nine sections, 180 minutes, ten checked and two open questions,
+answers under the prefix `l3.`.
+
+- **Real runs, nothing edited.** Qwen3 1.7B on the processor of the PC (seed 1912,
+  `tools/wsl/lecture3_runs.py`): the chat template, a tool call, a hidden instruction, four
+  checkable tasks, one agent against an orchestrator. One run or six to eight samples each; the
+  page says so.
+- **The runs changed the text.** One agent named all 18 facts of six letters, the orchestrator with
+  subagents 6: it invented years and towns in the tasks before anybody read a letter, and copied
+  them into the answer. The hidden instruction worked in 8 of 8 runs, with a warning in the system
+  prompt too. Answering at once 0 of 24, after reasoning 19 of 24; ten of the 24 direct answers
+  were cut at the 16-token limit and are drawn as unfinished, not as wrong.
+  Inside the chat template the raw model answered in 3 of 5 runs and repeated one word in 2; the
+  trained model answered in order and stopped by itself, but never said that an engraving is printed.
+- **Two models learn in the page.** `judge.js` fits a four-weight reward model to the student's six
+  choices; `policy.js` is REINFORCE on one number, with the success rates of our runs.
+- **MCP:** a teaching server written after the specification of 2026-07-28 (`tools/mcp/`); the
+  exchange was recorded without a model, and the page says so.
+- **Invented for teaching, and said so on the page:** the six letters, the catalogue record, the
+  sample dialogue, the token numbers of the window example.
+- Left out on purpose: who leads the benchmarks today, product comparisons, press figures that the
+  current version of a paper does not state.
+- Verified: `node test/run-all.mjs` green (lecture 3: 1121 checks, stages 114); browser walk of all
+  41 stage states with 49 buttons at 1366x768 and 1280x860 (nothing below the stage edge) and at
+  375 px dark (long states scroll and show the cue, no horizontal overflow); no console errors;
+  all ten questions answered and the report built; test data removed.

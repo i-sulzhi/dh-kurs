@@ -4,7 +4,7 @@
 # Python venv and the master TIFFs, so it runs on the author's machine), builds
 # the single-file pages and deploys them. A failing suite stops the deploy.
 # Lecture 1 is the site's index.html; figure 1.4 (a) stays at fig-1-4a.html;
-# lecture 2 is lecture-2.html.
+# lecture 2 is lecture-2.html, lecture 3 is lecture-3.html.
 name: Publish course
 
 on:
@@ -38,6 +38,8 @@ jobs:
           node test/lecture-1.mjs
           node test/lecture-2.mjs
           node test/lecture-2-stages.mjs
+          node test/lecture-3.mjs
+          node test/lecture-3-stages.mjs
       - name: Assemble site
         run: |
           mkdir -p _site
@@ -45,6 +47,7 @@ jobs:
           cp dist/lecture-1.html _site/lecture-1.html
           cp dist/fig-1-4a.html _site/fig-1-4a.html
           cp dist/lecture-2.html _site/lecture-2.html
+          cp dist/lecture-3.html _site/lecture-3.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

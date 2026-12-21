@@ -1,0 +1,75 @@
+/* Lecture 3: only what lecture2.css does not have. */
+.note { overflow-wrap: anywhere; }
+/* 3.1, 3.2: a conversation as one text */
+.rawtext { display: flex; flex-direction: column; gap: 6px; font-family: var(--font-ui); font-size: var(--fs-s); }
+.rs { white-space: pre-wrap; overflow-wrap: anywhere; border-radius: 3px; padding: 2px 6px; }
+.rs.mark { align-self: flex-start; color: var(--muted); border: 1px dashed var(--line); font-size: 13px; }
+.rs.user, .rs.system { background: color-mix(in srgb, var(--muted) 16%, transparent); }
+.rs.assistant { background: var(--accent-soft); }
+.legend-l { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 6px; font-size: var(--fs-s); }
+.rs.scored { background: var(--accent); color: var(--panel); }
+.rs.unscored { background: none; color: var(--muted); border: 1px solid var(--line); }
+.rawtext.mask { margin: 12px 0; }
+.chat-a.sys { border-left-color: var(--muted); }
+.chat-a.code p { font-family: ui-monospace, Consolas, monospace; font-size: 14px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bignum { font-size: var(--fs-s); margin: 10px 0; }
+.bignum strong { font-size: var(--fs-2xl); font-family: var(--font-head); }
+.verdict-l { font-family: var(--font-ui); font-size: var(--fs-s); font-weight: 700; margin: 10px 0; }
+.verdict-l.ok { color: var(--ok); } .verdict-l.off { color: var(--off); }
+/* 3.3 */
+.pairs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; align-items: stretch; }
+.pairs .pick { text-align: left; padding: 12px 14px; font: inherit; font-size: var(--fs-s); line-height: 1.45; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; cursor: pointer; white-space: normal; }
+.pairs .pick:hover { border-color: var(--accent); }
+.pairs .pick[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.pbars.two-way li { grid-template-columns: 11em minmax(0, 1fr) 4em; }
+.two-way .bar.two { background: linear-gradient(90deg, transparent calc(50% - 1px), var(--muted) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)), var(--line); }
+.two-way li.neg .bar.two i { background: var(--off); }
+/* 3.4 */
+.rgrid { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px 18px; align-items: center; font-size: var(--fs-s); }
+.rgrid .h { font-family: var(--font-ui); color: var(--muted); }
+.dots { display: inline-flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.dots i { width: 13px; height: 13px; border-radius: 50%; display: inline-block; box-sizing: border-box; }
+.dots i.ok { background: var(--ok); } .dots i.off { background: var(--off); } .dots i.none { border: 2px solid var(--muted); }
+.dots.big { display: flex; margin: 10px 0; } .dots.big i { width: 20px; height: 20px; }
+.curve.pol .pt { fill: var(--accent); }
+.chat-a.think-open { border-left-style: dashed; }
+/* 3.6 */
+.mxn { width: 100%; max-width: 420px; display: block; }
+.mxn line { stroke: var(--accent); stroke-width: 1; opacity: .7; }
+.mxn .pr { fill: var(--accent); } .mxn .ct { fill: var(--off); } .mxn .hub { fill: var(--ink); } .mxn .hub-t { fill: var(--panel); font: 700 12px var(--font-ui); }
+.mcp-map { display: grid; grid-template-columns: 1.3fr auto 1fr; gap: 12px; align-items: stretch; font-size: var(--fs-s); margin: 14px 0; }
+.mcp-map > div > strong, .mcp-map > div > span { display: block; }
+.mcp-map .host { border: 1px solid var(--accent); border-radius: 6px; padding: 14px; background: var(--accent-soft); }
+.mcp-map .cl { display: grid; gap: 14px; margin-top: 14px; }
+.mcp-map .cl i { font-style: normal; background: var(--panel); border-radius: 3px; padding: 6px 10px; text-align: right; }
+.mcp-map .wire { display: grid; align-content: space-around; font-size: var(--fs-l); color: var(--accent); }
+.mcp-map .servers { display: grid; gap: 14px; }
+.mcp-map .servers > div { border: 1px solid var(--line); border-radius: 6px; padding: 12px; display: grid; align-content: center; }
+/* 3.7, 3.8 */
+.detail { min-height: 4.4em; margin-top: 12px; }
+.pbars.win li.wrong .bar i { background: var(--off); }
+.steps-l { margin: 0 0 12px; padding-left: 1.6em; font-size: var(--fs-s); max-height: 210px; overflow: auto; }
+.steps-l li { overflow-wrap: anywhere; }
+.facts.cmp { width: 100%; }
+.facts.cmp .dots i { width: 11px; height: 11px; }
+@media (max-width: 900px) {
+  .pairs { gap: 8px; }
+  .pairs .pick { padding: 9px 10px; }
+}
+@container (max-width: 380px) {
+  .pbars.two-way li { grid-template-columns: minmax(0, 1fr) auto; }
+  .pbars.two-way .bar { grid-column: 1 / -1; grid-row: 2; }
+  .rgrid { gap: 8px 10px; } .rgrid .dots { max-width: 54px; }
+  .mcp-map { gap: 6px; } .mcp-map .host, .mcp-map .servers > div { padding: 8px; }
+}
+/* the name-screen class .who gives its boxes a page margin; here it is only a label */
+.chat-a .who, .chat-q .who { margin: 0; padding: 0; max-width: none; }
+.pbars { margin-top: 14px; }
+.pbars li { padding: 3px 0; }
+.pbars .tok { font-family: var(--font-ui); font-size: var(--fs-s); white-space: normal; overflow: visible; }
+.stage pre.result { white-space: pre-wrap; font-size: 14px; line-height: 1.5; }
+.mxn { margin-top: 14px; }
+.stage input[type="range"] { accent-color: var(--accent); }
+.stage .seg { margin-bottom: 10px; }
+.steps-l ul { margin: 0; padding-left: 1.1em; } .steps-l { max-height: 260px; }
+.chat-a.tall p { max-height: 46vh; } @media (max-width: 900px) { .chat-a.tall p { max-height: 26vh; } }

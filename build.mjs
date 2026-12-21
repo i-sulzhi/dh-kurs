@@ -19,6 +19,8 @@ const PAGES = [
     title: 'Лекция 1. Цифровые гуманитарные науки и ИИ' },
   { entry: 'src/pages/lecture-2.js', css: ['src/figures/figure.css', 'src/lecture/lecture.css', 'src/lecture/theme.css', 'src/lecture/fonts.css', 'src/lecture/design.css', 'src/lecture2/lecture2.css'], out: 'dist/lecture-2.html',
     title: 'Лекция 2. Большие языковые модели и культурное наследие', polishAllowed: true },
+  { entry: 'src/pages/lecture-3.js', css: ['src/figures/figure.css', 'src/lecture/lecture.css', 'src/lecture/theme.css', 'src/lecture/fonts.css', 'src/lecture/design.css', 'src/lecture2/lecture2.css', 'src/lecture3/lecture3.css'], out: 'dist/lecture-3.html',
+    title: 'Лекция 3. От сырой модели к агенту' },
 ];
 const POLISH = '[\\u0104\\u0105\\u0106\\u0107\\u0118\\u0119\\u0141\\u0142\\u0143\\u0144\\u015A\\u015B\\u0179\\u017A\\u017B\\u017C]';
 

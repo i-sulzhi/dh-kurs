@@ -1,0 +1,40 @@
+# Research fact sheet: lecture 3, "From a raw model to an agent"
+
+Rows M1-M26, checked 2026-12-21. Rows L16-L33, L86 of `research-lecture-2.md` are used too.
+Grade A: the primary page was read; B: secondary report or search extract of the primary page.
+
+| id | claim | source URL(s) | grade | date checked |
+|---|---|---|---|---|
+| M1 | InstructGPT data: about 13k prompts for demonstrations (SFT), 33k for the reward model, 31k for PPO; "a team of about 40 contractors". 1.3B InstructGPT preferred to 175B GPT-3. | https://arxiv.org/abs/2203.02155 (full text via ar5iv) | A | 2026-12-21 |
+| M2 | Reward model as an imperfect proxy: optimising it too much hinders the true goal (Goodhart's law), measured for best-of-n and RL. Gao, Schulman, Hilton, "Scaling Laws for Reward Model Overoptimization". | https://arxiv.org/abs/2210.10760 | A | 2026-12-21 |
+| M3 | DPO (Rafailov et al., 2023): the preference pairs train the model directly, without a separate reward model or RL. | https://arxiv.org/abs/2305.18290 | A | 2026-12-21 |
+| M4 | OpenAI, 29 Apr 2025: rolled back a GPT-4o update that was "overly flattering or agreeable"; "we focused too much on short-term feedback", among the signals thumbs-up / thumbs-down. | https://openai.com/index/sycophancy-in-gpt-4o/ | A | 2026-12-21 |
+| M5 | Cheng et al., Science, March 2026: 11 models affirmed users' actions 49% more often than humans did (50% in the preprint). | https://arxiv.org/abs/2510.01395 ; https://news.stanford.edu/stories/2026/03/ai-advice-sycophantic-models-research | B | 2026-12-21 |
+| M6 | Claude's constitution (22 Jan 2026) is used by the model itself to produce synthetic training data, among them rankings of possible answers. | https://www.anthropic.com/news/claude-new-constitution | A | 2026-12-21 |
+| M7 | Tulu 3 (Nov 2024): open post-training recipe in three steps, SFT, DPO, reinforcement learning with verifiable rewards. | https://arxiv.org/abs/2411.15124 | A | 2026-12-21 |
+| M8 | Chain-of-thought faithfulness: given a hint and using it, Claude 3.7 Sonnet mentioned the hint 25% of the time, DeepSeek R1 39%. | https://www.anthropic.com/research/reasoning-models-dont-say-think ; https://arxiv.org/abs/2505.05410 | A | 2026-12-21 |
+| M9 | Effort: the user or developer sets how much a model thinks (Claude API: low, medium, high, xhigh, max); in adaptive mode the model decides whether to think, also between tool calls. | https://platform.claude.com/docs/en/build-with-claude/effort | A | 2026-12-21 |
+| M10 | Toolformer (Feb 2023): a model learned from examples when to call a calculator, a search engine or a calendar and with which arguments. ReAct (Oct 2022): reasoning and actions alternate. | https://arxiv.org/abs/2302.04761 ; https://arxiv.org/abs/2210.03629 | A | 2026-12-21 |
+| M11 | Computer use: OSWorld paper (2024): humans complete 72.36% of the tasks, the best model then 12.24%. In autumn 2026 leaderboards of the corrected OSWorld-Verified list best results about 85-86% (different task version, sites differ). | https://osworld-v1.xlang.ai/ ; https://www.benchlm.ai/benchmarks/osworld-verified | A (2024), B (2026) | 2026-12-21 |
+| M12 | MCP specification 2026-07-28: stateless (no handshake, every request carries its version), server/discover, results carry resultType; Tasks and MCP Apps are extensions. | https://modelcontextprotocol.io/specification/2026-07-28/changelog | A | 2026-12-21 |
+| M13 | MCP roles: a host application runs clients, one client per server; servers offer tools, resources and prompts; messages are JSON-RPC; serverInfo is not verified by the protocol. | https://modelcontextprotocol.io/specification/2026-07-28/architecture | A | 2026-12-21 |
+| M14 | open-museum-mcp: one MCP server searching open collections of the Met, Rijksmuseum, Smithsonian, SMK, Wellcome, Paris Musees, Europeana and others, passing only records whose open licence it can verify. A volunteer project, not an official museum service; not run by us. | https://github.com/cfpramod/open-museum-mcp | A | 2026-12-21 |
+| M15 | Agent Skills: a folder with SKILL.md; name and description loaded at the start, full text when the task matches, attached files when needed. Open standard since 18 Dec 2025, given to the Agentic AI Foundation (announced 22 Oct 2026). | https://agentskills.io/ ; https://claude.com/changelog/agent-skills-agentic-ai-foundation | A (mechanism, 2026), B (2025 date) | 2026-12-21 |
+| M16 | "Context rot": 18 models, answers grow less reliable as the input grows, even on simple tasks (Chroma, July 2025). | https://research.trychroma.com/context-rot | A | 2026-12-21 |
+| M17 | Context engineering (Anthropic, Sept 2025): compaction (summarise and start a new window), notes kept outside the window, subagents with clean windows returning 1,000-2,000 tokens; over-aggressive compaction loses details. | https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents | A | 2026-12-21 |
+| M18 | Agents start each session with an empty window; CLAUDE.md / AGENTS.md files and memory notes carry knowledge over. They are context, not enforcement; to block an action use a hook or permission. | https://code.claude.com/docs/en/memory | A | 2026-12-21 |
+| M19 | Subagent (Claude Code): own context window, own instructions, own tools; returns only a summary. Agent teams: teammates also message each other; experimental and off by default. | https://code.claude.com/docs/en/sub-agents ; https://code.claude.com/docs/en/agent-teams | A | 2026-12-21 |
+| M20 | Anthropic's research system (June 2025): lead agent with subagents beat a single agent by 90.2% on an internal test; agents use about 4 times the tokens of a chat, multi-agent systems about 15 times; early versions spawned 50 subagents for simple queries. | https://www.anthropic.com/engineering/multi-agent-research-system | A (vendor) | 2026-12-21 |
+| M21 | "Towards a Science of Scaling Agent Systems" (Google Research, Google DeepMind, MIT; arXiv Dec 2025): 260 configurations; against a single agent from +80.8% on decomposable financial analysis to -70.0% on sequential planning; without central checking errors propagate more. | https://arxiv.org/abs/2512.08296 | A (preprint) | 2026-12-21 |
+| M22 | Workflow patterns (Anthropic, Dec 2024): prompt chaining, routing, parallelisation, orchestrator-workers, evaluator-optimizer. | https://www.anthropic.com/engineering/building-effective-agents | A | 2026-12-21 |
+| M23 | A2A (Agent2Agent): open protocol for agents of different makers; Linux Foundation; more than 150 organisations by April 2026, version 1.0 in 2026. | https://www.linuxfoundation.org/press/a2a-protocol-surpasses-150-organizations-lands-in-major-cloud-platforms-and-sees-enterprise-production-use-in-first-year | A | 2026-12-21 |
+| M24 | Eight-agent system (VSE Prague, UT Austin, UC Berkeley, Jan 2026): 201 President's Daily Briefs of 1968, 2,122 pages, on Czechoslovakia; authors: fully automated historical analysis is not yet feasible without risk, experts must check. | https://update.lib.berkeley.edu/2026/01/26/international-collaboration-vse-prague-ut-austin-uc-berkeley-builds-agentic-ai-system-for-cia-foia-archives/ | A | 2026-12-21 |
+| M25 | "The Attacker Moves Second" (Oct 2025): 12 recent defences against jailbreaks and prompt injection bypassed, success above 90% for most, though most had reported near zero. | https://arxiv.org/abs/2510.09023 | A | 2026-12-21 |
+| M26 | "Lethal trifecta" (Willison, 16 June 2025): private data, untrusted content, a way to send data out; together they let an attacker steal data. | https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/ | A | 2026-12-21 |
+
+## Notes
+
+- Not used: the "45% rule" and "17.2 times" of press reports on M21 (the current abstract does not state them); counts of
+  skills-compatible products (sources disagree); who leads OSWorld today.
+- The letters in `tools/wsl/letters.json` and the catalogue record in the injection run are invented for teaching; the page says so.
+- The MCP exchange was recorded with our own small server (`tools/mcp/`), written after the specification text.
