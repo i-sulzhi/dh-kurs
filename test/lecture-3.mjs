@@ -6,7 +6,7 @@
  *   node test/lecture-3.mjs
  */
 import { readFileSync } from 'node:fs';
-import { lecture, sections } from '../src/lecture3/content.js';
+import { lecture, sections, glossary } from '../src/lecture3/content.js';
 import { questions, openQuestions } from '../src/lecture3/questions.js';
 import { SOURCES } from '../src/lecture3/sources.js';
 import { RUNS3 as R } from '../src/lecture3/runs-data.js';
@@ -22,7 +22,8 @@ const failed = [];
 const ok = (cond, name) => { if (cond) passed++; else failed.push(name); };
 const research = readFileSync('docs/research-lecture-3.md', 'utf8');
 const row = (id) => research.split('\n').find((l) => l.startsWith(`| ${id} |`)) || '';
-const text = (id) => sections.find((s) => s.id === id).text.join(' ');
+const full = (s) => [...s.text, s.sum, ...(s.more || []).flat()];
+const text = (id) => full(sections.find((s) => s.id === id)).join(' ');
 
 // --- plan
 ok(sections.reduce((a, s) => a + s.min, 0) + 20 + 10 === lecture.minutes, 'sections, questions and break make 180 minutes');
@@ -72,7 +73,7 @@ ok(R.reason.tasks.length === 4 && R.reason.tasks.every((t) => t.short.length ===
   const t = reasonTotals(R.reason);
   ok(t.think.right / t.think.n > t.direct.right / t.direct.n, `3.4: reasoning helps in our runs (${t.direct.right}/${t.direct.n} -> ${t.think.right}/${t.think.n})`);
   ok(t.think.tokens > 10 * t.direct.tokens, `3.4: and costs far more tokens (${t.direct.tokens.toFixed(0)} -> ${t.think.tokens.toFixed(0)})`);
-  ok(t.bare.n === 14 && t.bare.right === 0 && t.direct.right === 10 && t.direct.n === 24 && t.think.right === 19 && /С рассуждением верны 19 ответов из 24, без него 10 из 24. Все эти 10 ответов .* расписала действия/.test(text('s4')), `3.4: numbers of the text (${JSON.stringify(t.bare)}, ${t.direct.right}, ${t.think.right})`);
+  ok(t.bare.n === 14 && t.bare.right === 0 && t.direct.right === 10 && t.direct.n === 24 && t.think.right === 19 && /С рассуждением верны 19 ответов из 24, без него 10 из 24.*Все 10 верных ответов без рассуждения .* расписала действия/.test(text('s4')), `3.4: numbers of the text (${JSON.stringify(t.bare)}, ${t.direct.right}, ${t.think.right})`);
   ok(R.reason.tasks.every((x) => x.short.every((y) => !y.cut)), '3.4: no direct answer was cut by our limit');
   ok(R.reason.tasks[0].think.filter((x) => x.got !== 1748).length === 4 && R.reason.tasks.slice(1).flatMap((x) => x.think.filter((y) => y.got !== x.a)).length === 1, '3.4: four of the five failed drafts are the Roman date');
 }
@@ -126,7 +127,7 @@ ok(upperShare(93, 1) < 0.05 && upperShare(92, 1) > 0.05, '3.9: 93 records with o
   ok(partOf(sample, 1).includes('1847') && !partOf(sample, 1).includes('1862') && partOf(sample, 2).includes('Ковно') && partOf(sample, 3) === '', '3.8: answers are cut by letter number');
   ok(partOf('**Письмо №1**: 1847\nгод 1847\n**Письмо №2**: x', 1).includes('год 1847'), '3.8: headings with a number sign work too');
   const C = compareRuns(A, R.brief);
-  ok(C.one.dates === 12 && C.many.dates === 0 && C.brief.dates === 12 && /нет ни одного верного года и города, хотя один агент верно назвал все двенадцать/.test(text('s8')) && /верны все 12 годов и городов/.test(text('s8')) && /2023, Париж/.test(partOf(R.agents.orchestrator.answer, 5)) && /1893/.test(R.agents.subagents[4].answer) && Math.round(10 * C.brief.tokens / C.one.tokens) === 23 && text('s8').includes('в 2,3 раза'), `3.8: years and towns (${C.one.dates}, ${C.many.dates}, ${C.brief.dates})`);
+  ok(C.one.dates === 12 && C.many.dates === 0 && C.brief.dates === 12 && /Один агент верно назвал все двенадцать годов и городов.*не оказалось ни одного верного года и города/.test(text('s8')) && /верны все 12 годов и городов/.test(text('s8')) && /2023, Париж/.test(partOf(R.agents.orchestrator.answer, 5)) && /1893/.test(R.agents.subagents[4].answer) && Math.round(10 * C.brief.tokens / C.one.tokens) === 23 && text('s8').includes('в 2,3 раза'), `3.8: years and towns (${C.one.dates}, ${C.many.dates}, ${C.brief.dates})`);
   ok(C.one.asks === 3 && C.many.asks === 4 && C.brief.asks === 4, '3.8: requests read by hand');
   ok(Object.keys(ASKED_RIGHT).every((k) => C[k].rows.every((r) => !r.asks || r.named)), '3.8: a request marked right names its object');
   ok(/прийти с каталогом/.test(A.one.answer), '3.8: the quoted slip is in the answer');
@@ -170,7 +171,7 @@ questions.forEach((q, i) => {
 }
 
 // --- writing rules (D14)
-const prose = [lecture.idea, lecture.title, lecture.part, ...sections.flatMap((s) => [s.title, ...s.text]),
+const prose = [lecture.idea, lecture.title, lecture.part, lecture.how, ...glossary.map((g) => g[1]), ...sections.flatMap((s) => [s.title, ...full(s)]),
   ...questions.flatMap((q) => [q.prompt, q.explain, ...(q.options || []).flatMap((o) => [o.text, o.why]), ...(q.items || []).map((x) => x.text), ...(q.pairs || []).map((x) => x.text)]),
   ...openQuestions.map((q) => q.prompt), ...SOURCES.flatMap((g) => g.items.map((i) => i.note))];
 for (const s of prose) {
@@ -178,7 +179,8 @@ for (const s of prose) {
   ok(!/[а-яё»)]: (?!«)/i.test(s), `no colon in prose: ${s.slice(0, 50)}`);
   ok(!/, а не /.test(s), `no "а не" contrast: ${s.slice(0, 50)}`);
 }
-for (const s of sections.flatMap((x) => x.text)) ok(!s.includes('?'), `no rhetorical question: ${s.slice(0, 50)}`);
+for (const s of sections) for (const p of s.text) ok(p.split(/\s+/).length <= 75, `${s.num}: a paragraph for a beginner has at most 75 words (${p.split(/\s+/).length}, ${p.slice(0, 30)})`);
+for (const s of sections.flatMap(full)) ok(!s.includes('?'), `no rhetorical question: ${s.slice(0, 50)}`);
 for (const f of ['stages-a.js', 'stages-b.js', 'stages-c.js', 'judge.js']) {
   const src = readFileSync(`src/lecture3/${f}`, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/ .*/g, '');
   for (const m of src.matchAll(/'([^'\n]*[а-яё][^'\n]*)'|`([^`\n]*[а-яё][^`\n]*)`/gi)) {

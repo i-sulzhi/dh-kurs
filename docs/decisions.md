@@ -760,3 +760,20 @@ earlier scores. Findings were checked against sources and run records before a c
 - Verified: `node test/run-all.mjs` green (lecture 3: 1409 checks, stages 163); 1366x768 dark and
   375 px light: figures fit or scroll with the cue, no horizontal overflow, no console errors; all
   eleven questions and the report walked in the browser; test data removed.
+
+## D41. The course is written for the weak student (2026-12-22)
+
+After the audit (D40) the author decided: orient on the weak student with little experience in this
+at all. Where the strong student and the beginner disagree, the beginner wins. Lecture 3 rewritten:
+
+- One idea per paragraph, at most 75 words (tested). Everyday comparisons: phone chargers for MCP,
+  a trainee in an archive for an agent.
+- `sum` closes every section with what to remember. `more` holds the depth (English names, study
+  figures, limits of our runs) in closed blocks; the questions never depend on it.
+- A glossary of 19 terms with links to sections; figure notes shortened, raw records marked as
+  optional reading.
+- A fresh beginner (Haiku) read the first draft: 65 of 100 (66 before the rewrite), all eleven
+  questions right. So the score did not rise. One blocking and eleven major remarks were then
+  fixed (one more, "similar letters", by renaming), among them "twenty in a row" against "chosen at
+  random" and "raw" against "base". The corrected version was not scored again.
+- Lectures 1 and 2 are not yet reviewed against this decision.
