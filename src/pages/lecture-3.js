@@ -149,7 +149,6 @@ export class App {
           el('p', { class: 'kicker', text: lecture.course }),
           el('h1', { text: `Лекция ${lecture.number}. ${lecture.title}` }),
           el('p', { class: 'part', text: lecture.part }),
-          el('p', { class: 'draft', text: 'Черновик для автора курса.' }),
           el('p', { class: 'person' }, 'Работает ', el('strong', { text: who.name }), '. ',
             el('button', { type: 'button', class: 'link', text: 'Сменить', onclick: () => this.switchPerson() }), ' ',
             el('button', { type: 'button', class: 'link', text: 'Удалить мои данные', onclick: () => this.forget() })),

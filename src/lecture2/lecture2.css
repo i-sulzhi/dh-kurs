@@ -3,7 +3,6 @@
 .lhead.plain { padding: 48px 0 8px; }
 .lhead.plain .lhead-text { max-width: 760px; margin: 0 auto; padding: 0 20px; }
 .lhead .part { font: 600 var(--fs-m, 19px) var(--font-ui); color: var(--accent); margin: 6px 0 0; }
-.lhead .draft { font: var(--fs-s, 14px) var(--font-ui); color: var(--muted); margin: 10px 0 0; }
 
 .lm-prompt { font: 22px/1.35 var(--font-text); margin: 0 0 16px; }
 .lm-prompt.small { font-size: 17px; margin-bottom: 10px; }
