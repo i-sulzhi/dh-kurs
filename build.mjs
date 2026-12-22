@@ -13,6 +13,8 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 
 const PAGES = [
+  { entry: 'src/pages/start.js', css: ['src/figures/figure.css', 'src/lecture/lecture.css', 'src/lecture/theme.css', 'src/lecture/fonts.css', 'src/lecture/design.css', 'src/lecture/start.css'], out: 'dist/index.html',
+    title: 'Введение в цифровые гуманитарные науки' },
   { entry: 'src/pages/fig-1-4a.js', css: 'src/figures/figure.css', out: 'dist/fig-1-4a.html',
     title: 'Рисунок 1.4 (а). Соберите цвет из трёх кадров' },
   { entry: 'src/pages/lecture-1.js', css: ['src/figures/figure.css', 'src/lecture/lecture.css', 'src/lecture/theme.css', 'src/lecture/fonts.css', 'src/lecture/design.css', 'src/lecture/beginner.css'], out: 'dist/lecture-1.html',

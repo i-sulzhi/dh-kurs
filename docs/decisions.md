@@ -809,3 +809,17 @@ D41 applied to lecture 2, with the same shape as lectures 1 and 3.
 - Beginners (Haiku): 57 of 100 for the old text, 65 for the new draft, all closed questions right
   both times. Most of the second reader's remarks were then fixed; the corrected version was not
   scored again. Not taken: EuroLLM stays 2025 (release December 2025, the report is of 2026, L70).
+
+## D44. A start page for the course (2026-12-22)
+
+The author asked for a start page like the one of the R trainer.
+
+- `src/pages/start.js` builds `dist/index.html`, the root of the site; before, the root was lecture 1.
+  Old links to its sections at the root (`/#s3`) are sent on to `lecture-1.html`.
+- First screen as in the trainer: who is working, answers from another computer, the teacher's check.
+  Then the list of lectures with a sentence on each, sections, answered questions and points, and one
+  main button for the first lecture not finished. Same store and session key as the lectures, so the
+  name is typed once. Several reports of one student can be brought at once.
+- Progress counts the questions at the end only, not the tasks inside lecture 1.
+- Lectures lead back with "Все лекции курса" (`src/lecture/nav.js`). A new lecture is added to
+  `LECTURES` in `start.js`, to `build.mjs` and to the workflow. Tests: `test/start.mjs`.

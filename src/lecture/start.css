@@ -1,0 +1,28 @@
+/* the start page of the course (D44) */
+.start { max-width: 820px; margin: 0 auto; padding-top: 4vh; }
+.start-sub { font-size: 1.2rem; color: var(--muted); margin: 0 0 24px; }
+.start-card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 22px 26px; margin: 28px 0; }
+.start-card h2 { margin-top: 0; }
+.start details { margin: 14px 0; }
+.start summary { cursor: pointer; font-family: var(--font-ui); }
+.lectures { list-style: none; padding: 0; margin: 28px 0; }
+.lec { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 0 12px; padding: 24px 0; border-top: 1px solid var(--line); }
+.lec-num { font: 700 48px/1 var(--font-ui); color: var(--muted); }
+.lec.full .lec-num { color: var(--accent); }
+.lec h2 { font-size: 1.45rem; margin: 4px 0 8px; }
+.lec h2 a { color: var(--ink); text-decoration: none; }
+.lec h2 a:hover { text-decoration: underline; }
+.lec p { margin: 0 0 12px; }
+.lec-bar { height: 6px; max-width: 360px; background: var(--line); border-radius: 3px; overflow: hidden; margin-bottom: 6px; }
+.lec-bar i { display: block; height: 100%; background: var(--accent); }
+a.btn { display: inline-block; font-family: var(--font-ui); padding: 9px 18px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); color: var(--ink); text-decoration: none; }
+a.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+a.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lec-toc { font-family: var(--font-ui); padding-left: 1.2em; }
+.lec-toc li { margin: 6px 0; }
+.lec-toc a { color: var(--accent); }
+@media (max-width: 600px) {
+  .lec { grid-template-columns: 36px minmax(0, 1fr); }
+  .lec-num { font-size: 32px; }
+  .start-card { padding: 16px; }
+}

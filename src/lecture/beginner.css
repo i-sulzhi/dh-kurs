@@ -6,3 +6,5 @@
 .more summary { cursor: pointer; font-family: var(--font-ui); }
 .more details p { margin: 8px 0 4px; }
 .glossary dt { font-family: var(--font-ui); font-weight: 700; margin-top: 12px; } .glossary dd { margin: 2px 0 0; }
+/* back to the start page (D44) */
+.to-course { font-family: var(--font-ui); margin: 0 0 12px; } .to-course a { color: var(--accent); }

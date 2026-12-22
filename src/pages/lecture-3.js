@@ -6,6 +6,7 @@
 
 import { el } from '../lecture/ui.js';
 import { Store, cleanName } from '../lecture/store.js';
+import { toCourse } from '../lecture/nav.js';
 import { TaskView } from '../lecture/tasks.js';
 import { buildReport, verifyReports, packState, unpackState, reportFileName, downloadText } from '../lecture/report.js';
 import { pointsText } from '../lecture/scoring.js';
@@ -61,6 +62,7 @@ export class App {
     };
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') start(input.value); });
     this.root.replaceChildren(el('main', { class: 'who' },
+      toCourse(),
       el('p', { class: 'kicker', text: lecture.course }),
       el('h1', { text: `Лекция ${lecture.number}. ${lecture.title}` }),
       el('h2', { text: 'Кто работает?' }),
@@ -136,12 +138,14 @@ export class App {
       this.statusEl,
       el('div', { class: 'actions' }, el('button', { type: 'button', class: 'primary', text: 'Собрать отчёт', onclick: () => this.makeReport() }), this.copyBtn, this.saveBtn, this.copyMsg),
       this.reportBox,
+      toCourse(),
       this.teacherPanel());
 
     const who = this.store.person;
     this.root.replaceChildren(
       el('header', { class: 'lhead plain' },
         el('div', { class: 'lhead-text' },
+          toCourse(),
           el('p', { class: 'kicker', text: lecture.course }),
           el('h1', { text: `Лекция ${lecture.number}. ${lecture.title}` }),
           el('p', { class: 'part', text: lecture.part }),
