@@ -36,12 +36,15 @@ const run = {
   },
 };
 
+// How long and for whom a client may keep the answer; the specification asks for both.
+const CACHE = { ttlMs: 3600000, cacheScope: 'public' };
+
 const methods = {
-  'server/discover': () => ({ supportedVersions: [VERSION], capabilities: { tools: {}, resources: {}, prompts: {} } }),
-  'tools/list': () => ({ tools: TOOLS }),
-  'resources/list': () => ({ resources: RESOURCES }),
-  'resources/read': () => ({ contents: [{ uri: RESOURCES[0].uri, mimeType: 'text/plain', text: RULES }] }),
-  'prompts/list': () => ({ prompts: PROMPTS }),
+  'server/discover': () => ({ supportedVersions: [VERSION], capabilities: { tools: {}, resources: {}, prompts: {} }, ...CACHE }),
+  'tools/list': () => ({ tools: TOOLS, ...CACHE }),
+  'resources/list': () => ({ resources: RESOURCES, ...CACHE }),
+  'resources/read': () => ({ contents: [{ uri: RESOURCES[0].uri, mimeType: 'text/plain', text: RULES }], ...CACHE }),
+  'prompts/list': () => ({ prompts: PROMPTS, ...CACHE }),
   'tools/call': async ({ name, arguments: args }) => {
     try {
       return { content: [{ type: 'text', text: JSON.stringify(await run[name](args)) }], isError: false };

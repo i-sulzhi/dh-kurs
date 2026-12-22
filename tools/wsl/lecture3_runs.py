@@ -221,6 +221,8 @@ TASKS = [
     {"id": "shelf", "q": "Библиотека оцифровывает 45 страниц в час и работает 6 часов в день. За сколько полных рабочих дней она оцифрует 12 книг по 315 страниц?", "a": 14},
 ]
 FORMAT = " Последней строкой напиши «Ответ» и число."
+# Room to finish a sum the model starts aloud although it was asked for the number only.
+MAX_SHORT = 160
 SHORT = " Напиши только число, без пояснений."
 
 
@@ -231,10 +233,10 @@ def last_int(s):
 
 def part_reason(chat, n=6):
     tok, model, rev = chat
-    data = {"model": CHAT, "revision": rev, "n": n, "tasks": [], "short": SHORT.strip(), "format": FORMAT.strip(), "maxThink": 1200}
+    data = {"model": CHAT, "revision": rev, "n": n, "tasks": [], "short": SHORT.strip(), "format": FORMAT.strip(), "maxThink": 1200, "maxShort": MAX_SHORT}
     for t in TASKS:
         row = dict(t)
-        for key, suffix, think, mx in [("short", SHORT, False, 16), ("think", FORMAT, True, 1200)]:
+        for key, suffix, think, mx in [("short", SHORT, False, MAX_SHORT), ("think", FORMAT, True, 1200)]:
             text = tok.apply_chat_template([{"role": "user", "content": t["q"] + suffix}], tokenize=False, add_generation_prompt=True, enable_thinking=think)
             torch.manual_seed(SEED)
             r, _, sec = gen(tok, model, text, n=n, max_new=mx, **(THINKING if think else SAMPLING))
@@ -247,6 +249,52 @@ def part_reason(chat, n=6):
             print(t["id"], key, sec, "s", [(x["got"], x["tokens"]) for x in runs], "want", t["a"], flush=True)
         data["tasks"].append(row)
         save("reason", data)
+
+
+def part_short(chat, n=6):
+    """The direct answers of `reason` again with room to finish; its long drafts stay as saved."""
+    tok, model, _ = chat
+    with open(f"{OUT}/reason.json", encoding="utf-8") as f:
+        data = json.load(f)
+    data["maxShort"] = MAX_SHORT
+    for row in data["tasks"]:
+        text = tok.apply_chat_template([{"role": "user", "content": row["q"] + SHORT}], tokenize=False, add_generation_prompt=True, enable_thinking=False)
+        torch.manual_seed(SEED)
+        r, _, sec = gen(tok, model, text, n=n, max_new=MAX_SHORT, **SAMPLING)
+        row["short"] = [{"text": b, "tokens": x["tokens"], "cut": x["cut"], "got": last_int(b)} for x in r for b in [x["text"].replace("<|im_end|>", "").strip()]]
+        print(row["id"], sec, "s", [(x["got"], x["tokens"], x["text"]) for x in row["short"]], "want", row["a"], flush=True)
+    save("reason", data)
+
+
+BRIEF = "Открой письмо {n}. Выпиши из него год написания, город и просьбу автора. Просьбу перепиши словами письма. Если чего-то в письме нет, напиши «не указано»."
+
+
+def part_brief(chat):
+    """The same six helpers of `agents`, each with a full task written by a person."""
+    tok, model, rev = chat
+    torch.manual_seed(SEED)
+    subs = [loop(tok, model, AGENT_SYSTEM, BRIEF.format(n=n), OPEN, {"open_letter": open_letter}, 3, max_new=160) for n in LETTERS]
+    save("brief", {"model": CHAT, "revision": rev, "brief": BRIEF, "subagents": subs})
+
+
+RAG_ASKS = [("Кто просит прислать рукопись литовских песен?", [6]), ("Какой рисунок клейма нужен автору из Кракова?", [3]), ("Кто построил костёл, где сняли алтарную доску?", [3, 2])]
+RAG_SYSTEM = "Отвечай по письмам, которые нашёл поиск. Назови номер письма, из которого взят ответ. Если в письмах ответа нет, так и напиши. Ответь одним или двумя предложениями."
+
+
+def part_rag(chat, n=4):
+    """Answers from the letters the search of figure 3.5 finds (the ids are checked against it by test/lecture-3.mjs)."""
+    tok, model, rev = chat
+    rows = []
+    for q, ids in RAG_ASKS:
+        found = "\n\n".join(f"Письмо {i}. {LETTERS[i]['text'] if isinstance(LETTERS[i], dict) else LETTERS[i]}" for i in ids)
+        user = f"Найденные письма.\n\n{found}\n\nВопрос. {q}"
+        text = tok.apply_chat_template([{"role": "system", "content": RAG_SYSTEM}, {"role": "user", "content": user}], tokenize=False, add_generation_prompt=True, enable_thinking=False)
+        torch.manual_seed(SEED)
+        r, _, sec = gen(tok, model, text, n=n, max_new=120, **SAMPLING)
+        answers = [{"text": x["text"].replace("<|im_end|>", "").strip(), "cut": x["cut"]} for x in r]
+        rows.append({"q": q, "ids": ids, "answers": answers})
+        print(sec, "s", q, answers, flush=True)
+    save("rag", {"model": CHAT, "revision": rev, "system": RAG_SYSTEM, "asks": rows})
 
 
 if __name__ == "__main__":

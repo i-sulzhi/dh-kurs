@@ -73,3 +73,21 @@
 .stage .seg { margin-bottom: 10px; }
 .steps-l ul { margin: 0; padding-left: 1.1em; } .steps-l { max-height: 260px; }
 .chat-a.tall p { max-height: 46vh; } @media (max-width: 900px) { .chat-a.tall p { max-height: 26vh; } }
+/* 3.1 to 3.9 after the audit of 2026-12-22 */
+.stage pre.result { max-height: none; }
+.dots i.ok.aloud { background: none; border: 3px solid var(--ok); }
+.key { display: inline-block; width: 22px; height: 0; border-top: 3px solid var(--accent); vertical-align: middle; }
+.key.dear { border-top-color: var(--off); border-top-style: dashed; }
+.curve.pol .dear { stroke: var(--off); stroke-dasharray: 5 4; } .curve.pol .pt.dear { fill: var(--off); stroke: none; }
+.detail .chat-a p + p { margin-top: 6px; }
+.pbars li.wrong .bar i { background: var(--off); }
+.layer-s > details.full > .errs { max-height: 40vh; overflow: auto; }
+.legend-l .rs { display: inline-block; margin: 0; } .legend-l + .note { margin-top: 12px; }
+/* right and wrong differ in shape too, for readers who do not tell red from green */
+.stage .dots i { opacity: 1; } .stage .dots i.off { border-radius: 2px; }
+.sorter { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 12px; }
+.sorter li { background: var(--panel); border-radius: 4px; padding: 10px 12px; display: grid; gap: 6px; font-size: var(--fs-s); }
+.sorter .seg { margin: 0; } .sorter .seg button { padding: 5px 10px; font-size: 14px; }
+.sorter .say { font-family: var(--font-ui); min-height: 1.4em; } .sorter .say.ok { color: var(--ok); } .sorter .say.off { color: var(--off); }
+.rgrid .dots { flex-wrap: wrap; } .rgrid .cnt { font: 13px var(--font-ui); color: var(--muted); flex-basis: 100%; }
+@media (min-width: 900px) { .rgrid { grid-template-columns: minmax(0, 1fr) 106px 112px; gap: 8px 14px; font-size: 15px; line-height: 1.4; } }

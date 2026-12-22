@@ -43,14 +43,15 @@ Read this first in a new session or on the other machine.
   scroll cue shared by both lectures (design.css).
 - D37 (2026-12-15): "Скачать файл" saves the report as a .txt next to "Копировать" in both lectures.
 
-## Lecture 3 on 2026-12-21 (complete draft, written on the PC)
+## Lecture 3 on 2026-12-22 (published 2026-12-21, audited, written on the PC)
 
 - Topic "От сырой модели к агенту": post-training, reasoning models, tools, MCP, agents, subagents
-  and orchestration, risks; 180 min. Research rows M1-M26 `docs/research-lecture-3.md`, decision D39.
-- Built: `dist/lecture-3.html`, sections 3.1-3.9, 10 checked and 2 open questions, report. Code in
+  and orchestration, risks; 180 min. Research rows M1-M38 `docs/research-lecture-3.md`, decisions D39, D40 (audit).
+- Built: `dist/lecture-3.html`, sections 3.1-3.9, 11 checked and 2 open questions, report. Code in
   `src/lecture3/`, page `src/pages/lecture-3.js`; it reuses `lecture2.css`.
-- Runs: `tools/wsl/lecture3_runs.py` (parts inject, calls, reason, agents; `template` alone, it loads
+- Runs: `tools/wsl/lecture3_runs.py` (parts inject, calls, reason, agents, short, brief, rag; `template` alone, it loads
   two models), then `node tools/lecture3_data.mjs`. MCP exchange: `node tools/mcp/record.mjs`.
+- Reading copy, screenshots and layout measures: `node tools/audit_copy.mjs 3 <outdir>`.
 
 ## Open items
 

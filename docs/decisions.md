@@ -728,3 +728,35 @@ answers under the prefix `l3.`.
   41 stage states with 49 buttons at 1366x768 and 1280x860 (nothing below the stage edge) and at
   375 px dark (long states scroll and show the cue, no horizontal overflow); no console errors;
   all ten questions answered and the report built; test data removed.
+
+## D40. Lecture 3: audit in five rounds with three readers (2026-12-22)
+
+The author asked for an audit of lecture 3 by an expert (Opus), a strong student (Sonnet) and a
+beginner (Haiku), to be repeated until 90 of 100. Every round had fresh readers who did not know
+earlier scores. Findings were checked against sources and run records before a change.
+
+| Reader | R1 | R2 | R3 | R4 | R5 |
+|---|---|---|---|---|---|
+| Expert | 78 | 87 | 85.5 | 87 | 85.5 |
+| Strong student | 64 | 73.5 | 73.5 | 71.5 | 75.5 |
+| Beginner | 58 | 51.5 | 56 | 60 | 66 |
+
+- **The target of 90 was not reached.** The expert's score has been flat since round 2. The students
+  pull apart: one asks to cut explanations, the other to add them. The fixes after round 5 were not
+  scored again.
+- **Errors of the published version (2c612e1), corrected:** 3.3 "49% more often" was a difference in
+  percentage points (now 39% against 87%); 3.4 said the small model came to reasoning by itself (it
+  was distilled); 3.8 counted 18 of 18 facts as right (years and towns 12 of 12, requests with
+  errors). The direct answers of 3.4 were run again without the short limit: 10 of 24 right,
+  after reasoning 19 of 24, compared inside one task. This replaces the figures in D39.
+- **Corrected in round 5:** larger models are not safer from injected instructions (AgentDojo);
+  old handwriting outside English is read badly (Crosilla et al.); years and towns were lost at every
+  step of the orchestrated run, only one helper of six returned them.
+- New: search over the letters with real answers (3.5), Roman dates by code (3.5), first trial in
+  five steps (3.7), sampling in two paragraphs with a slider (3.9), sorting exercises, eleven
+  questions. `policy.js` removed, the figure now counts real runs. Section 3.9 has 25 minutes.
+- Kept against the strong student's advice: MCP, A2A and DPO, because the author asked for them.
+- `tools/audit_copy.mjs` writes the reading copy, screenshots and layout measures of a lecture.
+- Verified: `node test/run-all.mjs` green (lecture 3: 1409 checks, stages 163); 1366x768 dark and
+  375 px light: figures fit or scroll with the cue, no horizontal overflow, no console errors; all
+  eleven questions and the report walked in the browser; test data removed.

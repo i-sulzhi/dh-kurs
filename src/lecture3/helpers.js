@@ -45,3 +45,15 @@ export function rng(seed) {
 export const cards = (items) => el('ul', { class: 'checks' }, items.map(([h, t]) => el('li', {}, el('strong', { text: h }), el('span', { text: t }))));
 /** One side of a conversation; cls adds base, sys or code. */
 export const said = (who, text, cls = 'chat') => el('div', { class: `chat-a ${cls} long` }, el('span', { class: 'who', text: who }), el('p', { text }));
+/** Sort items yourself: every item has buttons with the groups, and says at once whether the choice is right. items = [text, right, why]. */
+export function sorter(groups, items, label) {
+  return el('ol', { class: 'sorter', 'aria-label': label }, items.map(([text, right, why]) => {
+    const say = el('span', { class: 'say', 'aria-live': 'polite' });
+    const btns = groups.map((g, i) => el('button', { type: 'button', text: g, 'aria-pressed': 'false', onclick: () => {
+      btns.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
+      say.setAttribute('class', `say ${i === right ? 'ok' : 'off'}`);
+      say.textContent = i === right ? `Верно. ${why}` : 'Подумайте ещё.';
+    } }));
+    return el('li', {}, el('span', { class: 'what', text }), el('span', { class: 'seg' }, btns), say);
+  }));
+}

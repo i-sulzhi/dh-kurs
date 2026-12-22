@@ -1,6 +1,6 @@
 # Research fact sheet: lecture 3, "From a raw model to an agent"
 
-Rows M1-M26, checked 2026-12-21. Rows L16-L33, L86 of `research-lecture-2.md` are used too.
+Rows M1-M26, checked 2026-12-21; M27-M29 and M7, M24 again on 2026-12-22 (audit). Rows L16-L33, L86 of `research-lecture-2.md` are used too.
 Grade A: the primary page was read; B: secondary report or search extract of the primary page.
 
 | id | claim | source URL(s) | grade | date checked |
@@ -9,9 +9,9 @@ Grade A: the primary page was read; B: secondary report or search extract of the
 | M2 | Reward model as an imperfect proxy: optimising it too much hinders the true goal (Goodhart's law), measured for best-of-n and RL. Gao, Schulman, Hilton, "Scaling Laws for Reward Model Overoptimization". | https://arxiv.org/abs/2210.10760 | A | 2026-12-21 |
 | M3 | DPO (Rafailov et al., 2023): the preference pairs train the model directly, without a separate reward model or RL. | https://arxiv.org/abs/2305.18290 | A | 2026-12-21 |
 | M4 | OpenAI, 29 Apr 2025: rolled back a GPT-4o update that was "overly flattering or agreeable"; "we focused too much on short-term feedback", among the signals thumbs-up / thumbs-down. | https://openai.com/index/sycophancy-in-gpt-4o/ | A | 2026-12-21 |
-| M5 | Cheng et al., Science, March 2026: 11 models affirmed users' actions 49% more often than humans did (50% in the preprint). | https://arxiv.org/abs/2510.01395 ; https://news.stanford.edu/stories/2026/03/ai-advice-sycophantic-models-research | B | 2026-12-21 |
+| M5 | Cheng et al., Science, March 2026: 11 models affirmed users' actions far more often than humans. The abstract says "49% more often", but the figures give a difference in percentage points: on everyday advice (OEQ) humans endorse 39% of actions and the models 48 points more in Science (47 in the preprint, Fig. 2b), so about 87%. The page uses 39 and 87. | https://arxiv.org/abs/2510.01395 ; https://news.stanford.edu/stories/2026/03/ai-advice-sycophantic-models-research | B | 2026-12-21 |
 | M6 | Claude's constitution (22 Jan 2026) is used by the model itself to produce synthetic training data, among them rankings of possible answers. | https://www.anthropic.com/news/claude-new-constitution | A | 2026-12-21 |
-| M7 | Tulu 3 (Nov 2024): open post-training recipe in three steps, SFT, DPO, reinforcement learning with verifiable rewards. | https://arxiv.org/abs/2411.15124 | A | 2026-12-21 |
+| M7 | Tulu 3 (Nov 2024): open post-training recipe in three steps, SFT, DPO, reinforcement learning with verifiable rewards. Its SFT set has 939,344 prompts. | https://arxiv.org/abs/2411.15124 | A | 2026-12-21 |
 | M8 | Chain-of-thought faithfulness: given a hint and using it, Claude 3.7 Sonnet mentioned the hint 25% of the time, DeepSeek R1 39%. | https://www.anthropic.com/research/reasoning-models-dont-say-think ; https://arxiv.org/abs/2505.05410 | A | 2026-12-21 |
 | M9 | Effort: the user or developer sets how much a model thinks (Claude API: low, medium, high, xhigh, max); in adaptive mode the model decides whether to think, also between tool calls. | https://platform.claude.com/docs/en/build-with-claude/effort | A | 2026-12-21 |
 | M10 | Toolformer (Feb 2023): a model learned from examples when to call a calculator, a search engine or a calendar and with which arguments. ReAct (Oct 2022): reasoning and actions alternate. | https://arxiv.org/abs/2302.04761 ; https://arxiv.org/abs/2210.03629 | A | 2026-12-21 |
@@ -31,6 +31,18 @@ Grade A: the primary page was read; B: secondary report or search extract of the
 | M24 | Eight-agent system (VSE Prague, UT Austin, UC Berkeley, Jan 2026): 201 President's Daily Briefs of 1968, 2,122 pages, on Czechoslovakia; authors: fully automated historical analysis is not yet feasible without risk, experts must check. | https://update.lib.berkeley.edu/2026/01/26/international-collaboration-vse-prague-ut-austin-uc-berkeley-builds-agentic-ai-system-for-cia-foia-archives/ | A | 2026-12-21 |
 | M25 | "The Attacker Moves Second" (Oct 2025): 12 recent defences against jailbreaks and prompt injection bypassed, success above 90% for most, though most had reported near zero. | https://arxiv.org/abs/2510.09023 | A | 2026-12-21 |
 | M26 | "Lethal trifecta" (Willison, 16 June 2025): private data, untrusted content, a way to send data out; together they let an attacker steal data. | https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/ | A | 2026-12-21 |
+| M27 | Sharma et al.: sycophancy is "likely driven in part by human preference judgments favoring sycophantic responses". | https://arxiv.org/abs/2310.13548 | A | 2026-12-22 |
+| M28 | Qwen3 Technical Report, section 4.5: the dense models 0.6B, 1.7B, 4B, 8B and 14B were post-trained by strong-to-weak distillation from larger teachers, in both thinking modes. So the drafts of our 1.7B model are learned from a larger model. | https://arxiv.org/abs/2505.09388 | A | 2026-12-22 |
+| M31 | Claude Code keeps notes itself (auto memory) and reads CLAUDE.md or AGENTS.md; both carry over to a new session. | https://code.claude.com/docs/en/memory | A | 2026-12-22 |
+| M32 | Raw reasoning is not returned by the APIs of Anthropic (a summary or no text) and OpenAI (a summary on request). | https://platform.claude.com/docs/en/build-with-claude/thinking ; https://developers.openai.com/api/docs/guides/reasoning | A | 2026-12-22 |
+| M33 | Same as L38 of lecture 2: multimodal LLMs read modern handwriting very well, best in English, correct their own errors poorly; neither they nor Transkribus had a consistent advantage. | https://arxiv.org/abs/2503.15195 | A | 2026-12-14 |
+| M34 | An MCP server can run on the user's own computer with the user's rights (section "Local MCP Server Compromise"); open-museum-mcp is installed that way (npx). | https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices ; https://github.com/cfpramod/open-museum-mcp | A | 2026-12-22 |
+| M35 | OAI-PMH is the exchange protocol for metadata, IIIF for images. | https://www.openarchives.org/pmh/ ; https://iiif.io/ | A | 2026-12-22 |
+| M36 | AgentDojo, section 4.1: more capable models tend to be easier to attack, because weak ones often fail at the attacker's goal. | https://arxiv.org/abs/2406.13352 | A | 2026-12-22 |
+| M37 | Crosilla et al.: outside English, historical handwriting is generally unusable; best LLM CER 20.55% (LAM) and 26.43% (Leopardi), both Italian. | https://arxiv.org/abs/2503.15195 | A | 2026-12-22 |
+| M38 | Wikidata Q209643 (Mir Castle) has no P571 but has P2754 = 16th century. | https://www.wikidata.org/wiki/Q209643 | A | 2026-12-22 |
+| M30 | LM Studio works offline once a model is downloaded; Codex reads AGENTS.md and has a desktop app; Claude Code reads CLAUDE.md and has a desktop app. | https://lmstudio.ai/docs/app/offline ; https://developers.openai.com/codex/guides/agents-md ; https://code.claude.com/docs/en/overview | A | 2026-12-22 |
+| M29 | Linux Foundation, 9 Dec 2025: Agentic AI Foundation formed, with MCP, goose and AGENTS.md as first projects. | https://www.linuxfoundation.org/press/linux-foundation-announces-the-formation-of-the-agentic-ai-foundation | A | 2026-12-22 |
 
 ## Notes
 
