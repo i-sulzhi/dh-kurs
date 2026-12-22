@@ -6,7 +6,7 @@
  *   node test/lecture-2.mjs
  */
 import { readFileSync } from 'node:fs';
-import { lecture, sections } from '../src/lecture2/content.js';
+import { lecture, sections, glossary } from '../src/lecture2/content.js';
 import { LM } from '../src/lecture2/lm-data.js';
 import { TOKENS } from '../src/lecture2/tokens-data.js';
 import { ending, showTok, LIBRARY, volumesFor, TRAIN_STEPS, CHECKPOINTS, RANKE, PREMIUM, WINDOW, COURTS, NATIONAL, SCALE, restOf10, firstWord } from '../src/lecture2/stages.js';
@@ -28,7 +28,9 @@ const failed = [];
 const ok = (cond, name) => { if (cond) passed++; else failed.push(name); };
 const research = readFileSync('docs/research-lecture-2.md', 'utf8');
 const row = (id) => research.split('\n').find((l) => l.startsWith(`| ${id} |`)) || '';
-const text = (id) => sections.find((s) => s.id === id).text.join(' ');
+// D43: everything a section says: paragraphs, the summary, the optional blocks
+const full = (s) => [...s.text, s.sum, ...(s.more || []).flat()];
+const text = (id) => full(sections.find((s) => s.id === id)).join(' ');
 
 // --- the saved model run
 const P = LM.prompts.find((p) => p.id === 'arch');
@@ -59,13 +61,13 @@ const n = (id, e) => S[id].pieces[e].count;
 const t2 = text('s2');
 ok(n('en', 'o200k_base') === 10 && n('ru', 'o200k_base') === 15 && t2.includes('занимает 10 токенов по-английски и 15 по-русски'), '2.2: 10 and 15 tokens in GPT-4o');
 ok(n('be', 'cl100k_base') === 29, '2.2: Belarusian 29 tokens in GPT-4 (on the figure)');
-ok(['be', 'lt', 'pl'].every((id) => n(id, 'o200k_base') > n('ru', 'o200k_base')) && t2.includes('в этом словаре нужно ещё больше токенов, чем русской'), '2.2: be, lt, pl need more tokens than ru in GPT-4o');
+ok(['be', 'lt', 'pl'].every((id) => n(id, 'o200k_base') > n('ru', 'o200k_base')) && t2.includes('В новом словаре GPT-4o белорусская, литовская и польская подписи занимают больше токенов, чем русская'), '2.2: be, lt, pl need more tokens than ru in GPT-4o');
 ok(S.be.pieces.cl100k_base.groups.some((g) => g[0].includes('ў') && g[1] === 2) && st1.includes('Буква в красной рамке занимает два токена') && S.lt.pieces.cl100k_base.groups.some((g) => g[0].includes('Š') && g[1] === 2) && ['o200k_base'].every((e) => TOKENS.samples.every((x) => x.pieces[e].groups.every((g) => g[1] === 1))), '2.2: ў split in two in GPT-4');
 ok(n('ru', 'cl100k_base') === 23 && t2.includes('с 23 до 15 токенов'), '2.2: Russian 23 to 15');
 const L12 = row('L12');
 ok(L12.includes('Belarusian 3.55') && L12.includes('Lithuanian 2.21') && L12.includes('Polish 1.91')
   && t2.includes('в 3,6 раза') && PREMIUM.every((p) => p.x === 1 || L12.includes(`${p.x.toFixed(2)}`)) && PREMIUM.length === 6, '2.2: Petrov et al. ratios as in L12, text and figure');
-ok(row('L15').includes('slower output') && t2.includes('пишется медленнее'), '2.2: slower output sourced (L15)');
+ok(row('L15').includes('slower output') && t2.includes('медленнее пишется'), '2.2: slower output sourced (L15)');
 ok(row('L34').includes('1M-token context window') && row('L35').includes('1.05M') && t2.includes('окно около миллиона токенов') && WINDOW === 1e6, '2.2: context windows about a million tokens (L34, L35)');
 
 // --- 2.3: the library
@@ -131,7 +133,7 @@ ok([top.w, top.v].sort().join() === 'археолог,архив' && t5.includes
 for (const [a, b] of [['рукопись', 'летопись'], ['икона', 'фреска'], ['галерея', 'выставка'], ['фотография', 'снимок']]) {
   ok(neighbours(PT, a, 1)[0].w === b, `2.5: ${a} is nearest to ${b} (on the map and heatmap)`);
 }
-ok(AT.layers.length === 28 && AT.heads === 16 && t5.includes('их у неё 28') && st2.includes('головам слоя'), '2.5: 28 layers, 16 heads');
+ok(AT.layers.length === 28 && AT.heads === 16 && t5.includes('их у неё 28') && t5.includes('среднее по всем головам внимания'), '2.5: 28 layers, 16 heads');
 const city = AT.words.indexOf('Город'), kor = AT.words.indexOf('Коринфе.'), fam = AT.words.indexOf('славился');
 const bestL = strongestLayer(AT, fam, kor);
 ok(bestL === 8 && t5.includes('В 9-м слое') && PT.layer === 14 && t5.includes('в 14-м слое модели') && st2.includes("bare(w) === 'славился'"), '2.5: «славился» looks most at «Коринфе» in layer 9');
@@ -234,9 +236,15 @@ ok(questions[7].options[1].why.includes('от 13 часов до тысяч ча
 ok(SOURCES.flatMap((g) => g.items).every((it) => it.ref && (!it.url || /^https:\/\//.test(it.url))), 'sources: every item has a reference, links are https');
 
 // --- writing rules (D14)
-const prose = [lecture.idea, ...sections.flatMap((s) => s.text),
+const prose = [lecture.idea, lecture.how, ...glossary.map((g) => g[1]), ...sections.flatMap(full),
   ...questions.flatMap((q) => [q.prompt, q.explain, ...(q.options || []).flatMap((o) => [o.text, o.why]), ...(q.pairs || []).map((p) => p.text), ...(q.items || []).map((i) => i.text)]),
   ...openQuestions.map((q) => q.prompt)];
+for (const s of sections) {
+  for (const p of s.text) ok(p.split(/\s+/).length <= 75, `${s.num}: a paragraph for a beginner has at most 75 words (${p.split(/\s+/).length}, ${p.slice(0, 30)})`);
+  ok(s.sum && s.sum.length > 40, `${s.num}: a summary closes the section`);
+}
+ok([5, 4, 5, 4, 4, 4, 4, 4].every((k, i) => sections[i].text.length === k), 'one paragraph per state of each stage');
+for (const [w, d, k] of glossary) ok(w && d && sections.some((s) => s.num === k), `glossary: ${w} points to a section`);
 for (const s of prose) {
   ok(!s.includes('—'), `no em dash: ${s.slice(0, 50)}`);
   ok(!/[а-яё»)]: (?!«)/i.test(s), `no colon in prose: ${s.slice(0, 50)}`);

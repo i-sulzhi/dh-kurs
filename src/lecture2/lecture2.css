@@ -111,7 +111,7 @@
 
 /* 2.5 */
 .wmap { width: 100%; height: auto; display: block; margin: 0 0 6px; overflow: visible; }
-.wmap text { font: 10.5px var(--font-ui); fill: var(--ink, currentColor); }
+.wmap text { font: 13px var(--font-ui); fill: var(--ink, currentColor); }
 .wpt { transition: opacity .2s; }
 .wpt.dim { opacity: .18; }
 .g0 circle, .sw.g0 { fill: #2f6f8f; background: #2f6f8f; }

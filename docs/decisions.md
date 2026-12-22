@@ -795,3 +795,17 @@ D41 applied to lecture 1, with the same shape as lecture 3.
   reader's own count. The remarks were then fixed; the corrected version was not scored again.
 - Lecture 2 trains its tiny model (2.4) on the text of lecture 1. It now reads the paragraphs, the
   summaries and the optional blocks, about 18 thousand letters instead of 16, and 2.4 says so.
+
+## D43. Lecture 2 rewritten for the weak student (2026-12-22)
+
+D41 applied to lecture 2, with the same shape as lectures 1 and 3.
+
+- One idea per paragraph, at most 75 words (tested), one paragraph per state of the figure. `sum`
+  closes every section, `more` holds the depth (training set sizes, 2048 axes, shares of attention,
+  MCP, limits of METR), a glossary of 17 terms ends the lecture. The questions do not depend on `more`.
+- Captions shortened: no attention heads, no "logarithmic" or "95%". The word map (2.5) is wider, its
+  labels are larger and no longer cover each other; the learning curve (2.4) has a mark at 6
+  characters; 2.8 rounds probabilities as 2.1 does; the penalty slider says who wins and why.
+- Beginners (Haiku): 57 of 100 for the old text, 65 for the new draft, all closed questions right
+  both times. Most of the second reader's remarks were then fixed; the corrected version was not
+  scored again. Not taken: EuroLLM stays 2025 (release December 2025, the report is of 2026, L70).

@@ -77,7 +77,7 @@ export function stage21({ lm }) {
       const c = P.chain[k2];
       fill(cand, c.map((x, i) => el('li', { class: i === 0 ? 'right' : '' }, el('span', { class: 'tok', text: /^\p{P}+$/u.test(x.tok) ? `знак «${x.tok}»` : showTok(x.tok) }),
         el('span', { class: 'bar' }, el('i', { style: `width:${(100 * x.p).toFixed(1)}%` })), el('span', { class: 'p', text: pct(x.p) }))));
-      stepInfo.textContent = `Шаг ${k2 + 1} из ${P.chain.length}. Четыре самых вероятных куска, модель берёт верхний.`;
+      stepInfo.textContent = `Шаг ${k2 + 1} из ${P.chain.length}. Показаны четыре самых вероятных куска. Здесь мы обошлись без жребия, модель берёт первый из них.`;
     } else {
       fill(cand);
       stepInfo.textContent = `Готово, ${P.chain.length} ${plural(P.chain.length, 'шаг', 'шага', 'шагов')}. Дальше мы модель не запускали, поэтому фраза обрывается. Полосы на каждом шаге в одном масштабе, от 0 до 100%.`;
@@ -112,7 +112,7 @@ export function stage21({ lm }) {
   const s3 = layer('3', title('Жребий и температура'),
     el('div', { class: 'temp-row' }, el('span', { text: 'Температура' }), tBtns),
     tBars, sample, again,
-    el('p', { class: 'note', text: `Длина полос в одном масштабе для всех температур. Каждый ответ модель действительно написала, для каждой температуры сохранено ${P.samples[temps[0]].length} ответов. Нажимайте «Ещё ответ» и сравните их.` }));
+    el('p', { class: 'note', text: `Каждый ответ модель действительно написала, поэтому при высокой температуре в них встречается бессмыслица. Для каждой температуры сохранено ${P.samples[temps[0]].length} ответов. Нажимайте «Ещё ответ» и сравните их.` }));
 
   // 4: forty saved answers per temperature, one square each, grouped by the first word
   const W = 320, rowH = 30, cell = 8, step = 10.4, x0 = 42;
@@ -233,9 +233,9 @@ export function stage22({ tokens, lm }) {
       el('p', { class: 'toks big' }, lm.prompts.find((p) => p.id === 'arch').promptTokens.map((t, i) => el('span', { class: `tk c${i % 4}${t.trim().length > 1 ? ' whole' : ''}`, text: showTok(t) }))),
       el('p', { class: 'note', text: 'Каждый цветной кусок один токен, точка означает пробел. Частые куски вроде «олог» и «атель» целые, редкое начало слова «Археолог» рассыпалось на буквы.' })),
     layer('1', title(`Подпись к пластине, ${label('o200k_base')}`), b1),
-    layer('2', title('Пять языков'), el('div', { class: 'temp-row' }, el('span', { text: 'Словарь' }), encBtns), b2,
+    layer('2', title('Одна подпись на разных языках'), el('div', { class: 'temp-row' }, el('span', { text: 'Словарь' }), encBtns), b2,
       redNote,
-      el('p', { class: 's-title', text: 'Во сколько раз больше токенов, чем у английского текста, словарь GPT-4' }),
+      el('p', { class: 's-title', text: 'Во сколько раз больше токенов, чем у английского, в среднем по многим предложениям' }),
       el('div', { class: 'premium' }, PREMIUM.map((r) => el('div', { class: 'prem-row' }, el('span', { class: 'tok', text: r.lang }),
         el('span', { class: 'units' }, Array.from({ length: Math.ceil(r.x) }, (_, i) => el('i', { style: `width:${(Math.min(1, r.x - i) * 100 / 4).toFixed(2)}%` }))),
         el('span', { class: 'p', text: `×${ru(r.x, 2).replace(/,?0+$/, '')}` })))),
@@ -260,7 +260,7 @@ export const COURTS = [
   { date: 2025.48, label: 'июнь 2025', who: 'Другой судья в США, дело против Meta', kind: 'mixed', text: 'Авторы проиграли, потому что не доказали ущерба. Судья подчеркнул, что законным такое обучение это не делает.', row: 'L55' },
   { date: 2025.86, label: 'ноябрь 2025', who: 'Суд в Мюнхене, дело против OpenAI', kind: 'no', text: 'Модель запомнила тексты песен и выдавала их. Это нарушение авторского права.', row: 'L56' },
   { date: 2025.97, label: 'декабрь 2025', who: 'Национальная библиотека Норвегии', kind: 'pay', text: 'С 2026 года платит правообладателям 45 миллионов крон в год за обучение норвежских моделей.', row: 'L59' },
-  { date: 2026.55, label: 'июль 2026', who: 'Мировое соглашение Anthropic с авторами', kind: 'pay', text: '1,5 миллиарда долларов, около 3000 долларов за книгу.', row: 'L54' },
+  { date: 2026.55, label: 'июль 2026', who: 'Суд утвердил соглашение Anthropic с авторами', kind: 'pay', text: '1,5 миллиарда долларов, около 3000 долларов за книгу.', row: 'L54' },
 ];
 /** Models for one's own language (research L68, L70). */
 export const NATIONAL = [
@@ -278,7 +278,7 @@ export function stage23({ langs }) {
     const tokens = LIBRARY[key], n = Math.round(volumesFor(tokens) / LIBRARY.volumes), mln = Math.round(volumesFor(tokens) / 1e6);
     squares.replaceChildren(...Array.from({ length: n }, (_, i) => el('i', { class: i === 0 ? 'one' : '' })));
     squares.classList.add('dense'); // the same squares for both sets, so the sizes compare
-    volTitle.textContent = `${key === 'llama3' ? 'Llama 3' : 'Llama 4'}, ${ru(tokens / 1e12)} триллионов токенов`;
+    volTitle.textContent = `Что прочитала модель ${key === 'llama3' ? 'Llama 3' : 'Llama 4'} компании Meta, ${ru(tokens / 1e12)} триллионов токенов`;
     volNote.replaceChildren(el('span', { class: 'sw one' }), ` Один квадрат это ${ru(LIBRARY.volumes)} ${plural(LIBRARY.volumes, 'том', 'тома', 'томов')} старых книг из библиотек Гарварда, оцифрованных Google, в среднем по ${ru(Math.round(LIBRARY.tokens / LIBRARY.volumes / 1000))} тысяч токенов на том. Набор равен ${n} ${plural(n, 'такому собранию', 'таким собраниям', 'таким собраниям')}, это около ${mln} ${plural(mln, 'миллиона', 'миллионов', 'миллионов')} томов.`);
     for (const b of segV.children) b.setAttribute('aria-pressed', String(b.dataset.k === key));
   };
@@ -288,16 +288,16 @@ export function stage23({ langs }) {
 
   // 1. from the crawl to a training set: equal steps, no invented quantities (research L2, L5)
   const steps = [
-    ['Обход интернета', 'Common Crawl, миллиарды страниц за обход'],
+    ['Обход интернета', 'программа сохраняет миллиарды страниц'],
     ['Только текст', 'убирают меню, рекламу и разметку'],
-    ['Нужный язык', 'программа определяет язык, FineWeb оставляет английский'],
+    ['Нужный язык', 'программа определяет язык страницы'],
     ['Без повторов', 'одинаковое оставляют один раз'],
-    ['Отбор качества', 'правила, у Llama 3 ещё и программа-оценщик'],
-    ['FineWeb', '15 триллионов английских токенов из 96 обходов'],
+    ['Отбор качества', 'убирают плохие тексты'],
+    ['Готовый набор', 'например FineWeb, 15 триллионов английских токенов из 96 обходов'],
   ];
   const s1 = layer('1', title('Как из обхода интернета делают обучающий набор'),
     el('ol', { class: 'pipe' }, steps.map(([h, t]) => el('li', {}, el('strong', { text: h }), el('span', { text: t })))),
-    el('p', { class: 'note', text: 'Схема по описаниям наборов Llama 3 и FineWeb. Llama 3 ещё выбрасывает сайты, где много сведений о людях.' }));
+    el('p', { class: 'note', text: 'Схема по описаниям набора FineWeb и набора для модели Llama 3. Llama 3 ещё выбрасывает сайты, где много сведений о людях.' }));
 
   // 2. language shares of one crawl (data-sources/common-crawl), with a ×100 zoom for small languages
   const max = Math.max(...langs.langs.map((l) => l.pct));
@@ -313,7 +313,7 @@ export function stage23({ langs }) {
   const zoomBtn = el('button', { type: 'button', text: 'Увеличить в 100 раз', 'aria-pressed': 'false', onclick: () => { zoom = zoom === 1 ? 100 : 1; zoomBtn.setAttribute('aria-pressed', String(zoom > 1)); zoomBtn.textContent = zoom > 1 ? 'Обычный масштаб' : 'Увеличить в 100 раз'; drawLangs(); } });
   drawLangs();
   const ratio = Math.round(langs.langs[0].pct / langs.langs.find((l) => l.id === 'bel').pct / 100) * 100;
-  const s2 = layer('2', title('Доля страниц по языкам, Common Crawl, ноябрь 2026'), el('div', { class: 'train-row' }, zoomBtn), list, zoomNote,
+  const s2 = layer('2', title('Доля страниц по языкам в архиве интернета Common Crawl, ноябрь 2026'), el('div', { class: 'train-row' }, zoomBtn), list, zoomNote,
     el('p', { class: 'note', text: `Английских страниц в ${ru(ratio)} раз больше, чем белорусских. Язык страниц определён автоматически.` }),
     el('p', { class: 's-title', text: 'Модели для своих языков' }),
     el('ul', { class: 'nat' }, NATIONAL.map((m) => el('li', {}, el('strong', { text: String(m.year) }), ` ${m.name}`))));
@@ -338,7 +338,7 @@ export function stage23({ langs }) {
       RANKE.map((y) => row(`Ranke до ${y}`, null, y)),
       el('div', { class: 'tl-axis' }, [1800, 1850, 1900, 1950, 2000].map((y, k, a) => el('span', { class: k === a.length - 1 ? 'last' : '', style: `left:${x(y)}`, text: String(y) })))),
     el('p', { class: 'note wlegend' }, el('span', {}, el('i', { class: 'sw read' }), ' годы прочитанных текстов '), el('span', {}, el('i', { class: 'sw unk' }), ' модель об этом не знает')),
-    el('p', { class: 'note', text: 'Польская Wieszcz-XIX училась на текстах 1800–1918 годов. Авторы обеих моделей предупреждают, что модели повторяют предрассудки эпохи, например антисемитизм.' }));
+    el('p', { class: 'note', text: 'Польская Wieszcz-XIX училась на текстах 1800–1918 годов. Авторы Wieszcz-XIX и Ranke предупреждают, что их модели повторяют предрассудки эпохи, например антисемитизм.' }));
 
   return { node: el('div', { class: 'stage', role: 'group', 'aria-label': 'Из чего состоит библиотека модели' }, s0, s1, s2, s3, s4) };
 }
@@ -388,7 +388,7 @@ export function stage24({ makeModel, lm }) {
   };
   const ALPH = model.alphabet;
 
-  const s0 = layer('0', title('Модель до обучения'),
+  const s0 = layer('0', title('Что пишет модель до обучения'),
     el('p', { class: 'lm-sample' }, el('span', { class: 'pre', text: START }), el('strong', { text: before.slice(START.length) })),
     el('p', { class: 'note', text: `${ru(model.params)} параметров, пока это случайные числа. Модель читает по буквам, в её алфавите ${ALPH.length} знаков.` }));
 
@@ -418,7 +418,7 @@ export function stage24({ makeModel, lm }) {
   function yOfTop() { return yOf(ALPH.length); }
   const label = (x, y, t, anchor) => { const n = svgEl('text', { x, y, 'text-anchor': anchor || 'start' }); n.textContent = t; return n; };
   chart.append(svgEl('line', { x1: 0, y1: H, x2: W, y2: H, class: 'axis' }), svgEl('line', { x1: 0, y1: yOfTop(), x2: W, y2: yOfTop(), class: 'axis dash' }),
-    label(2, yOfTop() - 3, `${ALPH.length} знаков, наугад`), label(W, H - 4, 'шаги обучения', 'end'), line);
+    label(2, yOfTop() - 3, `${ALPH.length} знаков, наугад`), label(W, H - 4, 'шаги обучения', 'end'), label(2, yOf(6) - 3, '6 знаков'), svgEl('line', { x1: 0, y1: yOf(6), x2: W, y2: yOf(6), class: 'axis dash' }), line);
   const pts = [];
   const readout = el('p', { class: 'readout-l', 'aria-live': 'polite' });
   const samples = el('ol', { class: 'ckpts' });
@@ -456,7 +456,7 @@ export function stage24({ makeModel, lm }) {
   });
   const result = el('p', { class: 'note', text: 'Нажмите «Учить», чтобы увидеть, что получится.' });
   const s2 = layer('2', title('Тысячи шагов обучения'), el('div', { class: 'train-row' }, btn, readout), chart, samples, result,
-    el('p', { class: 'note', text: 'Линия меряется на том же тексте, на котором модель учится.' }));
+    el('p', { class: 'note', text: 'Чем ниже линия, тем увереннее модель угадывает следующую букву. Проверяем её на том же тексте первой лекции, на котором она учится.' }));
 
   // 3: the scale ladder, our model against real ones (research rows named in SCALE)
   const scale = SCALE(model, lm);
@@ -470,7 +470,7 @@ export function stage24({ makeModel, lm }) {
     for (const b of segL.children) b.setAttribute('aria-pressed', String(b.dataset.k === key));
     const ours = rows.find((r) => r.ours).v, other = key === 'tokens' ? rows.find((r) => r.name === 'Llama 3') : rows.find((r) => r.name === 'Qwen3 0,6B');
     const word = POW_WORDS[Math.round(Math.log10(other.v / ours))];
-    ladderSay.textContent = `${other.name} ${key === 'tokens' ? 'прочитала текста' : 'имеет параметров'} примерно в ${word} раз больше нашей модели. Полосы в логарифмической шкале, иначе наша не была бы видна.${key === 'tokens' ? ' Нашу модель мы считаем в буквах, остальные в токенах, а в токене обычно несколько букв.' : ''}`;
+    ladderSay.textContent = `${other.name} ${key === 'tokens' ? 'прочитала текста' : 'имеет параметров'} примерно в ${word} раз больше нашей модели. Длину полос мы сжали, иначе нашу модель не было бы видно, поэтому сравнивайте числа.${key === 'tokens' ? ' Нашу модель мы считаем в буквах, остальные в токенах, а в токене обычно несколько букв.' : ''}`;
   };
   const ladderSay = el('p', { class: 'note', 'aria-live': 'polite' });
   for (const [k, t] of [['tokens', 'Сколько текста'], ['params', 'Сколько параметров']]) segL.append(el('button', { type: 'button', 'data-k': k, text: t, onclick: () => drawLadder(k) }));

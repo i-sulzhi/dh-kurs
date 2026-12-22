@@ -11,7 +11,7 @@ import { buildReport, verifyReports, packState, unpackState, reportFileName, dow
 import { pointsText } from '../lecture/scoring.js';
 import { plural } from '../i18n/ru.js';
 import { scrolly, regHeading } from '../lecture/scrolly.js';
-import { lecture, sections as SECTIONS } from '../lecture2/content.js';
+import { lecture, sections as SECTIONS, glossary } from '../lecture2/content.js';
 import { questions, openQuestions } from '../lecture2/questions.js';
 import { SOURCES } from '../lecture2/sources.js';
 import * as S1 from '../lecture2/stages.js';
@@ -111,16 +111,24 @@ export class App {
       SECTIONS.flatMap((s, i) => [
         el('li', { value: String(i + 1) }, el('a', { href: `#${s.id}`, text: `${s.num}. ${s.title}` }), el('span', { class: 'min', text: ` ${s.min} мин` })),
         s.id === BREAK_AFTER ? el('li', { class: 'pause', text: 'Перерыв, 10 мин' }) : null]),
-      el('li', { value: String(SECTIONS.length + 1) }, el('a', { href: '#sources', text: 'Источники' })),
-      el('li', { value: String(SECTIONS.length + 2) }, el('a', { href: '#questions', text: 'Вопросы по лекции' }), el('span', { class: 'min', text: ' 20 мин' })),
-      el('li', { value: String(SECTIONS.length + 3) }, el('a', { href: '#report', text: 'Отчёт' })));
+      el('li', { value: String(SECTIONS.length + 1) }, el('a', { href: '#glossary', text: 'Словарик' })),
+      el('li', { value: String(SECTIONS.length + 2) }, el('a', { href: '#sources', text: 'Источники' })),
+      el('li', { value: String(SECTIONS.length + 3) }, el('a', { href: '#questions', text: 'Вопросы по лекции' }), el('span', { class: 'min', text: ' 20 мин' })),
+      el('li', { value: String(SECTIONS.length + 4) }, el('a', { href: '#report', text: 'Отчёт' })));
     const sections = SECTIONS.flatMap((s) => [
       el('section', { class: 'lsection', id: s.id },
         el('h2', {}, el('span', { class: 'snum', text: s.num }), el('span', { class: 'sr-only', text: '. ' }), regHeading('span', s.title)),
-        scrolly(s.text, S[`stage${s.num.replace('.', '')}`](ctx)), toPlan()),
+        scrolly(s.text, S[`stage${s.num.replace('.', '')}`](ctx)),
+        el('p', { class: 'sum' }, el('strong', { text: 'Главное' }), s.sum),
+        s.more ? el('div', { class: 'more' }, el('p', { class: 'note', text: 'Подробнее, для тех, кому интересно. Это можно пропустить.' }),
+          s.more.map(([h, t]) => el('details', {}, el('summary', { text: h }), el('p', { text: t })))) : null,
+        toPlan()),
       s.id === BREAK_AFTER ? el('div', { class: 'pause-band', text: 'Перерыв 10 минут' }) : null]);
 
     const taskView = (spec) => (this.tasks[spec.id] = new TaskView(spec, this.io(spec.id), onChange));
+    const words = el('section', { class: 'lsection glossary', id: 'glossary' }, el('h2', { text: 'Словарик' }),
+      el('dl', {}, glossary.flatMap(([w, d, n]) => [el('dt', { text: w }), el('dd', {}, `${d} `, el('a', { href: `#s${n.slice(2)}`, text: `раздел ${n}` }))])), toPlan());
+
     const sources = el('section', { class: 'lsection sources', id: 'sources' },
       el('h2', { text: 'Источники' }),
       el('p', { text: 'Здесь собраны работы и сайты, на которые опирается лекция. Ссылки открываются в новой вкладке, если есть интернет.' }),
@@ -164,8 +172,9 @@ export class App {
             el('button', { type: 'button', class: 'link', text: 'Удалить мои данные', onclick: () => this.forget() })),
           this.store.persistent ? null : notSaved())),
       el('aside', { class: 'idea' }, el('strong', { text: 'Главная мысль лекции' }), lecture.idea),
+      el('p', { class: 'how' }, lecture.how),
       el('nav', { class: 'plan', id: 'plan', 'aria-label': 'План лекции' }, el('h2', { text: `План, ${lecture.minutes} минут` }), toc),
-      ...sections.filter(Boolean), sources, qs, report);
+      ...sections.filter(Boolean), words, sources, qs, report);
     this.updateStatus();
   }
 

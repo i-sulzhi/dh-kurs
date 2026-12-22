@@ -68,7 +68,8 @@ export const TOKENIZED = { архив: [' а', 'р', 'х', 'ив'], археол
 export function stage25({ runs }) {
   const P = runs.points, A = runs.attention;
   // 0: the map of words; a click draws lines to the three nearest words
-  const W = 320, H = 290, pad = 34;
+  const wide = !(typeof innerWidth === 'number' && innerWidth < 700); // a phone gets a narrower map, so the labels stay readable
+  const W = wide ? 540 : 340, H = 290, pad = 34;
   const yMax = H - 44; // room below for labels pushed down
   const xs = P.xy.map((p) => p[0]), ys = P.xy.map((p) => p[1]);
   const sx = (x) => pad + (W - 2 * pad) * (x - Math.min(...xs)) / (Math.max(...xs) - Math.min(...xs));
@@ -78,12 +79,20 @@ export function stage25({ runs }) {
   map.append(links);
   const placed = [];
   const boxes = P.words.map((w, i) => {
-    const x = sx(P.xy[i][0]), wd = 6.9 * w.length + 4, end = x + 6 + wd > W;
+    const x = sx(P.xy[i][0]), wd = 7.8 * w.length + 4, end = x + 6 + wd > W;
     return { i, x, y: sy(P.xy[i][1]), end, l: end ? x - 6 - wd : x + 6, r: end ? x - 6 : x + 6 + wd };
   });
   const labelDy = boxes.slice().sort((p, q) => p.y - q.y).reduce((acc, p) => {
-    let dy = 4;
-    while (placed.some((q) => p.l < q.r && q.l < p.r && Math.abs(q.ly - (p.y + dy)) < 14)) dy += 14;
+    // the nearest free place, right or left of the dot, below or above; no label covers a label or a dot
+    const wd = 7.8 * P.words[p.i].length + 4;
+    const at = (end) => ({ end, l: end ? p.x - 6 - wd : p.x + 6, r: end ? p.x - 6 : p.x + 6 + wd });
+    const taken = (s, d) => s.l < 0 || s.r > W || p.y + d < 12
+      || placed.some((q) => s.l < q.r && q.l < s.r && Math.abs(q.ly - (p.y + d)) < 15)
+      || boxes.some((q) => q !== p && q.x > s.l - 5 && q.x < s.r + 3 && Math.abs(q.y - (p.y + d - 4)) < 10);
+    const places = [4, 14, -6, 20, -12, 28, -20, 36, -28, 44, 52, 60].flatMap((d) => [p.end, !p.end].map((end) => ({ s: at(end), d })));
+    const free = places.find(({ s, d }) => !taken(s, d)) || { s: at(p.end), d: 4 };
+    Object.assign(p, free.s);
+    const dy = free.d;
     placed.push({ l: p.l, r: p.r, ly: p.y + dy });
     acc[p.i] = dy;
     return acc;
@@ -107,7 +116,7 @@ export function stage25({ runs }) {
     mapSay.textContent = `Ближе всего к слову «${w}» ${list.map((x) => `«${x.w}»`).join(', ')}. Из своей группы ${same} из 3.`;
   };
   const s0 = layer('0', title('Двадцать слов внутри модели'), map, legend, mapSay,
-    el('p', { class: 'note map-note', text: `Состояние слова в ${P.layer}-м слое модели Qwen3 1,7B, ${ru(P.dims)} осей сжаты до двух. Каждое слово мы ставили в одну фразу «В тексте встретилось слово …» и усредняли по его кускам. Сходство слов на следующем рисунке тоже считается только внутри этих двадцати слов, 0 там значит обычная для них пара. Группы и цвета выбрали мы.` }));
+    el('p', { class: 'note map-note', text: `Цвет показывает группу, группы составили мы. Карта упрощена, поэтому самые близкие слова не всегда стоят рядом.` }));
 
   // 1: every pair at once, words in the order of the groups
   const order = GROUPS.flat(), ix = order.map((w) => P.words.indexOf(w));
@@ -120,7 +129,7 @@ export function stage25({ runs }) {
   const pickPair = (a, b, cell) => {
     for (const c of heat.querySelectorAll('.cell.sel')) c.classList.remove('sel');
     if (cell) cell.classList.add('sel');
-    pairSay.textContent = a === b ? `«${order[a]}» с самим собой, 1.` : `«${order[a]}» и «${order[b]}», сходство ${ru(P.sim[ix[a]][ix[b]], 2)}.`;
+    pairSay.textContent = a === b ? `«${order[a]}» с самим собой, 1.` : `«${order[a]}» и «${order[b]}», сходство ${ru(P.sim[ix[a]][ix[b]], 2)}. У обычной пары из этого списка около 0, у слова с самим собой 1.`;
   };
   order.forEach((w, a) => {
     heat.append(svg('text', { x: lab - 4, y: top + cs * a + cs * 0.75, 'text-anchor': 'end', class: `rl g${groupOf(w)}` }, w));
@@ -145,15 +154,13 @@ export function stage25({ runs }) {
     pickPair(Math.min(na, nb), Math.max(na, nb), heat.querySelector(`[data-ab="${Math.min(na, nb)},${Math.max(na, nb)}"]`));
   });
   GROUPS.forEach((g, k) => heat.append(svg('rect', { x: lab + cs * 4 * k, y: top + cs * 4 * k, width: cs * 4 - 0.6, height: cs * 4 - 0.6, class: 'gbox' })));
-  const sg = sameGroupShare(P);
   const best = P.words.flatMap((w, i) => P.words.map((v, j) => ({ i, j, s: P.sim[i][j] }))).filter((x) => x.i < x.j).sort((p, q) => q.s - p.s)[0];
   const a0 = order.indexOf(P.words[best.i]), b0 = order.indexOf(P.words[best.j]);
   pickPair(Math.min(a0, b0), Math.max(a0, b0), heat.querySelector(`[data-ab="${Math.min(a0, b0)},${Math.max(a0, b0)}"]`));
-  const chance = Math.round(P.words.length * 3 / (P.words.length - 1));
   const s1 = layer('1', title('Сходство каждой пары слов'), heat, pairSay,
     el('div', { class: 'tok-pair' }, Object.entries(TOKENIZED).map(([w, ps]) => el('p', {}, el('span', { class: 'w', text: w }),
       el('span', { class: 'toks' }, ps.map((x, i) => el('span', { class: `tk c${i % 4}${i < 3 ? ' shared' : ''}`, text: x.replace(/^ /, '·') })))))),
-    el('p', { class: 'note', text: `Чем гуще цвет клетки, тем ближе слова, самые близкие 5% пар окрашены одинаково. Рамки обводят наши группы. Ближайшее слово из той же группы у ${sg.hits} слов из ${sg.of}, при случайной карте было бы около ${chance}. Архив и археолог близки, потому что начинаются с тех же трёх кусков.` }));
+    el('p', { class: 'note', text: `Чем гуще цвет клетки, тем ближе слова. Рамками обведены группы, которые составили мы. Архив и археолог близки, потому что начинаются с тех же трёх кусков.` }));
 
   // 2: attention in the Corinth label; 3: the same word in every layer
   const city = A.words.findIndex((w) => bare(w) === 'славился');
@@ -183,7 +190,7 @@ export function stage25({ runs }) {
       });
     });
     grid.replaceChildren(...kids);
-    gridSay.textContent = cols.length ? `Строка это слой, от 1-го сверху до ${A.layers.length}-го внизу. Слово «${bare(A.words[cur.w])}», рамкой выделен слой ${cur.L + 1}.` : 'Первому слову смотреть не на что.';
+    gridSay.textContent = cols.length ? `Строки это слои, от 1-го до ${A.layers.length}-го. Столбцы это слова, на которые смотрит слово «${bare(A.words[cur.w])}». Рамкой выделен слой ${cur.L + 1}.` : 'Первому слову смотреть не на что.';
   };
   const draw = () => {
     const list = attentionOf(A, cur.L, cur.w).filter((x) => x.j > 0);
@@ -205,7 +212,7 @@ export function stage25({ runs }) {
   draw();
   const s2 = layer('2', title('Внимание в подписи к сосуду'), sentence,
     el('div', { class: 'att-ctl' }, slider, layerOut), att, attSay,
-    el('p', { class: 'note', text: `Нажмите на слово. Часто слово больше всего смотрит на соседнее слово слева, и это ещё не связь по смыслу. Внимание усреднено по ${A.heads} головам слоя. Первое слово «${bare(A.words[0])}» получает много внимания почти при любом смысле, поэтому мы не учитываем его первый кусок, а остальное внимание пересчитали до 100%. Полосы не показывают, сколько слово отдаёт самому себе.` }));
+    el('p', { class: 'note', text: `Нажмите на слово. Часто слово больше всего смотрит на соседнее слово слева, и это ещё не связь по смыслу. Первое слово «${bare(A.words[0])}» получает много внимания почти при любом смысле, поэтому его первый кусок мы убрали, а остальное внимание пересчитали до 100%.` }));
   const s3 = layer('3', title('Одно слово во всех слоях'), grid, gridSay,
     el('p', { class: 'note', text: 'Чем гуще цвет клетки, тем больше внимания. Нажмите на строку, чтобы выбрать слой.' }));
 
@@ -284,7 +291,7 @@ export function stage26({ runs }) {
     el('li', {}, el('span', { class: 'tok', text: t }), el('span', { class: 'bar' }, el('i', { style: `width:${(100 * n / maxT).toFixed(1)}%` })), el('span', { class: 'p', text: n >= cap ? `${n}, обрезан` : `${n}` }))));
   const s2 = layer('2', title('Модель рассуждает перед ответом'), q(),
     el('p', { class: 'q', text: 'Сколько токенов написала модель, рассуждение входит в счёт' }), lens,
-    el('p', { class: 'note', text: 'Первые два ответа мы обрезали на 160 и 400 токенах. Модель с рассуждением закончила сама.' }),
+    el('p', { class: 'note', text: 'Первые два ответа мы сами обрезали.' }),
     el('details', { class: 'chat-a think' }, el('summary', { text: `Рассуждение, ${thinkWords} ${plural(thinkWords, 'слово', 'слова', 'слов')}` }), el('p', { text: plain(Ans.think.thinking) })),
     el('div', { class: 'chat-a chat long' }, el('span', { class: 'who', text: 'Ответ после рассуждения, начало' }), el('p', {}, thinkM.nodes),
       el('details', { class: 'full' }, el('summary', { text: 'Весь ответ' }), el('p', { text: thinkText }))),
@@ -298,7 +305,7 @@ export function stage26({ runs }) {
   ];
   const s3 = layer('3', title('Три этапа обучения'),
     el('ol', { class: 'pipeline' }, stages.map(([h, t, r]) => el('li', {}, el('strong', { text: h }), el('span', { text: t }), el('em', { text: r })))),
-    el('p', { class: 'note', text: 'Почти все знания модель получает на первом этапе. Маленькие модели Qwen3 прошли второй и третий этапы не сами, они учились на ответах больших моделей Qwen3.' }));
+    el('p', { class: 'note', text: 'Почти все знания модель получает на первом этапе. Маленькие модели Qwen3 учились отвечать и рассуждать на готовых ответах больших моделей Qwen3.' }));
   return { node: el('div', { class: 'stage', role: 'group', 'aria-label': 'Ответы трёх видов модели на один вопрос' }, s0, s1, s2, s3) };
 }
 
@@ -422,7 +429,7 @@ export function stage27({ agent, agentOne }) {
     ch.append(svg('text', { x: i >= 2 ? xD(p.date) - 8 : x + 7, y: yH(p.h) + (i === 2 ? -5 : i === 3 ? 15 : 4), 'text-anchor': i >= 2 ? 'end' : 'start', class: 'pl' }, `${name}, ${hrs}`));
   });
   const s3 = layer('3', title('Насколько длинные задачи решают агенты'), ch,
-    el('p', { class: 'note', text: 'Длина задачи это время специалиста. Точка показывает задачи, которые агент решает в половине случаев, линия диапазон, в котором METR уверен на 95%. Шкала логарифмическая. Точки измерены на трёх разных наборах задач METR, для Claude 3.7 Sonnet диапазон мы не приводим.' }));
+    el('p', { class: 'note', text: 'Длина задачи это время специалиста. Точка показывает задачи, которые агент решает в половине случаев, линия показывает, в каких пределах может лежать настоящее число. Деления шкалы растут в несколько раз, поэтому соседние точки отличаются сильнее, чем кажется. Точки измерены на трёх разных наборах задач METR, для Claude 3.7 Sonnet диапазон мы не приводим.' }));
   return { node: el('div', { class: 'stage', role: 'group', 'aria-label': 'Агент, запись его работы и рост длины задач' }, s0, s1, s2, s3), show(i) { if (i === 1) RA.reset(); if (i === 2) RB.reset(); } };
 }
 
@@ -468,7 +475,7 @@ export function stage28({ runs, refsChecked, refsIntro, lm }) {
   const show = (s, h, t) => el('div', { class: 'rule' }, el('p', { class: 'q', text: h }),
     el('p', { class: 'lm-sample' }, el('span', { class: 'pre', text: `…${P.text.split(' ').at(-1)}${P.chain.slice(0, s.k).map((c) => c[0].tok).join('')}` }), el('strong', { text: s.top.tok })),
     el('ol', { class: 'pbars' }, s.c.map((x, i) => el('li', { class: i === 0 ? 'right' : '' }, el('span', { class: 'tok', text: showTok(x.tok) }),
-      el('span', { class: 'bar' }, el('i', { style: `width:${(100 * x.p).toFixed(1)}%` })), el('span', { class: 'p', text: `${ru(100 * x.p, 1)}%` })))),
+      el('span', { class: 'bar' }, el('i', { style: `width:${(100 * x.p).toFixed(1)}%` })), el('span', { class: 'p', text: `${Math.round(100 * x.p)}%` })))),
     el('p', { class: 'note', text: t }));
   const s1 = layer('1', title('Правило и выбор'),
     show(sure, 'Окончание слова', 'Так пишут в тысячах текстов, и модель почти уверена.'),
@@ -492,7 +499,7 @@ export function stage28({ runs, refsChecked, refsIntro, lm }) {
       el('span', { class: 'bar two' }, el('i', { style: `width:${(50 * Math.abs(s) / span).toFixed(1)}%;${s < 0 ? `margin-left:${(50 - 50 * Math.abs(s) / span).toFixed(1)}%` : 'margin-left:50%'}` })),
       el('span', { class: 'p', text: ru(s, 1) }))));
     const win = list[0].s > list[1].s ? A : B;
-    verdict.textContent = `Выигрывает ${win.model}. Новая модель обгоняет старую, когда ошибка стоит больше ${ru(breakEven(A, B), 2)} верного ответа.`;
+    verdict.textContent = `${v === 0 ? 'Пока за ошибку не штрафуют' : 'При таком штрафе'}, выигрывает ${win.model}. ${win === A ? 'Она почти всегда гадает. Сдвиньте ползунок, и её обгонит та, что честно пишет «не знаю».' : 'Она в половине случаев честно пишет «не знаю» и потому реже ошибается.'}`;
   };
   k.addEventListener('input', drawScore);
   drawScore();
@@ -505,7 +512,7 @@ export function stage28({ runs, refsChecked, refsIntro, lm }) {
     ['Ссылка', 'найдите работу в каталоге сами'],
     ['Цитата', 'найдите эти слова в источнике'],
     ['Число и дата', 'сверьте с первоисточником'],
-    ['Повтор', 'другой ответ значит, что модель не знает, а тот же ответ ещё не доказательство'],
+    ['Повтор', 'если ответы разные, полагаться на них нельзя, а одинаковые ещё не доказательство'],
   ];
   const maxR = 1 / FABRICATED[2].n;
   const s3 = layer('3', title('Выдуманные ссылки в медицинских статьях'),
