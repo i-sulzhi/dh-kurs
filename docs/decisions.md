@@ -777,3 +777,21 @@ at all. Where the strong student and the beginner disagree, the beginner wins. L
   fixed (one more, "similar letters", by renaming), among them "twenty in a row" against "chosen at
   random" and "raw" against "base". The corrected version was not scored again.
 - Lectures 1 and 2 are not yet reviewed against this decision.
+
+## D42. Lecture 1 rewritten for the weak student (2026-12-22)
+
+D41 applied to lecture 1, with the same shape as lecture 3.
+
+- One idea per paragraph, at most 75 words (tested), one paragraph per state of the figure. Terms are
+  explained where they first appear. `sum` closes every section, `more` holds the depth of D17, D23,
+  D25, D28 and D29 (Busa, Conway, PREMIS, Benjamin, Latour and Lowe, VEHA, Venice, file sizes), a
+  glossary of 17 terms ends the lecture. The questions do not depend on `more`.
+- Styles of these blocks moved to `src/lecture/beginner.css`, shared by lectures 1 and 3.
+- Errors found on the way: the height of the scan was cut to "763" in figure 1.4; figure 1.1 showed
+  text recognition as a human decision; figure 1.5 read as if the word of 2023 and the text of 2026
+  came from one scroll.
+- Beginners (Haiku): 41 of 100 for the old text, 55 for the new draft. The second reader's copy
+  lacked the glossary (our extraction tool skipped it, now fixed), which cost 6 points by the
+  reader's own count. The remarks were then fixed; the corrected version was not scored again.
+- Lecture 2 trains its tiny model (2.4) on the text of lecture 1. It now reads the paragraphs, the
+  summaries and the optional blocks, about 18 thousand letters instead of 16, and 2.4 says so.

@@ -1,0 +1,8 @@
+/* for the beginner (D41): what to remember, optional depth, the glossary */
+.how, .sum, .more, .glossary dl { max-width: 720px; }
+.sum { margin: 24px 0 16px; padding: 14px 18px; border-left: 4px solid var(--accent); background: var(--panel); }
+.sum strong { display: block; font-family: var(--font-ui); color: var(--accent); margin-bottom: 4px; }
+.more details { border-top: 1px solid var(--line); padding: 10px 0; }
+.more summary { cursor: pointer; font-family: var(--font-ui); }
+.more details p { margin: 8px 0 4px; }
+.glossary dt { font-family: var(--font-ui); font-weight: 700; margin-top: 12px; } .glossary dd { margin: 2px 0 0; }

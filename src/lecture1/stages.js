@@ -51,8 +51,8 @@ export function stage11({ images }) {
       el('div', { class: 's-card' }, el('h3', { text: 'Строка таблицы' }),
         el('table', { class: 'mini-table' }, el('tr', {}, ['кто', 'кому', 'когда', 'откуда'].map((x) => el('th', { text: x }))),
           el('tr', {}, ['А.', 'Б.', '1762', 'Париж'].map((x) => el('td', { text: x }))))),
-      el('div', { class: 's-card' }, el('h3', { text: 'Пиксели и запись' }), pixCard,
-        el('p', { class: 'q', text: 'Снимок шириной 26 пикселей' }))));
+      el('div', { class: 's-card' }, el('h3', { text: 'Цветные квадратики' }), pixCard,
+        el('p', { class: 'q', text: 'Цвет каждого квадратика компьютер записывает числами' }))));
 
   // field map: nine directions around the heritage
   const detail = el('div', { class: 'orbit-detail', 'aria-live': 'polite' }, el('p', { class: 'note', text: 'Нажмите на направление.' }));
@@ -76,9 +76,9 @@ export function stage11({ images }) {
     el('div', { class: 'orbit' }, lineSvg, el('div', { class: 'core', text: 'Наследие' }), nodes), detail);
   const chainL = layer('3', title('Цепочка решений, в которую входит ИИ'),
     el('div', { class: 'dchain' },
-      ['Выбрали, что оцифровать', 'Выбрали, как снимать', 'Описали в каталоге', 'Распознали текст'].flatMap((d) => [el('span', { class: 'd', text: d }), el('span', { class: 'arrow', text: '→' })]),
-      ['ИИ раскрасил', 'ИИ описал', 'ИИ нашёл'].flatMap((d, i, a) => [el('span', { class: 'd ai', text: d }), i < a.length - 1 ? el('span', { class: 'arrow', text: '→' }) : null])),
-    el('p', { class: 'note', text: 'Сплошной рамкой обведены решения людей, пунктиром звенья, которые всё чаще делает ИИ.' }));
+      ['Выбрали, что оцифровать', 'Выбрали, как снимать', 'Описали в каталоге'].flatMap((d) => [el('span', { class: 'd', text: d }), el('span', { class: 'arrow', text: '→' })]),
+      ['ИИ прочитал текст', 'ИИ раскрасил', 'ИИ описал'].flatMap((d, i, a) => [el('span', { class: 'd ai', text: d }), i < a.length - 1 ? el('span', { class: 'arrow', text: '→' }) : null])),
+    el('p', { class: 'note', text: 'На белом фоне решения людей, в пунктирной рамке работа, которую всё чаще делает ИИ.' }));
   const coll = layer('4', title('Коллекция лекции'),
     el('img', { src: jpeg(images.composite), alt: 'Цветная сборка снимка Далматова', style: 'max-height:78%;max-width:100%;display:block;margin:0 auto' }),
     el('p', { class: 'note', text: 'Прокудин-Горский, Далматов, 1912. Цвет собран из трёх кадров стеклянной пластины.' }));
@@ -89,7 +89,7 @@ export function stage11({ images }) {
 
 const BOXES = [ // fractions of the rendering, drawn by hand for the lecture
   ['башня', 0.005, 0.40, 0.17, 0.81], ['корпус с аркадой', 0.48, 0.73, 0.85, 1.0], ['сараи', 0.17, 0.62, 0.6, 0.78],
-  ['дорога', 0.27, 0.49, 0.5, 0.62], ['река', 0.0, 0.37, 1.0, 0.49],
+  ['дорога', 0.27, 0.49, 0.5, 0.62], ['река', 0.2, 0.37, 1.0, 0.49],
 ];
 const ZOOMS = { whole: [0, 0, 1, 1], monastery: [0, 0.38, 0.55, 1.0], tower: [0, 0.38, 0.2, 0.84] };
 
@@ -126,7 +126,7 @@ export function stage12({ images }) {
   const ui3 = el('div', { class: 'cam-ui layer-s', 'data-on': '3', style: 'top:auto' }, el('div', { class: 'tabs' }, tabs), q);
   const dots = layer('0', title('Дальнее чтение охватывает всю коллекцию'),
     el('div', { class: 'dots' }, Array.from({ length: 640 }, (_, i) => el('i', { class: i === 287 ? 'me' : '' }))),
-    el('p', { class: 'note', text: 'Каждый квадрат обозначает один снимок. При дальнем чтении смотрят на все снимки сразу, при близком на один.' }));
+    el('p', { class: 'note', text: 'Каждый квадрат обозначает один источник, например роман. При дальнем чтении смотрят на все квадраты сразу. При близком читают один, здесь он выделен цветом.' }));
   const vpLayer = el('div', { class: 'layer-s', 'data-on': '1,2,3', style: 'padding:0' }, vp);
   fill(stageNode, dots, vpLayer, ui1, ui2, ui3);
   let state = 0;
@@ -151,7 +151,7 @@ export function stage13({ images, facts }) {
     composite: 'Программа совместила кадры и сложила цвет.',
     rendering: 'Фотограф Уолтер Франкхаузер обрезал края, выровнял цвет, убрал царапины.',
     screen: 'Сайт уменьшил копию и сжал её для показа.',
-    record: 'Каталогизатор описал снимок по-английски и латиницей.',
+    record: 'Сотрудник библиотеки описал снимок по-английски, а название записал латинскими буквами.',
   };
   const detail = el('div', { class: 'copy-detail', 'aria-live': 'polite' }, el('p', { class: 'note', text: 'Нажмите на шаг.' }));
   const thumb = (s) => {
@@ -168,9 +168,9 @@ export function stage13({ images, facts }) {
     return b;
   });
   const branch = el('div', { class: 'ai-branch layer-s', 'data-on': '3', style: 'position:static;padding:0' },
-    el('span', { text: 'Дальше ИИ раскрашивает' }), el('span', { text: 'ИИ описывает' }), el('span', { text: 'ИИ ищет' }));
+    el('span', { text: 'ИИ может раскрасить копию' }), el('span', { text: 'ИИ может её описать' }), el('span', { text: 'ИИ может её найти' }));
   const node = el('div', { class: 'stage', style: 'padding:22px;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto' },
-    title('Путь пластины prok.00805'), el('div', { class: 'copies' }, cards), branch,
+    title('Путь одной пластины'), el('div', { class: 'copies' }, cards), branch,
     el('div', { class: 'layer-s', 'data-on': '4', style: 'position:static;padding:0' }, detail));
   return { node, show(i) {
     cards.forEach((c, j) => { c.classList.toggle('lit', i >= 1 || j === 0); c.disabled = i < 4; });
@@ -219,7 +219,7 @@ export function stage14({ images, facts, plate }) {
   const l1 = layer('1', el('div', { class: 'drawing' },
     el('div', { class: 'strip-box' },
       el('img', { src: jpeg(images.strip), alt: 'Скан стеклянной пластины, три кадра' }),
-      el('div', { class: 'dim v' }, el('span', { text: `${pxw(n.height)} = ${(n.height / n.ppi * 2.54).toFixed(1).replace('.', ',')} см` })),
+      el('div', { class: 'dim v' }, el('span', { text: `${n.height} = ${(n.height / n.ppi * 2.54).toFixed(1).replace('.', ',')} см` })),
       el('div', { class: 'dim h' }, el('span', { text: `${n.width} = ${(n.width / n.ppi * 2.54).toFixed(2).replace('.', ',')} см` }))),
     el('div', { class: 'facts-col' },
       el('b', { text: `${n.ppi}` }), 'пикселей на дюйм', el('br'), el('br'),
@@ -249,7 +249,7 @@ export function stage14({ images, facts, plate }) {
   };
   slider.addEventListener('input', drawRes);
   detailImg.addEventListener('load', drawRes);
-  const l2 = layer('2', el('div', { class: 'res-stage' }, readRes, res, slider));
+  const l2 = layer('2', el('div', { class: 'res-stage' }, readRes, res, slider, el('p', { class: 'note', text: 'Двигайте ползунок вправо, и копия станет меньше.' })));
 
   // 3: three frames become three colours
   const disp = plate.facts.display;
@@ -337,7 +337,7 @@ export function stage16() {
       el('div', {}, el('b', { text: '1948' }), 'Коллекцию покупает Библиотека Конгресса США.'),
       el('div', {}, el('b', { text: '2000' }), 'Пластины и альбомы сканируют. Заглавия пишут латиницей, описания по-английски.'),
       el('div', {}, el('b', { text: '2021–2022' }), 'Фотограф Уолтер Франкхаузер дарит библиотеке свои цветные версии.'),
-      el('div', { class: 'ai' }, el('b', { text: '2026' }), 'Библиотека испытывает языковые модели на своём каталоге.')));
+      el('div', { class: 'ai' }, el('b', { text: '2026' }), 'Библиотека испытывает модели ИИ на своём каталоге.')));
   // the Lithuanian Metrica: numbers from docs/ai-landscape.md, F17
   const fact = (big, small) => el('div', { class: 'mfact' }, el('b', { text: big }), el('span', { text: small }));
   const metrica = layer('1', title('Книги Литовской метрики'),
@@ -355,7 +355,7 @@ export function stage16() {
       row([10, 12, 8], 'Все газеты эпохи'),
       row([7, 3, 2], 'Оцифрованные'),
       el('p', { class: 'press-key' }, el('i', { class: 'lib' }), ' либеральные ', el('i', { class: 'neu' }), ' нейтральные ', el('i', { class: 'con' }), ' консервативные'),
-      el('p', { class: 'note', text: 'Это схема для лекции, данных исследования в ней нет. Она показывает только, в какую сторону смещена выборка по выводам Living with Machines.' })));
+      el('p', { class: 'note', text: 'Это схема для лекции, данных исследования в ней нет. Она показывает только, что либеральных газет среди оцифрованных больше, чем должно быть.' })));
   const steps = ['Вся коллекция', 'Что оцифровали', 'Корпус данных', 'Модель ИИ', 'Ответ модели'];
   const inherit = layer('3', title('Выбор переходит к модели'),
     el('div', { class: 'dchain' }, steps.flatMap((d, i) => [el('span', { class: i >= 3 ? 'd ai' : 'd', text: d }), i < steps.length - 1 ? el('span', { class: 'arrow', text: '→' }) : null])),
@@ -365,7 +365,7 @@ export function stage16() {
       el('div', { class: 'lane' }, el('b', { text: 'Кто решает' }), 'Музеи, библиотеки, архивы и те, чьё наследие хранится в них.'),
       el('div', { class: 'lane' }, el('b', { text: 'На каких условиях' }), 'Лицензии, ссылка на источник, запрет или разрешение коммерческого использования.'),
       el('div', { class: 'lane' }, el('b', { text: 'Чьё наследие попадёт в модели' }), 'В модели попадёт то, что оцифровали и открыли. Остального модели не увидят.')),
-    el('p', { class: 'note', text: 'Этот спор ведут Europeana и её партнёры. Мы вернёмся к нему в теме об этике и правах.' }));
+    el('p', { class: 'note', text: 'Этот спор ведут Europeana, общий сайт коллекций европейских музеев и библиотек, и её партнёры. Мы вернёмся к нему в теме об этике и правах.' }));
   return { node: el('div', { class: 'stage' }, tl, metrica, press, inherit, open) };
 }
 

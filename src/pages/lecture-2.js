@@ -28,7 +28,7 @@ import { sectionsA } from '../lecture1/content-a.js';
 import { sectionsB } from '../lecture1/content-b.js';
 
 /** The tiny model of 2.4 learns from the text of lecture 1. */
-export const LECTURE1_TEXT = [...sectionsA, ...sectionsB].flatMap((s) => s.text).join(' ');
+export const LECTURE1_TEXT = [...sectionsA, ...sectionsB].flatMap((s) => [...s.text, s.sum, ...(s.more || []).map((m) => m[1])]).join(' ');
 
 /** "Qwen3 0,6B" from the saved run. */
 export function modelName(lm) {

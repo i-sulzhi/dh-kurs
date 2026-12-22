@@ -13,7 +13,7 @@ import { AlignFigure } from '../figures/align.js';
 import * as plate from '../figures/data/plate-00805.js';
 import { facts, images } from '../lecture1/data.js';
 import { lecture, sectionsA } from '../lecture1/content-a.js';
-import { sectionsB } from '../lecture1/content-b.js';
+import { sectionsB, glossary } from '../lecture1/content-b.js';
 import { questions, openQuestions } from '../lecture1/questions.js';
 import { SOURCES } from '../lecture1/sources.js';
 import * as F from '../lecture1/figures.js';
@@ -110,9 +110,10 @@ export class App {
       SECTIONS.flatMap((s, i) => [
         el('li', { value: String(i + 1) }, el('a', { href: `#${s.id}`, text: `${s.num}. ${s.title}` }), el('span', { class: 'min', text: ` ${s.min} мин` })),
         s.id === 's3' ? el('li', { class: 'pause', text: 'Перерыв, 10 мин' }) : null]),
-      el('li', { value: String(SECTIONS.length + 1) }, el('a', { href: '#sources', text: 'Источники' })),
-      el('li', { value: String(SECTIONS.length + 2) }, el('a', { href: '#questions', text: 'Вопросы по лекции' }), el('span', { class: 'min', text: ' 25 мин' })),
-      el('li', { value: String(SECTIONS.length + 3) }, el('a', { href: '#report', text: 'Отчёт' })));
+      el('li', { value: String(SECTIONS.length + 1) }, el('a', { href: '#glossary', text: 'Словарик' })),
+      el('li', { value: String(SECTIONS.length + 2) }, el('a', { href: '#sources', text: 'Источники' })),
+      el('li', { value: String(SECTIONS.length + 3) }, el('a', { href: '#questions', text: 'Вопросы по лекции' }), el('span', { class: 'min', text: ' 25 мин' })),
+      el('li', { value: String(SECTIONS.length + 4) }, el('a', { href: '#report', text: 'Отчёт' })));
 
     // In 1.4 the stage shows one copy at a time; the strip above it says which copy of the chain
     // drawn in 1.3 that is. In 1.3 the stage is the chain itself, so it needs no strip.
@@ -135,9 +136,16 @@ export class App {
       return [
       el('section', { class: sp ? 'lsection has-spine' : 'lsection', id: s.id },
         el('h2', {}, el('span', { class: 'snum', text: s.num }), el('span', { class: 'sr-only', text: '. ' }), regHeading('span', s.title)),
-        sc, figure(s.figure, s), toPlan()),
+        sc, figure(s.figure, s),
+        el('p', { class: 'sum' }, el('strong', { text: 'Главное' }), s.sum),
+        s.more ? el('div', { class: 'more' }, el('p', { class: 'note', text: 'Подробнее, для тех, кому интересно. Это можно пропустить.' }),
+          s.more.map(([h, t]) => el('details', {}, el('summary', { text: h }), el('p', { text: t })))) : null,
+        toPlan()),
       s.id === 's3' ? el('div', { class: 'pause-band', text: 'Перерыв 10 минут' }) : null];
     });
+
+    const words = el('section', { class: 'lsection glossary', id: 'glossary' }, el('h2', { text: 'Словарик' }),
+      el('dl', {}, glossary.flatMap(([w, d, n]) => [el('dt', { text: w }), el('dd', {}, `${d} `, el('a', { href: `#s${n.slice(2)}`, text: `раздел ${n}` }))])), toPlan());
 
     const sources = el('section', { class: 'lsection sources', id: 'sources' },
       el('h2', { text: 'Источники' }),
@@ -182,8 +190,9 @@ export class App {
             el('button', { type: 'button', class: 'link', text: 'Удалить мои данные', onclick: () => this.forget() })),
           this.store.persistent ? null : notSaved())),
       el('aside', { class: 'idea' }, el('strong', { text: 'Главная мысль лекции' }), lecture.idea),
+      el('p', { class: 'how' }, lecture.how),
       el('nav', { class: 'plan', id: 'plan', 'aria-label': 'План лекции' }, el('h2', { text: `План, ${lecture.minutes} минут` }), toc),
-      ...sections.filter(Boolean), sources, qs, report);
+      ...sections.filter(Boolean), words, sources, qs, report);
     this.updateStatus();
   }
 

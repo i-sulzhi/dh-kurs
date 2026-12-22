@@ -70,7 +70,7 @@ try {
   };
   const md = [];
   const measure = { clipped: [], notes: [] };
-  md.push(await js(`[...document.querySelectorAll('.lhead,.idea,.plan')].map(n=>txt(n).join('\\n')).join('\\n\\n')`));
+  md.push(await js(`[...document.querySelectorAll('.lhead,.idea,.how,.plan')].map(n=>txt(n).join('\\n')).join('\\n\\n')`));
   await js('window.scrollTo(0,0)'); await wait(200); await shot(`L${num}-start`);
   const ids = await js(`[...document.querySelectorAll('.lsection')].filter(s=>s.querySelector('.scrolly')).map(s=>s.id)`);
   for (const id of ids) {
@@ -99,7 +99,7 @@ try {
       for (let k = 0; k < count; k++) { await js(`ex[${k}].scrollIntoView({block:'start'});pause(150)`); await shot(`L${num}-${id}-extra${k + 1}`); }
     }
   }
-  for (const id of ['sources', 'questions', 'report']) md.push(`\n\n## ${id}\n${await js(`txt(document.getElementById('${id}')).join('\\n')`)}`);
+  for (const id of ['glossary', 'sources', 'questions', 'report']) if (await js(`!!document.getElementById('${id}')`)) md.push(`\n\n## ${id}\n${await js(`txt(document.getElementById('${id}')).join('\\n')`)}`);
   await js(`document.getElementById('questions').scrollIntoView();pause(150)`); await shot(`L${num}-questions`);
   measure.errors = events.filter((e) => e.method === 'Runtime.exceptionThrown' || (e.method === 'Log.entryAdded' && e.params.entry.level === 'error'))
     .map((e) => JSON.stringify(e.params).slice(0, 300));

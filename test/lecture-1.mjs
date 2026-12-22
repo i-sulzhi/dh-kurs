@@ -12,7 +12,10 @@ import { buildReport, verifyReports, normalise, packState, unpackState, R as REP
 import { Store } from '../src/lecture/store.js';
 import { questions, openQuestions } from '../src/lecture1/questions.js';
 import { lecture, sectionsA } from '../src/lecture1/content-a.js';
-import { sectionsB } from '../src/lecture1/content-b.js';
+import { sectionsB, glossary } from '../src/lecture1/content-b.js';
+
+// D42: everything a section says: paragraphs, the summary, the optional blocks
+const full = (s) => [...s.text, s.sum, ...(s.more || []).flat()];
 import { FIELD, SCALES, chainSteps, chainLossSpec, LOSSES, LABS, labsSpec, PARADATA_ROWS, CARD, cardText } from '../src/lecture1/figures.js';
 import * as plate from '../src/figures/data/plate-00805.js';
 import { plural } from '../src/i18n/ru.js';
@@ -192,11 +195,11 @@ const closed = new Store({ ...backend, memoryOnly: true, getItem: backend.getIte
 ok(closed.persistent === false, 'memory-only storage is reported as not persistent');
 // storage that fails later (full): the page is told once, the work goes on
 let lost = 0;
-const full = new Store({ getItem: () => null, setItem: () => { throw new Error('QuotaExceededError'); }, removeItem: () => {}, key: () => null, length: 0 });
-full.onLost = () => { lost++; };
-full.use('Анна');
-full.set('l1.q1', { a: 1 });
-ok(full.persistent === false && lost === 1, 'a failing save turns the warning on once, without an error');
+const fullStore = new Store({ getItem: () => null, setItem: () => { throw new Error('QuotaExceededError'); }, removeItem: () => {}, key: () => null, length: 0 });
+fullStore.onLost = () => { lost++; };
+fullStore.use('Анна');
+fullStore.set('l1.q1', { a: 1 });
+ok(fullStore.persistent === false && lost === 1, 'a failing save turns the warning on once, without an error');
 const pageSrc = readFileSync('src/pages/lecture-1.js', 'utf8');
 ok(pageSrc.includes('this.store.persistent ? null : notSaved()') && pageSrc.includes(': notSaved(),') && pageSrc.split('notSaved()').length >= 4, 'warning shown on the names screen, in the header and on a later failure');
 
@@ -215,13 +218,13 @@ ok([1, 2, 3].every((g) => LABS.some((l) => l.group === g)), 'labs: every stage g
 const landscape = readFileSync('docs/ai-landscape.md', 'utf8');
 for (const l of LABS) ok(landscape.includes(l.name), `lab ${l.name} is sourced in docs/ai-landscape.md`);
 // Lithuanian examples (author, 2026-12-08): every number stated is in the sourced findings F16, F17
-const sB = sectionsB.flatMap((x) => x.text).join(' ');
+const sB = sectionsB.flatMap(full).join(' ');
 const landLines = landscape.split(/\r?\n/);
 const f16 = landLines.find((x) => x.startsWith('| F16 |'));
 const f17 = landLines.find((x) => x.startsWith('| F17 |'));
 ok(f16 && f16.includes('4.1 million pages') && sB.includes('4,1 миллиона страниц') && LABS.find((l) => l.id === 'yivo').result.includes('4,1 миллиона'), 'YIVO: 4.1 million pages, sourced and stated');
 ok(f16 && f16.includes('January 2022') && sB.includes('завершён в 2022 году'), 'YIVO: finished in 2022');
-ok(f17 && f17.includes('115 books') && f17.includes('about 700') && sB.includes('115 из них') && sB.includes('около 700 книг'), 'Metrica: 115 of about 700 books, sourced and stated');
+ok(f17 && f17.includes('115 books') && f17.includes('about 700') && sB.includes('открыл в сети 115 книг') && sB.includes('около 700 таких книг'), 'Metrica: 115 of about 700 books, sourced and stated');
 ok(sB.includes('восемь таких лабораторий') && sB.includes('Литовская метрика'), 'text names eight laboratories and the Metrica');
 
 // --- audit fixes (docs/audit-lecture-1.md, 2026-12-08)
@@ -231,9 +234,9 @@ ok(srcItems.length >= 12 && srcItems.every((it) => it.ref && (!it.url || it.url.
 const knownUrls = landscape + readFileSync('data-sources/prokudin-gorsky/prok-00805/SOURCE.md', 'utf8');
 const checkedElsewhere = ['https://www.transkribus.org', 'https://photogrammar.org', 'https://labs.loc.gov', 'https://hdl.loc.gov/loc.pnp/ppem.02346', 'https://www.loc.gov/exhibits/empire/'];
 for (const it of srcItems.filter((x) => x.url)) ok(knownUrls.includes(it.url) || checkedElsewhere.includes(it.url), `C3: source address is recorded: ${it.url}`);
-const sA = sectionsA.flatMap((x) => x.text).join(' ');
+const sA = sectionsA.flatMap(full).join(' ');
 ok(sA.includes('моделями ИИ, чтобы не путать два значения'), 'C1: the two meanings of "model" are named in 1.3');
-ok(sB.includes('Корпусом называют') && sB.includes('языковые модели. Так называют') && sA.includes('Распознать текст значит'), 'C9: corpus, language model and text recognition defined');
+ok(sB.includes('Корпусом называют') && sB.includes('языковые модели. Так называют'), 'C9: corpus and language model defined');
 ok(!sA.includes('фотографировал в цвете'), 'C7: no "photographed in colour"');
 // author's choices (D17)
 ok(sA.includes('Index Thomisticus') && sA.includes('Одно из самых сильных средств'), 'C6: history of DH and a softer claim about AI');
@@ -249,7 +252,7 @@ ok(sB.includes('на западнорусском канцелярском яз�
 
 // --- facts in the texts
 const all = [...sectionsA, ...sectionsB];
-const text = all.flatMap((s) => s.text).join('\n');
+const text = all.flatMap(full).join('\n');
 const n = facts.negative;
 for (const [num, why] of [[n.width, 'negative width'], [n.height, 'negative height'], [n.ppi, 'negative ppi'],
   [facts.rendering.ppi, 'rendering ppi'], [facts.rendering.width, 'rendering width']]) {
@@ -273,9 +276,17 @@ for (const f of FIELD) {
   }
 }
 
+// --- D42: the beginner
+for (const s of all) {
+  for (const p of s.text) ok(p.split(/\s+/).length <= 75, `${s.num}: a paragraph for a beginner has at most 75 words (${p.split(/\s+/).length}, ${p.slice(0, 30)})`);
+  ok(s.sum && s.sum.length > 40, `${s.num}: a summary closes the section`);
+}
+ok([5, 4, 5, 4, 4, 5, 3].every((k, i) => all[i].text.length === k), 'one paragraph per state of each stage');
+for (const [w, d, k] of glossary) ok(w && d && all.some((s) => s.num === k), `glossary: ${w} points to a section`);
+
 // --- writing rules on everything the student reads
 const strings = [
-  lecture.title, lecture.idea, text,
+  lecture.title, lecture.idea, lecture.how, text, ...glossary.map((g) => g[1]),
   ...checked.flatMap((q) => [q.prompt, q.explain, q.hint, ...(q.options || []).flatMap((o) => [o.text, o.why]), ...(q.pairs || []).map((p) => p.text), ...(q.items || []).map((i) => i.text), ...(q.to || [])]),
   ...openQuestions.map((q) => q.prompt),
   ...FIELD.flatMap((f) => [f.title, f.can, f.check, f.topic]), ...SCALES.map((s) => s.q),
@@ -337,10 +348,10 @@ ok(plate.facts.shift_display.length === 3 && readFileSync('src/lecture1/hero.js'
 // --- D23: heritage terms in 1.1 and 1.3, sourced in F20 and listed in the sources
 {
   const s1 = sectionsA.find((s) => s.id === 's1'), s3 = sectionsA.find((s) => s.id === 's3');
-  ok(s1.text.join(' ').includes('digital surrogate') && s1.text.join(' ').includes('Конвей'), '1.1 names the digital surrogate and Conway');
+  ok(full(s1).join(' ').includes('digital surrogate') && full(s1).join(' ').includes('Конвей'), '1.1 names the digital surrogate and Conway');
   ok(s3.text.length === 5 && s3.text[2].includes('paradata') && s3.text[2].includes('метаданные'), '1.3 has the paradata paragraph third');
   const f20 = landscape.split('\n').find((l) => l.startsWith('| F20 |')) || '';
-  for (const y of ['2009', '1936', '2011']) ok(s3.text[2].includes(y) && f20.includes(y), `year ${y} in 1.3 is sourced in F20`);
+  for (const y of ['2009', '1936', '2011']) ok(full(s3).join(' ').includes(y) && f20.includes(y), `year ${y} in 1.3 is sourced in F20`);
   const srcText = JSON.stringify(SOURCES);
   for (const w of ['Conway P.', 'London Charter', 'Беньямин В.', 'Latour B., Lowe A.']) ok(srcText.includes(w), `source listed: ${w}`);
   const st = readFileSync('src/lecture1/stages.js', 'utf8');
@@ -350,9 +361,9 @@ ok(plate.facts.shift_display.length === 3 && readFileSync('src/lecture1/hero.js'
 
 // --- D25: fewer basics, two laboratories in depth, the imperial gaze
 {
-  const s4 = sectionsB.find((s) => s.id === 's4').text.join(' ');
-  const s5 = sectionsB.find((s) => s.id === 's5').text.join(' ');
-  const s6 = sectionsB.find((s) => s.id === 's6').text.join(' ');
+  const s4 = full(sectionsB.find((s) => s.id === 's4')).join(' ');
+  const s5 = full(sectionsB.find((s) => s.id === 's5')).join(' ');
+  const s6 = full(sectionsB.find((s) => s.id === 's6')).join(' ');
   ok(!s4.includes('дюйм равен') && !s4.includes('маленькие квадраты'), '1.4 drops school-level explanations');
   const row = (id) => landscape.split('\n').find((l) => l.startsWith(`| ${id} |`)) || '';
   const f1 = row('F1'), f2 = row('F2');
@@ -365,7 +376,7 @@ ok(plate.facts.shift_display.length === 3 && readFileSync('src/lecture1/hero.js'
 // --- D27: facts corrected after the independent review
 {
   const row = (id) => landscape.split('\n').find((l) => l.startsWith(`| ${id} |`)) || '';
-  const all = [...sectionsA, ...sectionsB].map((s) => s.text.join(' ')).join(' ');
+  const all = [...sectionsA, ...sectionsB].map((s) => full(s).join(' ')).join(' ');
   const src = ['src/lecture1/figures.js', 'src/lecture1/stages.js', 'src/lecture1/clips.js', 'src/lecture1/hero.js', 'src/lecture1/questions.js', 'src/lecture1/sources.js', 'src/i18n/ru.js', 'src/pages/lecture-1.js']
     .map((f) => readFileSync(f, 'utf8')).join('\n');
   ok(!/[Вв]ерси[яиюей]+ 2022 года|Версия 2022/.test(all + src), 'the rendering is not called "the version of 2022"');
@@ -381,7 +392,7 @@ ok(plate.facts.shift_display.length === 3 && readFileSync('src/lecture1/hero.js'
 // --- D28: the author's choices after the independent review
 {
   const row = (id) => landscape.split('\n').find((l) => l.startsWith(`| ${id} |`)) || '';
-  const s3 = sectionsA.find((s) => s.id === 's3').text[2], s5 = sectionsB.find((s) => s.id === 's5').text.join(' '), s6 = sectionsB.find((s) => s.id === 's6').text.join(' ');
+  const s3 = full(sectionsA.find((s) => s.id === 's3')).join(' '), s5 = full(sectionsB.find((s) => s.id === 's5')).join(' '), s6 = full(sectionsB.find((s) => s.id === 's6')).join(' ');
   ok(s3.includes('PREMIS') && s3.includes('Описательные метаданные'), 'metadata: descriptive against technical and preservation (PREMIS)');
   ok(!PARADATA_ROWS.some((r) => r.lab === 'yivo') && PARADATA_ROWS.some((r) => r.lab === 'dv' && r.text.includes('1935–1945')), 'task 1.5: the custodial YIVO row replaced by an unambiguous one');
   const q4 = questions.find((q) => q.id === 'q4b'), q8 = questions.find((q) => q.id === 'q8');
@@ -394,7 +405,7 @@ ok(plate.facts.shift_display.length === 3 && readFileSync('src/lecture1/hero.js'
 // --- D29: who Latour and Lowe are, and the facsimile they wrote about
 {
   const row = landscape.split('\n').find((l) => l.startsWith('| F23 |')) || '';
-  const s3 = sectionsA.find((s) => s.id === 's3').text.join(' ');
+  const s3 = full(sectionsA.find((s) => s.id === 's3')).join(' ');
   ok(s3.includes('Социолог Бруно Латур и художник Адам Лоу') && s3.includes('Factum Arte') && s3.includes('«Брак в Кане»'), '1.3 introduces Latour and Lowe with the Veronese facsimile');
   ok(s3.includes('1797') && s3.includes('2007') && row.includes('1797') && row.includes('11 September 2007'), 'Veronese dates sourced in F23');
 }

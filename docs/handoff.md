@@ -46,7 +46,7 @@ Read this first in a new session or on the other machine.
 ## Lecture 3 on 2026-12-22 (published 2026-12-21, audited, written on the PC)
 
 - Topic "От сырой модели к агенту": post-training, reasoning models, tools, MCP, agents, subagents
-  and orchestration, risks; 180 min. Research rows M1-M38 `docs/research-lecture-3.md`, decisions D39, D40 (audit), D41 (weak student first).
+  and orchestration, risks; 180 min. Research rows M1-M38 `docs/research-lecture-3.md`, decisions D39, D40 (audit), D41 (weak student first), D42 (lecture 1 rewritten the same way).
 - Built: `dist/lecture-3.html`, sections 3.1-3.9, 11 checked and 2 open questions, report. Code in
   `src/lecture3/`, page `src/pages/lecture-3.js`; it reuses `lecture2.css`.
 - Runs: `tools/wsl/lecture3_runs.py` (parts inject, calls, reason, agents, short, brief, rag; `template` alone, it loads

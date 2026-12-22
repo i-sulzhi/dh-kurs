@@ -98,7 +98,7 @@ ok(row('L63').includes('1800-1918') && row('L63').includes('surprising') && row(
 // --- 2.4: the tiny model, trained here exactly as in the page
 const t4 = text('s4');
 const tm = new TinyModel(LECTURE1_TEXT);
-ok(Math.abs(tm.data.length / 1000 - 16) < 1 && t4.includes('примерно на 16 тысячах букв'), '2.4: about 16 thousand letters');
+ok(Math.abs(tm.data.length / 1000 - 18) < 1 && t4.includes('примерно на 18 тысячах букв'), '2.4: about 18 thousand letters');
 ok(ALPHABET.length === 35 && t4.includes('всех 35 знаков'), '2.4: 35 signs');
 const tr = new TinyModel(LECTURE1_TEXT); const s0r = tr.sample('цифровая копия', 50); tr.train(300); tr.reset();
 ok(tr.steps === 0 && tr.sample('цифровая копия', 50) === s0r, '2.4: train again starts from the same untrained model');
