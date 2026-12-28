@@ -34,7 +34,7 @@ button(root, 'Начать').click();
 ok(root.textContent.includes('Введите имя.') && !root.querySelector('.lectures'), 'an empty name is not accepted');
 root.querySelector('input').value = '  Анна   Тест ';
 button(root, 'Начать').click();
-ok(root.querySelectorAll('.lec').length === LECTURES.length && LECTURES.length === 3, 'the list shows every lecture');
+ok(root.querySelectorAll('.lec').length === LECTURES.length && LECTURES.length === 4, 'the list shows every lecture');
 ok(root.textContent.includes('Работает Анна Тест'), 'the name is shown');
 ok(session.get('dh-kurs.current') === store.person.id, 'the lectures will know the person');
 ok(root.querySelectorAll('a.btn').every((a) => a.textContent === 'Начать'), 'nothing is started yet');

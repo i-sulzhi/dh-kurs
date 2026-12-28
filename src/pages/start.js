@@ -16,6 +16,8 @@ import { lecture as lecture2, sections as sections2 } from '../lecture2/content.
 import { questions as questions2 } from '../lecture2/questions.js';
 import { lecture as lecture3, sections as sections3 } from '../lecture3/content.js';
 import { questions as questions3 } from '../lecture3/questions.js';
+import { lecture as lecture4, sections as sections4 } from '../lecture4/content.js';
+import { questions as questions4 } from '../lecture4/questions.js';
 
 const CURRENT = 'dh-kurs.current';
 
@@ -27,6 +29,8 @@ export const LECTURES = [
     about: 'Как языковая модель учится, почему она отвечает уверенно и почему её ответы нужно проверять.' },
   { ...lecture3, sections: sections3, questions: questions3,
     about: 'Как из модели получается помощник, который ищет в каталогах и выполняет работу по шагам.' },
+  { ...lecture4, sections: sections4, questions: questions4,
+    about: 'Как вести проект с агентом. Папка, команды, данные, код, навыки, графики и отчёт, всё в одной песочнице.' },
 ].map((l) => ({ ...l, file: `lecture-${l.number}.html`, prefix: `l${l.number}.` }));
 
 /** Answered questions and points of the chosen person in one lecture. */

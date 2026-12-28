@@ -1,0 +1,49 @@
+/* Lecture 4: the sandbox; the rest comes from lectures 2 and 3. */
+.lab4 { margin: 40px 0 28px; border: 2px solid var(--accent); border-radius: 8px; padding: 18px 20px; background: var(--panel); font-family: var(--font-ui); }
+.lab4 p { max-width: none; }
+.lab-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 20px; }
+.lab-h h3 { margin: 0; font-size: var(--fs-l); }
+.state4 { margin: 0; font-size: var(--fs-s); font-weight: 700; } .state4.ok { color: var(--ok); }
+.todo4 { margin: 10px 0 14px; padding-left: 1.5em; font-size: var(--fs-s); line-height: 1.5; }
+.todo4 .done { color: var(--ok); } .todo4 .done::after { content: ' ✓'; font-weight: 700; }
+.prep4 { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; background: var(--accent-soft); border-radius: 4px; padding: 8px 12px; margin-bottom: 14px; font-size: 14px; }
+.work4 { display: grid; grid-template-columns: 180px minmax(0, 1.25fr) minmax(0, 1fr); border: 1px solid var(--line); border-radius: 6px; }
+.work4 > div { padding: 10px 12px; min-width: 0; } .work4 > div + div { border-left: 1px solid var(--line); }
+.cap4 { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+.files4 { display: grid; gap: 8px; align-content: start; } .dir4 { display: grid; gap: 2px; align-content: start; }
+.dir-n { font-size: 13px; color: var(--muted); }
+.dir4 button { text-align: left; border: 0; background: none; color: var(--ink); font: 14px/1.35 var(--font-ui); padding: 5px 8px; border-radius: 4px; cursor: pointer; overflow-wrap: anywhere; white-space: normal; }
+.dir-n ~ button { margin-left: 10px; }
+.dir4 button:hover, .dir4 button[aria-pressed="true"] { background: var(--accent-soft); }
+.new4 { font-size: 14px; white-space: normal; }
+.view4 { height: 430px; overflow: auto; font-size: var(--fs-s); }
+.right4 { display: flex; flex-direction: column; }
+.chat4 { height: 330px; overflow: auto; display: grid; gap: 8px; align-content: start; font-size: 15px; }
+.m4 p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; line-height: 1.4; } .who4 { font-size: 12px; color: var(--muted); }
+.m4.you { justify-self: end; background: var(--accent-soft); border-radius: 6px; padding: 6px 10px; max-width: 90%; }
+.m4.tool { border-left: 3px solid var(--line); padding-left: 8px; color: var(--muted); font-size: 14px; }
+.permit4 { border: 2px solid var(--accent); border-radius: 6px; padding: 8px 10px; margin-top: 8px; font-size: 14px; } .permit4 p { margin: 4px 0 8px; overflow-wrap: anywhere; } .permit4 .actions { margin: 0; }
+.hints4 { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; } .hints4 button { font-size: 13px; padding: 5px 9px; white-space: normal; text-align: left; }
+.send4 { display: flex; gap: 6px; margin-top: auto; } .send4 input { flex: 1; min-width: 0; }
+.lab4 input[type="text"], .lab4 textarea { box-sizing: border-box; font: 15px/1.45 var(--font-ui); padding: 8px 10px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; }
+.view4 input[type="text"], .lab4 textarea { width: 100%; }
+.foot4 { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+.lab4 > .note { margin: 10px 0 0; }
+.code4 { font: 13px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+button.code4 { display: block; width: 100%; text-align: left; border: 0; border-left: 3px solid var(--line); border-radius: 0; background: none; color: var(--ink); padding: 3px 8px; cursor: pointer; }
+button.code4:hover, button.code4[aria-pressed="true"] { background: var(--accent-soft); border-left-color: var(--accent); }
+.say4 { position: sticky; top: 0; background: var(--panel); margin: 0 0 8px; padding: 6px 0; font-size: var(--fs-s); min-height: 4.2em; }
+.stage .say4 { background: var(--bg-stage, inherit); position: static; }
+.chart4 { width: 100%; height: auto; background: #fff; border-radius: 4px; display: block; }
+.scroll-x { overflow-x: auto; } .csv4 { font-size: 14px; } .csv4 th, .csv4 td { padding: 3px 8px; } .csv4 th small { display: block; font-weight: 400; color: var(--muted); }
+.lines4 { display: grid; gap: 6px; margin: 10px 0; }
+.lines4 button { text-align: left; padding: 7px 10px; font: 14px/1.4 var(--font-ui); background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; cursor: pointer; white-space: normal; }
+.lines4 button:hover { border-color: var(--accent); }
+.lines4 button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.offers4 { display: grid; gap: 10px; } .offer4 { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; } .offer4 p { margin: 4px 0; }
+.base4:not(:empty) { border-top: 1px solid var(--line); padding-top: 8px; } .base4 .code4 { margin: 6px 0; }
+@media (max-width: 1000px) {
+  .lab4 { padding: 12px; }
+  .work4 { grid-template-columns: minmax(0, 1fr); } .work4 > div + div { border-left: 0; border-top: 1px solid var(--line); }
+  .files4 { grid-template-columns: 1fr 1fr; } .view4 { height: auto; max-height: 380px; } .chat4 { height: 250px; }
+}

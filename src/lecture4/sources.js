@@ -1,0 +1,25 @@
+/** Lecture 4: sources for the student. Rows T1-T9 of docs/research-lecture-4.md are named in the comments. */
+export const SOURCES = [
+  { group: 'Данные проекта', items: [
+    // T1
+    { ref: 'Евростат. Persons participating in cultural or sport activities, таблица ilc_scp03.', url: 'https://ec.europa.eu/eurostat/databrowser/view/ilc_scp03/default/table', note: 'Опрос людей от 16 лет. Отсюда файл evrostat_muzei.csv.' },
+    // T2
+    { ref: 'Государственное агентство данных Литвы. Показатель S3R321, число посещений музеев на 100 жителей.', url: 'https://osp.stat.gov.lt/', note: 'Отсюда файл posetiteli.csv. На сайте ищите показатель по названию.' },
+  ] },
+  { group: 'Указания, навыки и плагины', items: [
+    // T4
+    { ref: 'AGENTS.md. Открытый формат указаний для агентов.', url: 'https://agents.md/', note: 'Как записывают указания и какие программы их читают.' },
+    // T5
+    { ref: 'Agent Skills. Открытый стандарт навыков.', url: 'https://agentskills.io/', note: 'Из чего состоит файл SKILL.md.' },
+    // T6
+    { ref: 'Anthropic. Claude Code, документация. Навыки, команды, плагины и режимы разрешений.', url: 'https://code.claude.com/docs/en/skills', note: 'На английском языке.' },
+    // T7
+    { ref: 'OpenAI. Codex, документация. Приложение, навыки и плагины.', url: 'https://developers.openai.com/codex/skills', note: 'На английском языке.' },
+    // T8
+    { ref: 'Model Context Protocol. Стандарт подключений.', url: 'https://modelcontextprotocol.io/', note: 'О нём шла речь в лекции 3.' },
+  ] },
+  { group: 'Модель в разделе 4.8', items: [
+    // T3
+    { ref: 'Qwen Team. Qwen3 Technical Report. arXiv 2505.09388, 2025.', url: 'https://arxiv.org/abs/2505.09388', note: 'Описание модели, ответы которой записаны.' },
+  ] },
+];

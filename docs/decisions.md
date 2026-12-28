@@ -823,3 +823,26 @@ The author asked for a start page like the one of the R trainer.
 - Progress counts the questions at the end only, not the tasks inside lecture 1.
 - Lectures lead back with "Все лекции курса" (`src/lecture/nav.js`). A new lecture is added to
   `LECTURES` in `start.js`, to `build.mjs` and to the workflow. Tests: `test/start.mjs`.
+
+## D45. Lecture 4, a working sandbox (2026-12-28)
+
+The author asked for an analogue of a sandbox lecture on agents from a shared chat, and then said
+what it is for: students must learn to work with an agent as a whole, with skills, commands,
+plugins, connections to data, code, visualisations and reports, a project folder and projects,
+"in the best way, simply in the sandbox".
+
+- The shared chat needs a sign-in and was not read. Topic 4 of the author's Polish course ("Agent
+  badawczy w piaskownicy") was the model for the rhythm: see, do, check.
+- One project runs through the lecture: how many residents of Lithuania go to museums. Seven
+  missions, one per section, share one saved project; "do it for me" lets a student start anywhere.
+- The agent is a program with fixed tasks (`src/lecture4/lab.js`), and every sandbox says so. A live
+  model would need a server, accounts and a key. What the agent writes follows from the student's
+  choices: rules in AGENTS.md, the description and rules of the skill, permissions, connections.
+- The data are published figures. The Python programs are real, and the test compares what they
+  write with what the page shows, byte for byte.
+- The trap: 174 visits per 100 residents is not 174% of people; 29.7% went at least once. Without
+  rules the agent's report makes this mistake and invents a reason.
+- 4.8 shows recorded answers of a real small model (Qwen3-1.7B, 40 runs) to the same question, so
+  that the obedient teaching agent does not mislead, and leads to Claude and ChatGPT at home. The
+  folder can be downloaded with its skills in the places where both look for them.
+- Not done: no reader has scored the lecture yet.

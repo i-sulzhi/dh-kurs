@@ -53,6 +53,15 @@ Read this first in a new session or on the other machine.
   two models), then `node tools/lecture3_data.mjs`. MCP exchange: `node tools/mcp/record.mjs`.
 - Reading copy, screenshots and layout measures: `node tools/audit_copy.mjs 3 <outdir>`.
 
+## Lecture 4 on 2026-12-28 (written on the PC)
+
+- Topic "Работа с агентом в песочнице": one project led with an agent from a heap of files to a
+  checked report; 180 min. Research rows T1-T8 `docs/research-lecture-4.md`, decision D45.
+- Built: `dist/lecture-4.html`, sections 4.1-4.8, 10 checked and 2 open questions, report. The
+  sandbox is `src/lecture4/lab.js` (state and agent), `lab-view.js` (page), `scripts.js` (the two
+  Python programs and their twins in JavaScript). Test: `node test/lecture-4.mjs`.
+- Recorded answers of 4.8: `tools/wsl/lecture4_runs.py`, then `node tools/lecture4_data.mjs`.
+
 ## Open items
 
 1. **The author reads lecture 1 as a student** and gives the first review (texts, the AI
