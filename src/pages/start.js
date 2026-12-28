@@ -30,7 +30,7 @@ export const LECTURES = [
   { ...lecture3, sections: sections3, questions: questions3,
     about: 'Как из модели получается помощник, который ищет в каталогах и выполняет работу по шагам.' },
   { ...lecture4, sections: sections4, questions: questions4,
-    about: 'Как вести проект с агентом. Папка, команды, данные, код, навыки, графики и отчёт, всё в одной песочнице.' },
+    about: 'Как настроить агента Hermes и провести с ним проект. Папка, данные, код, навыки, помощники, расписание и отчёт.' },
 ].map((l) => ({ ...l, file: `lecture-${l.number}.html`, prefix: `l${l.number}.` }));
 
 /** Answered questions and points of the chosen person in one lecture. */

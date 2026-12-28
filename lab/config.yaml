@@ -1,0 +1,64 @@
+# Hermes config of one pair (lecture 4). The key comes from DEEPSEEK_API_KEY, never from a file.
+model:
+  provider: deepseek
+  default: deepseek-v4-flash
+  base_url: https://api.deepseek.com/v1
+agent:
+  max_turns: 40                # cap on steps per request
+tool_loop_guardrails:
+  hard_stop_enabled: true
+skills:
+  external_dirs: []            # the pair starts without skills and writes its own (4.5)
+memory:
+  memory_enabled: false        # the project folder is the memory of this lesson
+  user_profile_enabled: false
+curator:
+  enabled: false
+auxiliary:
+  background_review:
+    enabled: false             # only the pair writes skills
+delegation:
+  max_concurrent_children: 3   # 4.6: three helpers, no helpers of helpers
+  max_spawn_depth: 1
+  oneshot_max_children: 6      # only for lab/record.sh, which asks from the command line
+  max_iterations: 12
+tools:
+  tool_search:
+    enabled: "off"             # every tool is visible to the model at once, there are few of them
+mcp_servers:
+  muzei:                       # 4.3: the pair switches it on
+    command: /usr/bin/python3
+    args: ["/lab/mcp/muzei.py"]
+    enabled: false
+platform_toolsets:
+  cli:
+    - web
+    - terminal
+    - file
+    - code_execution
+    - skills
+    - todo
+    - clarify
+    - delegation               # 4.6
+    - cronjob                  # 4.7
+    - proverka                 # 4.7, the tool of the plugin
+    - muzei                    # 4.3, the tools of the MCP server
+  cron:                        # scheduled jobs run with nobody watching: files and programs only
+    - terminal
+    - file
+timezone: Europe/Vilnius
+display:
+  language: ru
+  show_reasoning: false
+telemetry:
+  shared_metrics:
+    enabled: false
+    send: false
+    offer_version: 2
+terminal:
+  cwd: /work
+  timeout: 300
+webapp:
+  enabled: true
+  host: 0.0.0.0
+  port: 9120

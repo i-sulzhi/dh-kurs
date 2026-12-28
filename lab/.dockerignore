@@ -1,0 +1,4 @@
+.state
+*.md
+!soul.md
+!mcp/*.md

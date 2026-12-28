@@ -47,3 +47,19 @@ button.code4:hover, button.code4[aria-pressed="true"] { background: var(--accent
   .work4 { grid-template-columns: minmax(0, 1fr); } .work4 > div + div { border-left: 0; border-top: 1px solid var(--line); }
   .files4 { grid-template-columns: 1fr 1fr; } .view4 { height: auto; max-height: 380px; } .chat4 { height: 250px; }
 }
+/* the worksheet for Hermes */
+.steps4 { list-style: decimal; margin: 14px 0 0; padding-left: 1.6em; display: grid; gap: 14px; }
+.step4 { padding: 0 0 14px 6px; border-bottom: 1px solid var(--line); } .step4:last-child { border-bottom: 0; padding-bottom: 0; }
+.step4::marker { font-weight: 700; } .step4 p { margin: 0 0 8px; }
+.ask4 { font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; } .ask .ask4 { background: var(--accent-soft); border-radius: 6px; padding: 10px 14px; }
+.look4 { font-size: 15px; line-height: 1.5; } .step4 .actions { margin: 0 0 8px; }
+.num4 { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 15px; margin-bottom: 8px; } .num4 input[type="text"] { width: 9em; } .num4 .verdict-l { margin: 0; }
+.tick4 { display: inline-flex; gap: 8px; align-items: center; min-height: 32px; font-size: 15px; cursor: pointer; } .tick4 input { width: 20px; height: 20px; }
+.answer4 { white-space: pre-line; font-size: 15px; }
+/* the model inside its harness */
+.har4 { display: grid; gap: 14px; border: 2px solid var(--accent); border-radius: 12px; padding: 16px; }
+.core4 { justify-self: center; display: grid; text-align: center; padding: 12px 26px; border-radius: 999px; background: var(--accent); color: var(--panel); }
+.ring4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.ring4 button { padding: 9px 6px; font: 15px var(--font-ui); background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; white-space: normal; }
+.ring4 button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.shot4 { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 6px; }

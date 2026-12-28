@@ -12,14 +12,19 @@ export const SOURCES = [
     // T5
     { ref: 'Agent Skills. Открытый стандарт навыков.', url: 'https://agentskills.io/', note: 'Из чего состоит файл SKILL.md.' },
     // T6
-    { ref: 'Anthropic. Claude Code, документация. Навыки, команды, плагины и режимы разрешений.', url: 'https://code.claude.com/docs/en/skills', note: 'На английском языке.' },
+    { ref: 'Anthropic. Claude Code, документация. Навыки, команды и плагины.', url: 'https://code.claude.com/docs/en/skills', note: 'На английском языке.' },
     // T7
     { ref: 'OpenAI. Codex, документация. Приложение, навыки и плагины.', url: 'https://developers.openai.com/codex/skills', note: 'На английском языке.' },
     // T8
     { ref: 'Model Context Protocol. Стандарт подключений.', url: 'https://modelcontextprotocol.io/', note: 'О нём шла речь в лекции 3.' },
   ] },
-  { group: 'Модель в разделе 4.8', items: [
+  { group: 'Hermes и bb', items: [
     // T3
-    { ref: 'Qwen Team. Qwen3 Technical Report. arXiv 2505.09388, 2025.', url: 'https://arxiv.org/abs/2505.09388', note: 'Описание модели, ответы которой записаны.' },
+    { ref: 'Nous Research. Hermes Agent, документация.', url: 'https://hermes-agent.nousresearch.com/docs/', note: 'На английском языке. Здесь же описана установка на свой компьютер.' },
+    // T9
+    { ref: 'Nous Research. Hermes Agent, субагенты.', url: 'https://hermes-agent.nousresearch.com/docs/user-guide/features/delegation', note: 'Что помощник видит и что возвращает.' },
+    { ref: 'Nous Research. Hermes Agent, задачи по расписанию.', url: 'https://hermes-agent.nousresearch.com/docs/user-guide/features/cron', note: 'На английском языке.' },
+    // T10
+    { ref: 'bb. Программа, которая управляет несколькими агентами.', url: 'https://github.com/get-bb/bb', note: 'Версия для Windows в декабре 2026 года пробная.' },
   ] },
 ];

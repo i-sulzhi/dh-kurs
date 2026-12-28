@@ -846,3 +846,24 @@ plugins, connections to data, code, visualisations and reports, a project folder
   that the obedient teaching agent does not mislead, and leads to Claude and ChatGPT at home. The
   folder can be downloaded with its skills in the places where both look for them.
 - Not done: no reader has scored the lecture yet.
+
+## D46. Lecture 4 is a class with a live Hermes (2026-12-28)
+
+The author reviewed D45: students work with an agent, so practice in Hermes must be the main part.
+Skills, the harness, subagents, connections, routines, plugins and MCP are set up there, and people
+use agents through harness applications, so a small local model was not the best choice. The author
+approved the plan with a ready Hermes in the browser for each pair.
+
+- The main idea is the harness: the model stays the same, the program around it is set up by people.
+- Eight blocks, each a short explanation and a worksheet (`src/lecture4/requests.js`): a request to
+  copy or an action, what to look at, three numbers that the page checks against the data.
+- The kit is in `lab/` (Docker, one container per pair, a public address through a tunnel). The
+  museum data come from our own MCP server and the report check from our own plugin, both off at the
+  start, because switching them on is part of the class. Nothing to install for students.
+- Memory across sessions is off, so that pairs see what the agent learns from the folder. Scheduled
+  jobs get only files and the terminal.
+- The Qwen3 recordings of D45 are removed. The teaching sandbox stays, closed, at the end of the
+  page for those who missed the class. Recordings of real Hermes answers come from `lab/record.sh`.
+- bb is one optional paragraph: it drives other agents and needs one that is already set up.
+- Not done: no request of the worksheet has been answered by the real model yet, the cost is not
+  measured, no reader has scored the new text.

@@ -55,12 +55,15 @@ Read this first in a new session or on the other machine.
 
 ## Lecture 4 on 2026-12-28 (written on the PC)
 
-- Topic "Работа с агентом в песочнице": one project led with an agent from a heap of files to a
-  checked report; 180 min. Research rows T1-T8 `docs/research-lecture-4.md`, decision D45.
-- Built: `dist/lecture-4.html`, sections 4.1-4.8, 10 checked and 2 open questions, report. The
-  sandbox is `src/lecture4/lab.js` (state and agent), `lab-view.js` (page), `scripts.js` (the two
-  Python programs and their twins in JavaScript). Test: `node test/lecture-4.mjs`.
-- Recorded answers of 4.8: `tools/wsl/lecture4_runs.py`, then `node tools/lecture4_data.mjs`.
+- Topic "Работа с агентом в Hermes": pairs lead one project with a live agent (harness, folder, MCP,
+  code, skill, subagents, schedule and plugin, report); 180 min. Research rows T1-T11
+  `docs/research-lecture-4.md`, decisions D45 (first version, a teaching sandbox) and D46 (Hermes).
+- Built: `dist/lecture-4.html`, sections 4.1-4.8, 10 checked and 2 open questions, report. Worksheet:
+  `src/lecture4/requests.js`, `worksheet.js`; after a change run `node tools/lecture4_requests.mjs`.
+  The old sandbox (`lab.js`, `lab-view.js`, `scripts.js`) is at the end of the page.
+- The kit for the class is `lab/`, run sheet `lab/README.md`.
+- Next: the author runs `lab/record.sh` with a DeepSeek key, then read the answers, correct the
+  worksheet where the agent behaves differently, and note time and cost in D46.
 
 ## Open items
 

@@ -28,6 +28,7 @@ the course makes each link visible.
 | `src/questions/` | The question block and its entries in the report |
 | `src/i18n/` | Interface strings in Russian, Russian plural rule |
 | `test/` | Tests: numbers on the page against the data, questions, report, style |
+| `lab/` | Hermes for the class of lecture 4, one per pair (run sheet in `lab/README.md`) |
 | `tools/` | Scripts: `manifest.py` (SHA-256 provenance of raw files) |
 | `syllabus/` | The course card, when there is one |
 | `dist/` | Built pages (not committed) |

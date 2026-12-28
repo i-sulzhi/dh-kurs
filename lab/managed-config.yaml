@@ -1,0 +1,4 @@
+# /etc/hermes/config.yaml, owned by root: the model a pair cannot change in Settings.
+model:
+  provider: deepseek
+  default: deepseek-v4-flash

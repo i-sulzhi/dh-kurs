@@ -1,6 +1,6 @@
 /**
- * Lecture 4 without a browser: the sandbox against the saved sources, its Python programs run for
- * real, every mission solved, the figures and views walked, the questions and the writing rules.
+ * Lecture 4 without a browser: the worksheet and the lab kit (MCP server, plugin), the sandbox
+ * against the saved sources, its Python programs run for real, every mission solved, the figures and views walked, the questions and the writing rules.
  *
  *   node test/lecture-4.mjs
  */
@@ -11,11 +11,13 @@ import { join } from 'node:path';
 import { installDom } from './dom-shim.mjs';
 
 installDom();
-const { lecture, sections, glossary } = await import('../src/lecture4/content.js');
+const { lecture, sections, glossary, practice } = await import('../src/lecture4/content.js');
 const { questions, openQuestions } = await import('../src/lecture4/questions.js');
 const { SOURCES } = await import('../src/lecture4/sources.js');
-const { RUNS4 } = await import('../src/lecture4/runs-data.js');
-const { COMBOS, rightOf, verdict } = await import('../src/lecture4/sandbox.js');
+const { HERMES_RUNS } = await import('../src/lecture4/hermes-runs.js');
+const W = await import('../src/lecture4/requests.js');
+const { makeSheet, sheetView } = await import('../src/lecture4/worksheet.js');
+const { text: requestsJson } = await import('../tools/lecture4_requests.mjs');
 const L = await import('../src/lecture4/lab.js');
 const { PREPARE_PY, PREPARE_SAY, chartPy, prepare, chart, zip, readCsv } = await import('../src/lecture4/scripts.js');
 const { PEOPLE_CSV, VISITS_CSV } = await import('../src/lecture4/project-data.js');
@@ -96,21 +98,53 @@ sections.forEach((s, i) => ok(s.num === `4.${i + 1}` && s.id === `s${i + 1}`, `$
   for (const [i, [id]] of L.MISSIONS.entries()) { const q = L.readyFor(id); ok(L.missionsDone(q) === i && !q.ask, `ready for ${id}: exactly ${i} missions done`); for (const h of L.HINTS[id]) ok(!/не умею|Такой команды нет/.test(L.send(q, h).log.at(-1).text), `${id}: the hint "${h}" is understood`); }
   for (const c of L.COMMANDS) ok(!/Такой команды нет/.test(L.send(L.start(), c).log.at(-1).text), `${c} works`);
 }
-ok(/174 посещения/.test(text('s7')) && /29,7% жителей/.test(text('s7')) && /199,446633743459/.test(text('s4')) && /три года из двадцати/.test(text('s4')), 'numbers of the texts');
+ok(/174 посещения/.test(text('s8')) && /29,7% жителей/.test(text('s8')) && /199,446633743459/.test(text('s4')) && /три года из двадцати/.test(text('s4')), 'numbers of the texts');
 
-// --- 4.8 the recorded runs
-ok(COMBOS.every((c) => RUNS4.runs[c].length === 5), '4.8: five runs of every combination');
+// --- the worksheet and the lab kit
 {
-  const all = COMBOS.flatMap((c) => RUNS4.runs[c]), right = rightOf(all), m = text('s8').match(/Всего записано (\d+) ответов, верных (?:среди них )?(\d+|нет)/);
-  ok(m && Number(m[1]) === all.length && (m[2] === 'нет' ? 0 : Number(m[2])) === right, `4.8: the text states ${right} of ${all.length}`);
-  ok(RUNS4.runs['010'].every((r) => verdict(r.answer).kind === 'old') && all.every((r) => new Set(r.steps.flatMap((x) => x.calls.map((c) => c.arguments.name))).size === 1), '4.8: one rule gives the right measure of the old year; no run opened two files');
+  const ids = W.ALL_STEPS.map((x) => x.id);
+  ok(new Set(ids).size === ids.length && sections.every((x) => W.STEPS[x.id]?.length), 'every section has a worksheet, ids are unique');
+  ok(W.ALL_STEPS.every((x) => !x.ask !== !x.act && x.look), 'a step is a message or an action, with what to look at');
+  ok(W.NEW_TALK.every((x) => W.ALL_STEPS.find((y) => y.id === x)?.ask), 'new conversations start with a message');
+  for (const x of W.ALL_STEPS.filter((y) => y.num)) {
+    ok(W.judgeNumber(x.num, String(x.num.right).replace('.', ',')).ok && W.judgeNumber(x.num, `${x.num.right} %`).ok, `${x.id}: the right number is accepted`);
+    for (const [v, why] of x.num.wrong) { const j = W.judgeNumber(x.num, String(v)); ok(!j.ok && j.text === why, `${x.id}: ${v} gets its own answer`); }
+    ok(W.judgeNumber(x.num, '') === null && !W.judgeNumber(x.num, 'много').ok, `${x.id}: empty and words`);
+  }
+  const clean = readCsv(prepare(PEOPLE_CSV, VISITS_CSV)), y22 = clean.find((x) => x.god === '2022'), num = (id) => W.ALL_STEPS.find((x) => x.id === id).num.right;
+  ok(num('raw') === readCsv(VISITS_CSV).length && num('row') === Number(y22.lyudi_procent) && num('claims') === Number(y22.poseshcheniya_na_100), 'the numbers of the worksheet are in the tables');
+  let kept = null; const sheet = makeSheet({ get: () => kept, set: (v) => { kept = JSON.parse(JSON.stringify(v)); } });
+  const n = sheetView('s4', sheet, () => {}, { prepare: { date: '2026-12-28', seconds: 9, tools: ['write_file'], answer: 'Готово' } });
+  const box = n.querySelectorAll('input').find((i) => i.getAttribute('type') === 'checkbox'); box.checked = true; box.listeners.change.forEach((f) => f({ target: box }));
+  ok(sheet.count() === 1 && /Сделано 1 из 4/.test(n.textContent) && /Как ответил наш Hermes/.test(n.textContent), 'a tick is kept, a recording is shown');
+  for (const [id, x] of Object.entries(HERMES_RUNS)) ok(ids.includes(id) && x.answer && x.seconds > 0, `recording ${id}`);
+
+  const file = (p) => readFileSync(`lab/${p}`, 'utf8');
+  ok(file('requests.json') === requestsJson(), 'lab/requests.json is made from the worksheet (node tools/lecture4_requests.mjs)');
+  ok(file('mcp/evrostat_muzei.csv') === PEOPLE_CSV && file('mcp/posetiteli.csv') === VISITS_CSV, 'the lab serves the tables of the page');
+  ok(!/sk-[a-z0-9]{8}/i.test(['config.yaml', 'serve.sh', 'record.sh', 'record.py', 'start.sh', 'Dockerfile'].map(file).join()), 'no key in the kit');
+  const py = ['.venv/Scripts/python.exe', '.venv/bin/python'].find((p) => existsSync(p)) || (process.platform === 'win32' ? 'python' : 'python3');
+  const call = (id, method, params) => JSON.stringify({ jsonrpc: '2.0', id, method, params });
+  const lines = [call(1, 'initialize', { protocolVersion: '2025-06-18' }), JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }), call(2, 'tools/list'), call(3, 'tools/call', { name: 'get_table', arguments: { id: 'posetiteli' } }), call(4, 'tools/call', { name: 'get_definition', arguments: { id: 'evrostat_muzei' } }), call(5, 'tools/call', { name: 'get_table', arguments: { id: '../../etc/passwd' } }), call(6, 'nothing')];
+  const got = execFileSync(py, ['lab/mcp/muzei.py'], { input: `${lines.join('\n')}\n` }).toString().trim().split('\n').map((l) => JSON.parse(l));
+  ok(got.length === 6 && got[0].result.serverInfo.name === 'muzei', 'MCP: the handshake');
+  ok(got[1].result.tools.map((t) => t.name).join() === S.MCP_TOOLS.map((t) => t[0]).join(), 'MCP: the three actions of figure 4.3');
+  ok(got[2].result.content[0].text === VISITS_CSV && /ilc_scp03/.test(got[3].result.content[0].text) && got[4].result.isError && got[5].error, 'MCP: tables, definitions, refusals');
+  const code = `import sys,json,pathlib,tempfile
+sys.path.insert(0,'lab/plugin')
+import proverka
+d=pathlib.Path(tempfile.mkdtemp());(d/'data').mkdir();(d/'data'/'a.csv').write_text('god;x\\n2022;174\\n2022;29.7\\n2023;199.446\\n')
+(d/'r.html').write_text('<style>p{width:77px}</style><p>В 2022 году были 29,7% жителей. В 2023 году 199 посещений. Музеев стало 55. Люди пришли из-за новых выставок.</p>',encoding='utf-8')
+print(json.dumps([proverka.check('r.html',d),proverka.check('../r.html',d)]))`;
+  const [a, b] = JSON.parse(execFileSync(py, ['-B', '-X', 'utf8', '-c', code]).toString());
+  ok(a['числа_без_опоры'].length === 1 && a['числа_без_опоры'][0]['чисел_нет_в_таблицах'].join() === '55' && a['предложения_с_причиной'].length === 1 && b.error, `plugin: finds the number and the reason (${JSON.stringify(a)})`);
 }
 
 // --- figures and sandbox views
 const bad = /undefined|NaN|\[object /;
 const press = (node, name) => { for (const c of node.all().filter((n) => n.listeners.click)) { try { c.click(); } catch (e) { failed.push(`${name}: <${c.textContent.slice(0, 30)}> ${e.message}`); } ok(!bad.test(node.textContent), `${name}: clean after <${c.textContent.slice(0, 30)}>`); } };
 for (const s of sections) {
-  const st = S[`stage4${s.num.slice(2)}`]({ runs: RUNS4 });
+  const st = S[`stage4${s.num.slice(2)}`]();
   const states = st.node.querySelectorAll('.layer-s').map((l) => l.getAttribute('data-on')).sort();
   ok(states.join() === s.text.map((_, i) => String(i)).join(), `${s.num}: one layer for every paragraph`);
   press(st.node, s.num);
@@ -134,9 +168,9 @@ questions.forEach((q, i) => {
 for (const g of SOURCES) for (const it of g.items) ok(research.includes(it.url), `sources: ${it.url} is in the research sheet`);
 
 // --- writing rules (D14)
-const prose = [lecture.idea, lecture.title, lecture.part, lecture.how, ...glossary.map((g) => g[1]), ...sections.flatMap((s) => [s.title, ...full(s)]),
+const prose = [lecture.idea, lecture.title, lecture.part, lecture.how, practice.title, practice.text, ...W.ALL_STEPS.flatMap((x) => [x.ask || x.act, x.look, x.note || '', ...(x.num ? [x.num.label, ...x.num.wrong.map((w) => w[1])] : [])]), ...glossary.map((g) => g[1]), ...sections.flatMap((s) => [s.title, ...full(s)]),
   ...questions.flatMap((q) => [q.prompt, q.explain, ...(q.options || []).flatMap((o) => [o.text, o.why]), ...(q.items || []).map((x) => x.text), ...(q.pairs || []).map((x) => x.text)]), ...openQuestions.map((q) => q.prompt)];
-for (const f of ['stages.js', 'lab.js', 'lab-view.js']) for (const m of readFileSync(`src/lecture4/${f}`, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/ .*/g, '').matchAll(/'([^'\n]*[а-яё][^'\n]*)'|`([^`\n]*[а-яё][^`\n]*)`/gi)) prose.push(m[1] || m[2]);
+for (const f of ['stages.js', 'worksheet.js', 'lab.js', 'lab-view.js']) for (const m of readFileSync(`src/lecture4/${f}`, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/ .*/g, '').matchAll(/'([^'\n]*[а-яё][^'\n]*)'|`([^`\n]*[а-яё][^`\n]*)`/gi)) prose.push(m[1] || m[2]);
 for (const s of prose) { ok(!s.includes('—'), `no em dash: ${s.slice(0, 60)}`); ok(!/[а-яё»)]: (?!«)/i.test(s), `no colon: ${s.slice(0, 60)}`); ok(!/, а не /.test(s), `no "а не": ${s.slice(0, 60)}`); }
 for (const s of sections) { for (const p of s.text) ok(p.split(/\s+/).length <= 75, `${s.num}: at most 75 words (${p.split(/\s+/).length}, ${p.slice(0, 30)})`); for (const p of full(s)) ok(!p.includes('?'), `${s.num}: no rhetorical question`); }
 
