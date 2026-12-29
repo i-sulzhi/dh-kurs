@@ -61,7 +61,7 @@ export function requestPlate() {
 
 // ---------------------------------------------------------------- 4.2 files find their folders, a new session
 
-const PILE = [['скачанное.csv', 1], ['итог_новый.csv', 2], ['скрипт.py', 3], ['график.png', 4], ['правила.txt', 0], ['скачанное2.csv', 1], ['скрипт2.py', 3], ['отчёт.html', 4]];
+const PILE = [['tablica.csv', 1], ['itog_novyj.csv', 2], ['skript.py', 3], ['grafik.png', 4], ['pravila.txt', 0], ['tablica2.csv', 1], ['skript2.py', 3], ['otchet.html', 4]];
 const HOMES = [['AGENTS.md', 'правила проекта'], ['data/raw', 'исходные данные, менять нельзя'], ['data/clean', 'обработанные данные, их можно собрать заново'], ['code', 'программы'], ['output', 'графики и отчёт']];
 export function folderPlate() {
   let sorted = false;

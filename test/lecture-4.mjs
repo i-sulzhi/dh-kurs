@@ -193,6 +193,15 @@ questions.forEach((q, i) => {
 }
 for (const g of SOURCES) for (const it of g.items) ok(research.includes(it.url), `sources: ${it.url} is in the research sheet`);
 
+// --- every student works alone, the plan has no minutes, names of files are in Latin letters (D48)
+{
+  const plates = readFileSync('src/lecture4/plates.js', 'utf8'), page = readFileSync('src/pages/lecture-4.js', 'utf8');
+  const words = [lecture.how, ...sections.flatMap(full), ...W.ALL_STEPS.flatMap((x) => [x.ask || x.act, x.look]), readFileSync('src/lecture4/stages.js', 'utf8'), plates].join(' ');
+  ok(!/(^|[^а-яё])(пар(а|ой|у|е|ы|ам)?|вдво[её]м|напарник[а-я]*)(?![а-яё])/i.test(words), 'nothing is said about pairs');
+  ok(!/\d+ мин\b|lecture\.minutes/.test(page) && !/s\.min\b/.test(page), 'the plan has no minutes');
+  ok(!/[а-яё]\w*\.(csv|py|png|txt|html)/i.test(words), 'names of files are in Latin letters');
+}
+
 // --- writing rules (D14)
 const prose = [lecture.idea, lecture.title, lecture.part, lecture.how, practice.title, practice.text, ...W.ALL_STEPS.flatMap((x) => [x.ask || x.act, x.look, x.note || '', ...(x.num ? [x.num.label, ...x.num.wrong.map((w) => w[1])] : [])]), ...glossary.map((g) => g[1]), ...sections.flatMap((s) => [s.title, ...full(s)]),
   ...questions.flatMap((q) => [q.prompt, q.explain, ...(q.options || []).flatMap((o) => [o.text, o.why]), ...(q.items || []).map((x) => x.text), ...(q.pairs || []).map((x) => x.text)]), ...openQuestions.map((q) => q.prompt)];

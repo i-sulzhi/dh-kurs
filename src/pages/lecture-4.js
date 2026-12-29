@@ -94,12 +94,12 @@ export class App {
     const BREAK_AFTER = 's4';
     const toc = el('ol', { class: 'toc' },
       SECTIONS.flatMap((s, i) => [
-        el('li', { value: String(i + 1) }, el('a', { href: `#${s.id}`, text: `${s.num}. ${s.title}` }), el('span', { class: 'min', text: ` ${s.min} мин` })),
-        s.id === BREAK_AFTER ? el('li', { class: 'pause', text: 'Перерыв, 10 мин' }) : null]),
+        el('li', { value: String(i + 1) }, el('a', { href: `#${s.id}`, text: `${s.num}. ${s.title}` })),
+        s.id === BREAK_AFTER ? el('li', { class: 'pause', text: 'Перерыв' }) : null]),
       el('li', { value: String(SECTIONS.length + 1) }, el('a', { href: '#glossary', text: 'Словарик' })),
       el('li', { class: 'pause' }, el('a', { href: '#practice', text: practice.title })),
       el('li', { value: String(SECTIONS.length + 2) }, el('a', { href: '#sources', text: 'Источники' })),
-      el('li', { value: String(SECTIONS.length + 3) }, el('a', { href: '#questions', text: 'Вопросы по лекции' }), el('span', { class: 'min', text: ' 20 мин' })),
+      el('li', { value: String(SECTIONS.length + 3) }, el('a', { href: '#questions', text: 'Вопросы по лекции' })),
       el('li', { value: String(SECTIONS.length + 4) }, el('a', { href: '#report', text: 'Отчёт' })));
     const sections = SECTIONS.flatMap((s) => [
       el('section', { class: 'lsection', id: s.id },
@@ -167,7 +167,7 @@ export class App {
           this.store.persistent ? null : notSaved())),
       el('aside', { class: 'idea' }, el('strong', { text: 'Главная мысль лекции' }), lecture.idea),
       el('p', { class: 'how' }, lecture.how),
-      el('nav', { class: 'plan', id: 'plan', 'aria-label': 'План лекции' }, el('h2', { text: `План, ${lecture.minutes} минут` }), toc),
+      el('nav', { class: 'plan', id: 'plan', 'aria-label': 'План лекции' }, el('h2', { text: 'План' }), toc),
       ...sections.filter(Boolean), words, spare, sources, qs, report);
     this.updateStatus();
   }

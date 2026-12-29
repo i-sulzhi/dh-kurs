@@ -19,7 +19,7 @@ const shot = (src, alt) => el('div', { class: 'shot-box4', tabindex: '0', role: 
 
 // ---------------------------------------------------------------- 4.1
 
-/** Parts of the harness: [name, what it does, where the pair meets it]. */
+/** Parts of the harness: [name, what it does, where the student meets it]. */
 export const HARNESS = [
   ['Инструменты', 'Открыть файл, запустить программу, найти страницу. Модель просит, а harness выполняет.', '4.1'],
   ['Указания', 'Правила проекта из файла AGENTS.md. Harness показывает их модели в начале разговора.', '4.2'],
@@ -35,7 +35,7 @@ export function stage41() {
   const btns = HARNESS.map(([n, what, where]) => el('button', { type: 'button', text: n, 'aria-pressed': 'false', onclick: (e) => { btns.forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget))); say.textContent = `${what} Раздел ${where}.`; } }));
   return [requestPlate(),
     side('Модель и harness', el('div', { class: 'har4' }, el('div', { class: 'core4' }, el('strong', { text: 'Модель' }), el('span', { text: 'читает и пишет текст' })), el('div', { class: 'ring4' }, btns)), say),
-    side('Куда уходит ваш текст', el('ol', { class: 'route4' }, [['Ваш браузер', 'Эта страница и окно Hermes'], ['Компьютер преподавателя', 'Hermes и папка проекта, у каждой пары отдельно'], ['Серверы DeepSeek', 'Модель. Сюда приходят ваши сообщения и прочитанные файлы']].map(([h, t]) => el('li', {}, el('strong', { text: h }), el('span', { text: t })))), note('Песочница закрыта от чужих папок. После занятия её удалят.')),
+    side('Куда уходит ваш текст', el('ol', { class: 'route4' }, [['Ваш браузер', 'Эта страница и окно Hermes'], ['Компьютер преподавателя', 'Hermes и папка проекта, у каждого студента отдельно'], ['Серверы DeepSeek', 'Модель. Сюда приходят ваши сообщения и прочитанные файлы']].map(([h, t]) => el('li', {}, el('strong', { text: h }), el('span', { text: t })))), note('Песочница закрыта от чужих папок. После занятия её удалят.')),
     wide('Окно Hermes', shot(START, 'Окно Hermes. Слева пункты «Новый сеанс», «Возможности» и «Запланированные задачи», внизу поле для сообщения'))];
 }
 

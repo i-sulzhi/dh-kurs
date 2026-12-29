@@ -892,3 +892,11 @@ errors and replace the figures, with the engine and lectures 1 to 3 left as they
 - `lab/record.py` also allows the write to AGENTS.md in the new step `rule`; not tried with a live Hermes.
 - Not done: the new steps in a live Hermes, a second scoring by readers, a real phone, a screen reader,
   timing in class. Open for the author: a second open question at home, new cases for questions 8 to 10.
+
+## D48. Lecture 4: every student works alone (2026-12-29)
+
+The author reviewed D47: each student has their own Hermes, no roles and no pairs; the plan shows no
+minutes; the files in figure 4.2 have Latin names, as the text above it advises.
+
+- Scripts in `lab/` keep "pair" in file names and in the login `para`, so that an image built earlier
+  still accepts the cards. `lab/serve.sh start N` needs N equal to the number of students.

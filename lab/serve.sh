@@ -1,5 +1,5 @@
 #!/bin/bash
-# The lab of lecture 4: one Hermes per pair behind one public address (Caddy and a Cloudflare quick
+# The lab of lecture 4: one Hermes per student (a "pair" in the names below, from D46) behind one public address (Caddy and a Cloudflare quick
 # tunnel, no account). Runs in WSL (Windows), Linux or on the Mac with Docker.
 #   lab/serve.sh build          build the image
 #   lab/serve.sh start 15       asks for the DeepSeek key (not shown, not saved), starts 15 pairs
@@ -23,7 +23,7 @@ start() {
   "${D[@]}" network create dh-labnet >/dev/null
   { echo ":80 {"
     for i in $(seq "$n"); do printf '  redir /p%s /p%s/\n  handle_path /p%s/* {\n    reverse_proxy dh-lab-%s:9120 {\n      header_up X-Forwarded-Prefix /p%s\n    }\n  }\n' "$i" "$i" "$i" "$i" "$i"; done
-    echo '  respond "Откройте адрес своей пары с карточки." 200'; echo "}"; } > "$STATE/Caddyfile"
+    echo '  respond "Откройте адрес со своей карточки." 200'; echo "}"; } > "$STATE/Caddyfile"
   for i in $(seq "$n"); do
     p=$(python3 -c "import secrets; print(''.join(secrets.choice('abcdefghjkmnpqrstuvwxyz23456789') for _ in range(10)))")
     PAIR_PASSWORD=$p "${D[@]}" run -d --init --name "dh-lab-$i" --label dh-lab --network dh-labnet --restart unless-stopped \
@@ -42,7 +42,7 @@ start() {
   sleep 20                                   # public DNS learns the name
   fi
   echo "$url" > "$STATE/url.txt"; : > "$STATE/pairs.txt"; chmod 600 "$STATE/pairs.txt"
-  while read -r i p; do printf 'Пара %s\n  адрес   %s/p%s/\n  логин   para\n  пароль  %s\n\n' "$i" "$url" "$i" "$p" >> "$STATE/pairs.txt"; done < "$STATE/list"
+  while read -r i p; do printf 'Студент %s\n  адрес   %s/p%s/\n  логин   para\n  пароль  %s\n\n' "$i" "$url" "$i" "$p" >> "$STATE/pairs.txt"; done < "$STATE/list"
   echo "$n pairs are up. Cards: $STATE/pairs.txt"
 }
 

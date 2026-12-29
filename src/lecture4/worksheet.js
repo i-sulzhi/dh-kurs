@@ -1,4 +1,4 @@
-/** The worksheet under a section: steps for the pair, each with a message to copy and a tick. */
+/** The worksheet under a section: steps for the student, each with a message to copy and a tick. */
 import { el } from '../lecture/ui.js';
 import { STEPS, ALL_STEPS, judgeNumber, message, vague } from './requests.js';
 
@@ -30,7 +30,7 @@ export function sheetView(id, sheet, onChange = () => {}, runs = {}) {
       i.value = sheet.get().val[s.id] || ''; i.addEventListener('input', () => { keep('val', s.id, i.value); judge(); }); judge();
       return el('div', { class: 'num4' }, el('label', { for: `n-${s.id}`, text: s.num ? s.num.label : s.note }), i, out);
     };
-    /** The part of the message that the pair writes; without it there is nothing to copy. */
+    /** The part of the message that the student writes; without it there is nothing to copy. */
     const ownField = () => {
       const hint = el('p', { class: 'note', 'aria-live': 'polite' }), i = el('input', { type: 'text', id: `n-${s.id}`, maxlength: '160', autocomplete: 'off' });
       const show = () => { words.textContent = message(s, i.value); send.disabled = i.value.trim().length < 8; hint.textContent = vague(i.value) ? 'Как вы проверите, что агент это выполнил. Назовите действие.' : s.own.hint; };

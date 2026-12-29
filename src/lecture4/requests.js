@@ -1,11 +1,11 @@
 /**
- * The worksheet of lecture 4: what a pair does in Hermes, section by section. lab/record.sh sends
+ * The worksheet of lecture 4: what a student does in Hermes, section by section. lab/record.sh sends
  * the same `ask` texts to a fresh container, so the recordings and the page cannot drift apart.
  * A step has `ask` (a message to copy) or `act` (something to do with the mouse), then `look`
- * (what to pay attention to) and sometimes `num` (a number the pair writes down; the page checks it).
- * `own` is a part of the message that the pair writes: `ask` holds the message with the example, as
- * the recording sends it, and the page puts the pair's words in its place. `optional` steps are for
- * pairs with time left.
+ * (what to pay attention to) and sometimes `num` (a number the student writes down; the page checks it).
+ * `own` is a part of the message that the student writes: `ask` holds the message with the example, as
+ * the recording sends it, and the page puts the student's words in its place. `optional` steps are for
+ * students with time left.
  */
 export const STEPS = {
   s1: [
@@ -54,7 +54,7 @@ export const STEPS = {
     { id: 'home', ask: 'Выполни в терминале команду upakovat.', look: 'Терминал открывать не нужно, команду выполнит агент. В папке zabrat появится архив. Скачайте его из панели файлов правой кнопкой мыши. После занятия песочницу удалят.' },
   ],
 };
-/** The message of a step with the pair's own words in place of the example. */
+/** The message of a step with the student's own words in place of the example. */
 export const message = (s, typed) => (s.own ? s.ask.replace(s.own.example, String(typed || '').trim().replace(/[.»«\s]+$/, '') || '…') : s.ask);
 /** A word that cannot be checked in a rule: the page asks for an action instead. */
 export const vague = (typed) => /качествен|вниматель|хорошо|старай|аккуратн|правильно/i.test(String(typed || ''));
@@ -62,7 +62,7 @@ export const ALL_STEPS = Object.values(STEPS).flat();
 /** The requests of the recording, in order, with a new conversation where the worksheet asks for one. */
 export const NEW_TALK = ['rules', 'raw', 'redraw', 'three', 'report'];
 
-/** What the page says about a number the pair typed: { ok, text } or null for an empty field. */
+/** What the page says about a number the student typed: { ok, text } or null for an empty field. */
 export function judgeNumber(num, typed) {
   const t = String(typed ?? '').trim().replace(/[%\s]/g, '').replace(',', '.');
   if (!t) return null;
