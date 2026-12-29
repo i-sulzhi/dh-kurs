@@ -11,7 +11,8 @@ import { TaskView } from '../lecture/tasks.js';
 import { buildReport, verifyReports, packState, unpackState, reportFileName, downloadText } from '../lecture/report.js';
 import { pointsText } from '../lecture/scoring.js';
 import { plural } from '../i18n/ru.js';
-import { scrolly, regHeading } from '../lecture/scrolly.js';
+import { regHeading } from '../lecture/scrolly.js';
+import { flow } from '../lecture4/show.js';
 import { lecture, sections as SECTIONS, glossary, practice } from '../lecture4/content.js';
 import { questions, openQuestions } from '../lecture4/questions.js';
 import { SOURCES } from '../lecture4/sources.js';
@@ -61,6 +62,7 @@ export class App {
       window.scrollTo(0, 0);
     };
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') start(input.value); });
+    this.root.removeAttribute('role');
     this.root.replaceChildren(el('main', { class: 'who' },
       toCourse(),
       el('p', { class: 'kicker', text: lecture.course }),
@@ -102,7 +104,7 @@ export class App {
     const sections = SECTIONS.flatMap((s) => [
       el('section', { class: 'lsection', id: s.id },
         el('h2', {}, el('span', { class: 'snum', text: s.num }), el('span', { class: 'sr-only', text: '. ' }), regHeading('span', s.title)),
-        scrolly(s.text, S[`stage${s.num.replace('.', '')}`]()),
+        flow(s.text, S[`stage${s.num.replace('.', '')}`]()),
         sheetView(s.id, this.sheet, onChange, HERMES_RUNS),
         el('p', { class: 'sum' }, el('strong', { text: 'Главное' }), s.sum),
         s.more ? el('div', { class: 'more' }, el('p', { class: 'note', text: 'Подробнее, для тех, кому интересно. Это можно пропустить.' }),
@@ -110,7 +112,7 @@ export class App {
         toPlan()),
       s.id === BREAK_AFTER ? el('div', { class: 'pause-band', text: 'Перерыв 10 минут' }) : null]);
 
-    const taskView = (spec) => (this.tasks[spec.id] = new TaskView(spec, this.io(spec.id), onChange));
+    const taskView = (spec) => (this.tasks[spec.id] = new TaskView({ ...spec, mix: this.store.person.id }, this.io(spec.id), onChange));
     const words = el('section', { class: 'lsection glossary', id: 'glossary' }, el('h2', { text: 'Словарик' }),
       el('dl', {}, glossary.flatMap(([w, d, n]) => [el('dt', { text: w }), el('dd', {}, `${d} `, el('a', { href: `#s${n.slice(2)}`, text: `раздел ${n}` }))])), toPlan());
     const spot = el('div', {}), names = el('div', { class: 'seg', role: 'group', 'aria-label': 'Задания песочницы' });
@@ -151,6 +153,7 @@ export class App {
       this.teacherPanel());
 
     const who = this.store.person;
+    this.root.setAttribute('role', 'main');
     this.root.replaceChildren(
       el('header', { class: 'lhead plain' },
         el('div', { class: 'lhead-text' },
@@ -194,8 +197,8 @@ export class App {
       name: this.store.person.name,
       items: this.items(),
       open: [...openQuestions.map((q) => ({ label: q.prompt, text: this.tasks[q.id]?.saved.answer || '' })),
-        { label: 'Рабочий лист Hermes', text: `Отмечено шагов ${this.sheet.count()} из ${ALL_STEPS.length}. ${ALL_STEPS.filter((s) => (s.num || s.note) && this.sheet.get().val[s.id]).map((s) => `${s.num ? s.num.label : s.note}, ${this.sheet.get().val[s.id]}.`).join(' ')}`.trim() },
-        { label: 'Учебная песочница', text: `Выполнено заданий ${missionsDone(this.hub.get())} из ${MISSIONS.length}.` }],
+        { label: 'Рабочий лист Hermes', info: true, text: `Отмечено шагов ${this.sheet.count()} из ${ALL_STEPS.length}. ${ALL_STEPS.filter((s) => (s.num || s.note || s.own) && this.sheet.get().val[s.id]).map((s) => `${s.num ? s.num.label : s.own ? s.own.label : s.note}, ${String(this.sheet.get().val[s.id]).replace(/[.\s]+$/, '')}.`).join(' ')}`.trim() },
+        { label: 'Учебная песочница', info: true, text: `Выполнено заданий ${missionsDone(this.hub.get())} из ${MISSIONS.length}.` }],
       transfer,
       now,
     });

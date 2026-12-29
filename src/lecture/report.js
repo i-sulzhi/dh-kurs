@@ -126,14 +126,15 @@ function stateText(task, kind) {
  * @param {string} a.lecture
  * @param {string} a.name
  * @param {Array<{label: string, kind?: 'check'|'explore', task: Object, answerText?: string}>} a.items
- * @param {Array<{label: string, text: string}>} a.open   open answers (R6)
+ * @param {Array<{label: string, text: string, info?: boolean}>} a.open   open answers (R6); info marks a note that is printed but not counted
  * @param {Array<[string, string]>} [a.extra]           further sections (the project card)
  * @param {string[]} [a.transfer]                       packState() lines, printed last
  */
 export function buildReport({ course, lecture, name, items, open, extra = [], transfer = [], now = Date.now() }) {
   const max = items.length;
   const got = items.reduce((s, it) => s + (it.task && it.task.done ? it.task.points : 0), 0);
-  const answered = open.filter((o) => String(o.text || '').trim()).length;
+  const asked = open.filter((o) => !o.info);
+  const answered = asked.filter((o) => String(o.text || '').trim()).length;
   const lines = [
     R.head,
     `${R.course} ${course}`,
@@ -141,7 +142,7 @@ export function buildReport({ course, lecture, name, items, open, extra = [], tr
     `${R.person} ${String(name).replace(/\s+/g, ' ').trim()}`,
     `${R.date} ${stamp(now)}`,
     `${R.points} ${pointsText(got)} из ${max}`,
-    `${R.open} ${answered} из ${open.length}`,
+    `${R.open} ${answered} из ${asked.length}`,
     '',
     ...items.flatMap((it, i) => {
       const line = `${i + 1}. ${it.label} → ${stateText(it.task, it.kind)}`;

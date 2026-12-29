@@ -15,6 +15,9 @@ Checked on 2026-12-28. The lecture states nothing about products that is not in 
 | T9 | A subagent (`delegate_task`) starts a fresh conversation, only its final summary enters the parent's context; a scheduled job (`cronjob_manage`) runs in a fresh session | https://hermes-agent.nousresearch.com/docs/user-guide/features/delegation ; https://hermes-agent.nousresearch.com/docs/user-guide/features/cron |
 | T10 | bb drives other agents (Claude Code, Codex and others) through the CLI already signed in; the Windows installer is alpha | https://github.com/get-bb/bb |
 | T11 | DeepSeek API prices on 2026-12-28, Flash, per million tokens, off-peak / peak: input 0.15 / 0.30 USD (cached 0.003 / 0.006), output 0.60 / 1.20 USD | https://api-docs.deepseek.com/quick_start/pricing |
+| T12 | DeepSeek privacy policy of 10 February 2026: the company keeps the data on servers in China; data of the end users of an API customer are partly outside this policy (checked 2026-12-29) | https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html |
+| T13 | In Hermes 0.23.1 a subagent gets the project's AGENTS.md when the workspace is known; a scheduled job does not load it unless the job has a `workdir` (documentation, checked 2026-12-29; not tried in our lab) | the two pages of T9 |
+| T14 | Museum visits (T2) include visitors from abroad; Eurostat asked residents of 16 and over (T1). The share of guests is not published there | `data-sources/museums-lithuania/SOURCE.md` |
 
 ## What is real on the page
 

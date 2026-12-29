@@ -23,7 +23,10 @@ const { PREPARE_PY, PREPARE_SAY, chartPy, prepare, chart, zip, readCsv } = await
 const { PEOPLE_CSV, VISITS_CSV } = await import('../src/lecture4/project-data.js');
 const V = await import('../src/lecture4/lab-view.js');
 const S = await import('../src/lecture4/stages.js');
-const { judge, shuffled } = await import('../src/lecture/tasks.js');
+const { opens, dealt } = await import('../src/lecture4/plates.js');
+const { flow } = await import('../src/lecture4/show.js');
+const { buildReport, verifyReports } = await import('../src/lecture/report.js');
+const { judge, shuffled, TaskView } = await import('../src/lecture/tasks.js');
 
 let passed = 0;
 const failed = [];
@@ -107,12 +110,14 @@ ok(/174 посещения/.test(text('s8')) && /29,7% жителей/.test(text
   ok(W.ALL_STEPS.every((x) => !x.ask !== !x.act && x.look), 'a step is a message or an action, with what to look at');
   ok(W.NEW_TALK.every((x) => W.ALL_STEPS.find((y) => y.id === x)?.ask), 'new conversations start with a message');
   for (const x of W.ALL_STEPS.filter((y) => y.num)) {
-    ok(W.judgeNumber(x.num, String(x.num.right).replace('.', ',')).ok && W.judgeNumber(x.num, `${x.num.right} %`).ok, `${x.id}: the right number is accepted`);
+    ok(W.judgeNumber(x.num, String(x.num.right).replace('.', ',')).ok && W.judgeNumber(x.num, `${x.num.right} %`).ok === !!x.num.percent, `${x.id}: the right number is accepted, a per cent sign only where per cent are counted`);
     for (const [v, why] of x.num.wrong) { const j = W.judgeNumber(x.num, String(v)); ok(!j.ok && j.text === why, `${x.id}: ${v} gets its own answer`); }
     ok(W.judgeNumber(x.num, '') === null && !W.judgeNumber(x.num, 'много').ok, `${x.id}: empty and words`);
   }
   const clean = readCsv(prepare(PEOPLE_CSV, VISITS_CSV)), y22 = clean.find((x) => x.god === '2022'), num = (id) => W.ALL_STEPS.find((x) => x.id === id).num.right;
   ok(num('raw') === readCsv(VISITS_CSV).length && num('row') === Number(y22.lyudi_procent) && num('claims') === Number(y22.poseshcheniya_na_100), 'the numbers of the worksheet are in the tables');
+  for (const x of W.ALL_STEPS.filter((y) => y.own)) ok(x.ask.includes(x.own.example) && W.message(x, x.own.example) === x.ask && W.message(x, 'Проверяй год.').includes('Проверяй год') && W.message(x, '').includes('…'), `${x.id}: the pair's words take the place of the example`);
+  ok(W.vague('Работай качественно') && !W.vague('Называй год'), 'a rule that cannot be checked is noticed');
   let kept = null; const sheet = makeSheet({ get: () => kept, set: (v) => { kept = JSON.parse(JSON.stringify(v)); } });
   const n = sheetView('s4', sheet, () => {}, { prepare: { date: '2026-12-28', seconds: 9, tools: ['write_file'], answer: 'Готово' } });
   const box = n.querySelectorAll('input').find((i) => i.getAttribute('type') === 'checkbox'); box.checked = true; box.listeners.change.forEach((f) => f({ target: box }));
@@ -145,10 +150,15 @@ const bad = /undefined|NaN|\[object /;
 const press = (node, name) => { for (const c of node.all().filter((n) => n.listeners.click)) { try { c.click(); } catch (e) { failed.push(`${name}: <${c.textContent.slice(0, 30)}> ${e.message}`); } ok(!bad.test(node.textContent), `${name}: clean after <${c.textContent.slice(0, 30)}>`); } };
 for (const s of sections) {
   const st = S[`stage4${s.num.slice(2)}`]();
-  const states = st.node.querySelectorAll('.layer-s').map((l) => l.getAttribute('data-on')).sort();
-  ok(states.join() === s.text.map((_, i) => String(i)).join(), `${s.num}: one layer for every paragraph`);
-  press(st.node, s.num);
+  ok(st.length === s.text.length && st.every((f) => f.node && ['plate', 'side', 'wide'].includes(f.kind)), `${s.num}: one figure for every paragraph`);
+  ok(st.some((f) => f.kind === 'plate'), `${s.num}: has a figure to play`);
+  const page = flow(s.text, st);
+  press(page, s.num);
+  // every played figure goes to its last step and back, in every version
+  for (const f of st) for (const b of f.node.querySelectorAll('button').filter((x) => x.textContent === 'Дальше')) for (let i = 0; i < 12; i++) { b.click(); ok(!bad.test(f.node.textContent), `${s.num}: step ${i} is clean`); }
 }
+ok(opens('Правила для графиков. Нужен, когда рисуют или правят график').join() === 'true,true,false' && opens('Полезные правила').join() === 'false,false,false' && opens('Нужен всегда, для любой работы').join() === 'true,true,true', 'the skill is found by its description');
+for (const g of [0, 40, 140]) for (let d = 0; d < 40; d++) { const h = dealt(g, d); ok(h.length === 30 && h.every((x) => x >= 1 && x <= 22) && h.reduce((a, b) => a + b) === 174 - g, `tickets: ${g} for guests, deal ${d}`); }
 for (const [id] of L.MISSIONS) {
   let kept; const hub = V.makeHub({ get: () => kept, set: (v) => { kept = JSON.parse(JSON.stringify(v)); } });
   hub.set(L.readyFor(id)); const n = V.labView(id, hub);
@@ -165,12 +175,28 @@ questions.forEach((q, i) => {
   const v = judge(q, right); ok(v.complete && v.right, `question ${q.num}: the right answer is accepted`);
   if (q.kind === 'order') ok(shuffled(q.items.map((x) => x.id), q.id).join() !== q.items.map((x) => x.id).join(), `question ${q.num}: shown out of order`);
 });
+// options are mixed on the screen and saved under their own numbers
+{
+  const firsts = new Set();
+  for (const who of ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8']) for (const q of questions.filter((x) => x.kind === 'single')) {
+    let kept = null; const v = new TaskView({ ...q, mix: who }, { get: () => kept, set: (x) => { kept = x; } });
+    const shown = v.root.querySelectorAll('label').map((l) => l.textContent), right = q.options.findIndex((o) => o.right), at = shown.indexOf(q.options[right].text);
+    ok([...shown].sort().join() === q.options.map((o) => o.text).sort().join(), `question ${q.num}: all options are shown`);
+    v.root.querySelectorAll('input')[at].dispatch('change'); ok(kept.answer === right, `question ${q.num}: saved under the original number`);
+    firsts.add(at);
+  }
+  ok(firsts.size === 4, 'the right option stands in every place');
+}
+{
+  const t = buildReport({ course: 'к', lecture: '4. л', name: 'А Б', items: [], open: [{ label: 'о1', text: '' }, { label: 'о2', text: 'есть' }, { label: 'Лист', text: 'шаги', info: true }] });
+  ok(/Открытые ответы: 1 из 2/.test(t) && verifyReports(t)[0].ok && verifyReports(t)[0].open.length === 3, 'notes are printed for the teacher and not counted as answers');
+}
 for (const g of SOURCES) for (const it of g.items) ok(research.includes(it.url), `sources: ${it.url} is in the research sheet`);
 
 // --- writing rules (D14)
 const prose = [lecture.idea, lecture.title, lecture.part, lecture.how, practice.title, practice.text, ...W.ALL_STEPS.flatMap((x) => [x.ask || x.act, x.look, x.note || '', ...(x.num ? [x.num.label, ...x.num.wrong.map((w) => w[1])] : [])]), ...glossary.map((g) => g[1]), ...sections.flatMap((s) => [s.title, ...full(s)]),
   ...questions.flatMap((q) => [q.prompt, q.explain, ...(q.options || []).flatMap((o) => [o.text, o.why]), ...(q.items || []).map((x) => x.text), ...(q.pairs || []).map((x) => x.text)]), ...openQuestions.map((q) => q.prompt)];
-for (const f of ['stages.js', 'worksheet.js', 'lab.js', 'lab-view.js']) for (const m of readFileSync(`src/lecture4/${f}`, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/ .*/g, '').matchAll(/'([^'\n]*[а-яё][^'\n]*)'|`([^`\n]*[а-яё][^`\n]*)`/gi)) prose.push(m[1] || m[2]);
+for (const f of ['stages.js', 'plates.js', 'worksheet.js', 'lab.js', 'lab-view.js']) for (const m of readFileSync(`src/lecture4/${f}`, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/ .*/g, '').matchAll(/'([^'\n]*[а-яё][^'\n]*)'|`([^`\n]*[а-яё][^`\n]*)`/gi)) prose.push(m[1] || m[2]);
 for (const s of prose) { ok(!s.includes('—'), `no em dash: ${s.slice(0, 60)}`); ok(!/[а-яё»)]: (?!«)/i.test(s), `no colon: ${s.slice(0, 60)}`); ok(!/, а не /.test(s), `no "а не": ${s.slice(0, 60)}`); }
 for (const s of sections) { for (const p of s.text) ok(p.split(/\s+/).length <= 75, `${s.num}: at most 75 words (${p.split(/\s+/).length}, ${p.slice(0, 30)})`); for (const p of full(s)) ok(!p.includes('?'), `${s.num}: no rhetorical question`); }
 

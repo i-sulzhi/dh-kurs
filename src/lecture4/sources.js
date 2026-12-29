@@ -24,6 +24,8 @@ export const SOURCES = [
     // T9
     { ref: 'Nous Research. Hermes Agent, субагенты.', url: 'https://hermes-agent.nousresearch.com/docs/user-guide/features/delegation', note: 'Что помощник видит и что возвращает.' },
     { ref: 'Nous Research. Hermes Agent, задачи по расписанию.', url: 'https://hermes-agent.nousresearch.com/docs/user-guide/features/cron', note: 'На английском языке.' },
+    // T12
+    { ref: 'DeepSeek. Политика конфиденциальности.', url: 'https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html', note: 'Где хранятся данные. На английском языке.' },
     // T10
     { ref: 'bb. Программа, которая управляет несколькими агентами.', url: 'https://github.com/get-bb/bb', note: 'Версия для Windows в декабре 2026 года пробная.' },
   ] },

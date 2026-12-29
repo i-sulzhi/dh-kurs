@@ -170,8 +170,11 @@ export class TaskView {
     const off = this.done;
     const name = `q-${s.id}`;
     if (s.kind === 'single' || s.kind === 'multi') {
+      // spec.mix (lecture 4) shows the options in an order of its own; answers keep the original numbers
+      const order = s.mix ? shuffled(s.options.map((_, i) => i), `${s.mix}-${s.id}`) : s.options.map((_, i) => i);
       return el('div', { class: 'options', role: s.kind === 'single' ? 'radiogroup' : 'group' },
-        s.options.map((o, i) => {
+        order.map((i) => {
+          const o = s.options[i];
           const checked = s.kind === 'single' ? a === i : (a || []).includes(i);
           const input = el('input', { type: s.kind === 'single' ? 'radio' : 'checkbox', name, checked, disabled: off,
             onchange: () => {
