@@ -865,5 +865,7 @@ approved the plan with a ready Hermes in the browser for each pair.
 - The Qwen3 recordings of D45 are removed. The teaching sandbox stays, closed, at the end of the
   page for those who missed the class. Recordings of real Hermes answers come from `lab/record.sh`.
 - bb is one optional paragraph: it drives other agents and needs one that is already set up.
-- Not done: no request of the worksheet has been answered by the real model yet, the cost is not
-  measured, no reader has scored the new text.
+- Live check (2026-12-29): the worksheet of all eight sections was done in a live Hermes with the
+  DeepSeek model, and the errors found were fixed.
+- Not done: `lab/record.sh` has not been run for the page, so `hermes-runs.js` is empty; the cost is
+  not measured; 15 pairs at once and the public tunnel are not checked; no reader has scored the new text.

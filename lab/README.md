@@ -50,9 +50,11 @@ Delete the DeepSeek key.
 `src/lecture4/hermes-runs.js`. Read the answers before committing; the raw output stays in
 `lab/.state/run/`. Then `node build.mjs` and `node test/run-all.mjs`.
 
-## Checked on 2026-12-28, and not checked
+## Checked on 2026-12-28 and 2026-12-29, and not checked
 
-Checked with an offline stand-in for the model: sign-in, MCP server, plugin, three subagents, a
-scheduled job, the zip, recording, two pairs behind one address with separate passwords.
-Not checked: answers of the real model and their cost, the public tunnel of this kit, 15 pairs at
-once, a build from the original base image (the tests used the local image `trendy-lab`).
+Checked on 2026-12-28 with an offline stand-in for the model: sign-in, MCP server, plugin, three
+subagents, a scheduled job, the zip, recording, two pairs behind one address with separate passwords.
+Checked on 2026-12-29 with the real DeepSeek model: the worksheet of all eight sections in a live
+Hermes; the errors found are fixed.
+Not checked: `record.sh` for the page (the recorded answers are still empty), the cost of a class,
+the public tunnel of this kit, 15 pairs at once, a build from the original base image (the tests used the local image `trendy-lab`).

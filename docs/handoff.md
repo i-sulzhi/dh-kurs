@@ -62,8 +62,11 @@ Read this first in a new session or on the other machine.
   `src/lecture4/requests.js`, `worksheet.js`; after a change run `node tools/lecture4_requests.mjs`.
   The old sandbox (`lab.js`, `lab-view.js`, `scripts.js`) is at the end of the page.
 - The kit for the class is `lab/`, run sheet `lab/README.md`.
-- Next: the author runs `lab/record.sh` with a DeepSeek key, then read the answers, correct the
-  worksheet where the agent behaves differently, and note time and cost in D46.
+- Checked on 2026-12-29: the worksheet of all eight sections was done in a live Hermes with the
+  DeepSeek model, and the errors found were fixed.
+- Next: a full proofreading of the new text; a check of the public tunnel and of 15 pairs at once;
+  the author runs `lab/record.sh` with a DeepSeek key to put recorded answers on the page
+  (`src/lecture4/hermes-runs.js` is empty), then note time and cost in D46.
 
 ## Open items
 
