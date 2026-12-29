@@ -869,3 +869,34 @@ approved the plan with a ready Hermes in the browser for each pair.
   DeepSeek model, and the errors found were fixed.
 - Not done: `lab/record.sh` has not been run for the page, so `hermes-runs.js` is empty; the cost is
   not measured; 15 pairs at once and the public tunnel are not checked; no reader has scored the new text.
+
+## D47. Lecture 4: one paragraph, one figure, and figures that play (2026-12-29)
+
+Five readers of the D40 scheme audited lecture 4 (Haiku on a laptop and on a phone, Sonnet, Opus for
+content, Opus for design): 47 to 60 of 100, visualisation the weakest. The author chose to fix the
+errors and replace the figures, with the engine and lectures 1 to 3 left as they are.
+
+- Showing (`src/lecture4/show.js`): every paragraph is followed by its own figure. The sticky stage of
+  `scrolly.js` lost its paragraph at half a screen, which is how a pair works beside Hermes.
+- Played figures (`src/lecture4/plates.js`) are dark plates across the page. A colour always means who:
+  you, harness, model, files. Nothing moves until the student presses a button; play stops off the
+  screen; with reduced motion the steps change without movement; words and buttons stay in sight.
+- Replies of agents in the figures are ours and simplified; the recorded answers are still missing.
+- Questions: options are mixed on the screen for each student (`spec.mix` in `tasks.js`, used only by
+  lecture 4) and saved under their original numbers, so saved answers stay valid.
+- The report counts only open answers (`info` in `report.js`); notes on the worksheet are still printed.
+- Worksheet: the pair writes a rule (4.2), the description of the skill (4.5), the missing rule after the
+  check (4.8, then a second report) and what they checked for the agent card. A per cent sign is
+  refused where per cent are not counted. Two steps are marked as optional to save time.
+- Kept: the prefix `l4.`, ids of questions and steps, option numbers, the transfer block, the address.
+- `lab/record.py` also allows the write to AGENTS.md in the new step `rule`; not tried with a live Hermes.
+- Not done: the new steps in a live Hermes, a second scoring by readers, a real phone, a screen reader,
+  timing in class. Open for the author: a second open question at home, new cases for questions 8 to 10.
+
+## D48. Lecture 4: every student works alone (2026-12-29)
+
+The author reviewed D47: each student has their own Hermes, no roles and no pairs; the plan shows no
+minutes; the files in figure 4.2 have Latin names, as the text above it advises.
+
+- Scripts in `lab/` keep "pair" in file names and in the login `para`, so that an image built earlier
+  still accepts the cards. `lab/serve.sh start N` needs N equal to the number of students.

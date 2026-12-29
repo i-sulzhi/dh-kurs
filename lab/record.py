@@ -78,10 +78,10 @@ for s in steps:
     found = re.findall(r'"session_id"\s*:\s*"([^"]+)"', r.stdout)
     talk = found[-1] if found else talk
     said, err = r.stdout, r.stderr
-    if s["id"] == "agents" and r.returncode == 3 and "Input required" in err and talk:
+    if s["id"] in ("agents", "rule") and r.returncode == 3 and "Input required" in err and talk:
         a = allow_agents_md(talk)
         said, err = said + "\n" + a.stdout, err + "\n" + a.stderr
-        print(f"agents: the write to AGENTS.md is {'allowed' if a.returncode == 0 else 'NOT allowed, ' + a.stderr[-300:]}", flush=True)
+        print(f"{s['id']}: the write to AGENTS.md is {'allowed' if a.returncode == 0 else 'NOT allowed, ' + a.stderr[-300:]}", flush=True)
     (out / f"{s['id']}.jsonl").write_text(said + "\n" + err[-2000:], encoding="utf-8")
     events = []
     for line in said.splitlines():
