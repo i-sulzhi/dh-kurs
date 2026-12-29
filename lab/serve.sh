@@ -11,7 +11,7 @@ set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); STATE="$HERE/.state"; IMG=${DH_LAB_IMAGE:-dh-lab}
 read -ra D <<< "${LAB_DOCKER:-docker}"
 ids() { "${D[@]}" ps -aq --filter label=dh-lab; }
-stop() { local x; x=$(ids); [ -z "$x" ] || "${D[@]}" rm -f $x >/dev/null; "${D[@]}" network rm dh-labnet >/dev/null 2>&1 || true; }
+stop() { local x; x=$(ids); [ -z "$x" ] || "${D[@]}" rm -fv $x >/dev/null; "${D[@]}" network rm dh-labnet >/dev/null 2>&1 || true; }
 
 start() {
   local n=${1:-15} i p url=""
@@ -32,7 +32,7 @@ start() {
   done
   "${D[@]}" create --name dh-lab-proxy --label dh-lab --network dh-labnet ${DH_LAB_LOCAL:+-p 127.0.0.1:$DH_LAB_LOCAL:80} caddy:2.11.9-alpine caddy run --config /etc/caddy/Caddyfile >/dev/null
   "${D[@]}" cp "$STATE/Caddyfile" dh-lab-proxy:/etc/caddy/Caddyfile >/dev/null; "${D[@]}" start dh-lab-proxy >/dev/null
-  if [ -n "${DH_LAB_LOCAL:-}" ]; then url="http://localhost:$DH_LAB_LOCAL"; else
+  if [ -n "${DH_LAB_LOCAL:-}" ]; then url="http://127.0.0.1:$DH_LAB_LOCAL"; else
   "${D[@]}" run -d --name dh-lab-tunnel --label dh-lab --network dh-labnet cloudflare/cloudflared:2026.11.0 \
     tunnel --no-autoupdate --protocol http2 --url http://dh-lab-proxy:80 >/dev/null
   for _ in $(seq 40); do

@@ -13,7 +13,10 @@ if [ ! -e "$H/.lab-ready" ]; then
   cp -R /lab/seed/. /work/
   (cd /opt/hermes && $py -c 'from hermes_cli.default_soul import DEFAULT_SOUL_MD as s; print(s)'; cat /lab/soul.md) > "$H/SOUL.md"
   hash=$(cd /opt/hermes && $py -c 'import os; from plugins.dashboard_auth.basic import hash_password; print(hash_password(os.environ["PAIR_PASSWORD"]))')
-  printf 'dashboard:\n  basic_auth:\n    username: para\n    password_hash: "%s"\n' "$hash" >> "$H/config.yaml"
+  # Without a fixed secret Hermes makes a new one when a plugin is switched on, and the pair is signed out.
+  secret=$($py -c 'import secrets; print(secrets.token_hex(32))')
+  printf 'dashboard:\n  basic_auth:\n    username: para\n    password_hash: "%s"\n    secret: "%s"\n' "$hash" "$secret" >> "$H/config.yaml"
+  unset secret
   : > "$H/.lab-ready"
 fi
 unset PAIR_PASSWORD

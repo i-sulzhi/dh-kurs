@@ -78,7 +78,7 @@ export function labView(id, hub) {
     const d = el('input', { type: 'text', 'aria-label': 'Описание навыка', placeholder: 'Когда нужен этот навык', maxlength: '200' });
     const on = L.SKILL_RULES.map(() => false), ok = el('p', { class: 'feedback off', 'aria-live': 'polite' });
     return el('div', {}, el('p', { class: 's-title', text: 'Новый навык grafik' }), el('p', { class: 'q', text: 'Описание. По нему агент решает, открывать ли навык.' }), d,
-      button('Подставить пример', () => { d.value = 'Правила для графиков. Нужен, когда просят нарисовать график.'; }),
+      button('Подставить пример', () => { d.value = 'Правила для графиков. Нужен, когда рисуют или правят график.'; }),
       el('p', { class: 'q', text: 'Правила. Выберите те, которые нужны.' }),
       el('div', { class: 'lines4' }, L.SKILL_RULES.map(([, t], i) => el('button', { type: 'button', text: t, 'aria-pressed': 'false', onclick: (e) => { on[i] = !on[i]; e.currentTarget.setAttribute('aria-pressed', String(on[i])); } }))),
       button('Создать навык', () => { if (!d.value.trim()) { ok.textContent = 'Напишите описание.'; return; } panel = null; hub.set(L.openFile(L.saveFile(hub.get(), P.skill, L.skillMd(d.value, L.SKILL_RULES.filter((_, i) => on[i]).map((r) => r[0]))), P.skill)); }, { class: 'primary' }), ok);

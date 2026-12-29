@@ -10,6 +10,7 @@ import re
 
 ROOT = pathlib.Path("/work")
 NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
+AGE = re.compile(r"\b\d+\s+лет\s+и\s+старше|\b(?:от|старше)\s+\d+\s+лет", re.I)   # who was asked, not a result
 CAUSE = re.compile(r"потому что|из-за|благодаря|вследствие|в результате|привел[оаи]? к|объясняется", re.I)
 
 
@@ -35,7 +36,7 @@ def check(report, root=ROOT):
     sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", plain(path)) if s.strip()]
     lost, causes = [], []
     for s in sentences:
-        clean = re.sub(r"https?://\S+|\b\w*[a-zA-Z]\w*\d\w*", " ", s)
+        clean = AGE.sub(" ", re.sub(r"https?://\S+|\b\w*[a-zA-Z]\w*\d\w*", " ", s))
         missing = [n for n in NUMBER.findall(clean) if float(n.replace(",", ".")) not in known and float(n.replace(",", ".")) > 12]
         if missing:
             lost.append({"чисел_нет_в_таблицах": missing, "предложение": s[:300]})

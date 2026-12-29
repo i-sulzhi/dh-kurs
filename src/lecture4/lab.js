@@ -250,7 +250,7 @@ export function readyFor(id) {
   go(1, (x) => saveFile(send(answer(send(x, 'Наведи порядок в папке'), true), '/init'), P.agents, agentsMd(['raw'])));
   go(2, (x) => answer(send(connect(x, 'stat', true), '/plan Скачай посещения'), true));
   go(3, (x) => openFile(answer(send(x, 'Собери данные в одну таблицу'), true), P.prepare));
-  go(4, (x) => send(saveFile(send(x, 'Нарисуй график'), P.skill, skillMd('Правила для графиков. Нужен, когда просят нарисовать график.', SKILL_RULES.map((r) => r[0]))), 'Нарисуй график'));
+  go(4, (x) => send(saveFile(send(x, 'Нарисуй график'), P.skill, skillMd('Правила для графиков. Нужен, когда рисуют или правят график.', SKILL_RULES.map((r) => r[0]))), 'Нарисуй график'));
   go(5, (x) => install(send(x, '/plugin'), 'proverka', true));
   return s;
 }

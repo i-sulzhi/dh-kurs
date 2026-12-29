@@ -1,8 +1,8 @@
 # The Hermes lab of lecture 4
 
 One ready Hermes in the browser per pair, served from the teacher's computer. The students need
-only a browser and a card with an address, a login and a password. The model is DeepSeek V4 Flash
-with the teacher's key.
+only a browser and a card with an address, a login and a password. The model is DeepSeek V4.1 Flash
+(DeepSeek serves it under the older name `deepseek-v4-flash`) with the teacher's key.
 
 ## What is inside
 
@@ -25,6 +25,8 @@ All commands run in WSL (Ubuntu) on Windows, or in a terminal on the Mac.
    terminal, so a curious student can read the key: delete it after the class.
 3. An hour before: `lab/serve.sh start 15`. It asks for the key, does not show it and does not save
    it. Then `lab/serve.sh check` must print READY.
+   Rehearsal on this computer only: `DH_LAB_LOCAL=9130 lab/serve.sh start 2`. Open the address from the
+   card, `http://127.0.0.1:9130/p1/`, not `localhost`: a sign-in left there by another Hermes gets in the way.
 4. Print the cards from `lab/.state/pairs.txt` (git-ignored). Every start gives a new address.
 5. Keep the computer awake and plugged in. On Windows keep a WSL window open: when the last one
    closes, WSL stops and takes the pairs with it.
